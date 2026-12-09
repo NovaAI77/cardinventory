@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Scanner AI">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest-ai.webmanifest">
-<link rel="apple-touch-icon" href="icon-ai-512.png">
+<link rel="apple-touch-icon" href="icon-ai-192.png">
 <link rel="icon" href="icon-ai-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -391,5 +391,6 @@ $("sSave").onclick = async () => {
 if (!store.get("url")) openSettings();
 }
 </script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

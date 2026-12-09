@@ -1,10 +1,17 @@
 {
+  "id": "addAI.html",
   "name": "Card Scanner AI",
   "short_name": "Scanner AI",
+  "description": "Add, identify and sell trading cards from your bin inventory using photos.",
   "start_url": "addAI.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#1f43c9",
   "theme_color": "#1f43c9",
-  "icons": [{ "src": "icon-ai-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+  "icons": [
+    { "src": "icon-ai-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-ai-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-ai-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
