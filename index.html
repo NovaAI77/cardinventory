@@ -53,8 +53,13 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 .list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0}
 .list li{padding:9px 0}
 .list .txt{flex:1}
-.list .pic{flex:none;display:block;width:48px;height:66px;border-radius:5px;overflow:hidden;background:var(--line)}
+.list .pic{flex:none;display:block;padding:0;border:0;cursor:zoom-in;width:48px;height:66px;border-radius:5px;overflow:hidden;background:var(--line)}
 .list .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.zoom[hidden]{display:none}
+.zoom{position:fixed;inset:0;z-index:20;background:rgb(5 10 30/.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px;cursor:zoom-out}
+.zoom img{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;border-radius:8px;background:#222}
+.zoom p{color:#fff;margin:0;font-weight:600;text-align:center}
+.zoom button{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgb(255 255 255/.15);color:#fff;font-size:24px;cursor:pointer}
 .list b{font-weight:600}
 .list span{color:var(--mute)}
 .list em{font-style:normal;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--yel) 45%,transparent);border-radius:99px;padding:2px 10px}
@@ -153,7 +158,7 @@ function listView(items){
     const title = P >= 0 && it[P] ? it[P] : (it.find((v, i) => v && !used.has(i)) || it.find(Boolean) || "");
     const meta = [S >= 0 && it[S], N >= 0 && it[N] && "#" + it[N], Y >= 0 && it[Y]].filter(Boolean);
     const q = qtyCol >= 0 ? parseInt(it[qtyCol]) || 1 : 1;
-    const pic = it.photo ? `<a class="pic" href="${esc(it.photo.replace(/sz=w\d+/, "sz=w1200"))}" target="_blank" rel="noopener" aria-label="Larger photo of ${esc(title)}"><img loading="lazy" alt="" src="${esc(it.photo)}"></a>` : "";
+    const pic = it.photo ? `<button type="button" class="pic" data-big="${esc(it.photo.replace(/sz=w\d+/, "sz=w1200"))}" data-name="${esc(title)}" aria-label="Larger photo of ${esc(title)}"><img loading="lazy" alt="" src="${esc(it.photo)}"></button>` : "";
     return `<li${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}</div>${q > 1 ? `<em>×${q}</em>` : ""}</li>`;
   }).join("") + `</ul>`;
 }
@@ -200,6 +205,20 @@ function render(){
 }
 
 $("#q").addEventListener("input", render);
+/* Show the larger photo inside the page, so phones don't hand it to the Google Drive app. */
+const zoom = document.createElement("div"); zoom.className = "zoom"; zoom.hidden = true;
+zoom.innerHTML = `<button type="button" aria-label="Close">×</button><img alt=""><p></p>`;
+document.body.appendChild(zoom);
+const closeZoom = () => { zoom.hidden = true; zoom.querySelector("img").removeAttribute("src"); };
+zoom.addEventListener("click", closeZoom);
+addEventListener("keydown", e => { if (e.key === "Escape" && !zoom.hidden) closeZoom(); });
+$("#out").addEventListener("click", e => {
+  const b = e.target.closest(".pic"); if (!b) return;
+  const img = zoom.querySelector("img"), small = b.querySelector("img").src;
+  img.src = small; img.alt = b.dataset.name || "";                 // show the small one instantly…
+  const big = new Image(); big.onload = () => { if (!zoom.hidden) img.src = big.src; }; big.src = b.dataset.big;  // …then swap in the sharp one
+  zoom.querySelector("p").textContent = b.dataset.name || ""; zoom.hidden = false;
+});
 (async () => {
   try {
     let csv = SAMPLE;
