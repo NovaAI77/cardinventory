@@ -15,32 +15,44 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <script>
-/* Same read-only sheet link as index.html — used only to list your existing bins. */
+/* Same read-only sheet link as index.html — used to list bins and find cards to sell. */
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1VdjCBUkYxIFgOT13XDs9TZUrWsuAs6zYno-kuubJ7WY/gviz/tq?tqx=out:csv&headers=1";
 </script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f5fb,#0b1022);--card:light-dark(#fff,#141b36);--ink:light-dark(#0e1530,#eef1fb);--mute:light-dark(#5a6382,#9aa3c4);--line:light-dark(#dfe3ef,#26305a);--blue:#1f43c9;--yel:#ffd23f;--red:#d7263d;--ok:#1a8a4a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-h1{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;font-size:28px;line-height:1.05;margin:0}
-h1 em{font-style:normal;background:var(--yel);color:#10162e;border-radius:6px;padding:0 6px;font-size:18px;vertical-align:4px}
-.top{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.top button{background:transparent;border:1.5px solid rgb(255 255 255/.5);color:#fff;border-radius:10px;min-height:40px;padding:0 12px;font:inherit;font-weight:600}
+h1{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;font-size:26px;line-height:1.05;margin:0}
+h1 em{font-style:normal;background:var(--yel);color:#10162e;border-radius:6px;padding:0 6px;font-size:16px;vertical-align:4px}
+.top{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
+.top .r{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top .r button{background:transparent;border:1.5px solid rgb(255 255 255/.5);color:#fff;border-radius:10px;min-height:40px;padding:0 12px;font:inherit;font-weight:600}
+.tabs{display:flex;gap:4px;margin-top:12px}
+.tabs button{flex:1;min-height:46px;border:0;border-radius:12px 12px 0 0;background:rgb(255 255 255/.15);color:#fff;font:inherit;font-weight:600;font-size:17px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 main{max-width:640px;margin:0 auto;padding:16px}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.shot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:170px;border:2px dashed var(--blue);border-radius:16px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;position:relative;overflow:hidden;text-align:center;padding:8px}
+.shot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:160px;border:2px dashed var(--blue);border-radius:16px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;position:relative;overflow:hidden;text-align:center;padding:8px}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shot b{position:relative;background:var(--yel);color:#10162e;padding:7px 12px;border-radius:99px;font-size:15px}
 .shot small{position:relative;font-weight:400;color:var(--mute);font-size:13px}
 .shot.has small{display:none}.shot.has b{position:absolute;bottom:8px;font-size:13px;padding:4px 10px}
 .btn{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .btn.pri{background:var(--yel);border-color:var(--yel);color:#10162e}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
 .btn:disabled{opacity:.5}
 .status{font-size:15px;margin:12px 0 0;min-height:22px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.spin{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s 0.8s linear infinite}
+.spin{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 .conf{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px}
 .conf.high{background:#d5f2df;color:#135c33}.conf.medium{background:#fff1bf;color:#6b5200}.conf.low{background:#fbd5da;color:#8a1525}
+.auto{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.auto span{font-size:14px}.auto small{display:block;color:var(--mute);font-size:13px}
+.switch{appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;margin:0;min-height:0;padding:0;border:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.switch:checked{background:var(--ok)}.switch:checked::after{left:25px}
+.count{margin-top:12px;background:var(--ok);color:#fff;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.count .btn{min-height:38px;background:#fff;color:#10162e;border:0}
 form{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px;font-weight:600}
 input{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px}
@@ -52,26 +64,43 @@ input.filled{border-color:var(--blue)}
 .save .btn{width:100%;max-width:640px;display:block;margin:0 auto;min-height:54px;font-size:18px}
 .recent{margin-top:22px}.recent h2{font-size:15px;margin:0 0 6px}
 .recent div{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:10px;font-weight:600;color:#fff;background:var(--ok);z-index:5;max-width:90vw;text-align:center}
+.today{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.today b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:26px}
+.today span{color:var(--mute);font-size:14px}
+.find{display:flex;gap:8px}.find input{flex:1}
+.res{list-style:none;margin:12px 0 0;padding:0}
+.res li{background:var(--card);border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px}
+.res button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;padding:10px 12px;cursor:pointer;min-height:56px}
+.res img{width:44px;height:60px;object-fit:cover;border-radius:4px;background:var(--line);flex:none}
+.res .t{flex:1}.res .t b{display:block}.res .t span{font-size:14px;color:var(--mute)}
+.res .q{font-weight:600;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:10px;font-weight:600;color:#fff;background:var(--ok);z-index:20;max-width:90vw;text-align:center}
 .toast.err{background:var(--red)}
-.ov{position:fixed;inset:0;background:rgb(5 10 30/.6);display:grid;place-items:center;padding:16px;z-index:9}
-.dlg{background:var(--card);border-radius:16px;padding:20px;width:min(480px,100%)}
-.dlg h2{margin:0 0 8px;font-size:20px}.dlg p{font-size:14px;color:var(--mute);margin:0 0 10px}
-.dlg label{margin-top:10px}.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ov{position:fixed;inset:0;background:rgb(5 10 30/.6);display:grid;place-items:end center;padding:16px;z-index:9}
+.dlg{background:var(--card);border-radius:16px;padding:20px;width:min(480px,100%);margin-bottom:env(safe-area-inset-bottom)}
+.dlg h2{margin:0 0 6px;font-size:20px}.dlg p{font-size:14px;color:var(--mute);margin:0 0 10px}
+.dlg label{margin-top:10px}.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.row .btn{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><h1>Card Scanner <em>AI</em></h1><button id="setBtn" type="button">Settings</button></header>
-<main>
+<header class="top">
+  <div class="r"><h1>Card Scanner <em>AI</em></h1><button id="setBtn" type="button">Settings</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tabAdd" aria-selected="true">Add</button><button role="tab" id="tabSold" aria-selected="false">Sold</button></div>
+</header>
+
+<main id="addView">
   <div class="shots">
     <label class="shot" id="shot0" for="cam0"><img alt="" class="hide"><b>📷 Front</b><small>Photo of the card front</small></label>
     <label class="shot" id="shot1" for="cam1"><img alt="" class="hide"><b>📷 Back</b><small>Optional — helps with year &amp; number</small></label>
   </div>
   <input id="cam0" type="file" accept="image/*" capture="environment" class="hide">
   <input id="cam1" type="file" accept="image/*" capture="environment" class="hide">
+  <div class="auto"><span>Auto-add when sure<small>Saves on its own when the AI has high confidence</small></span><input type="checkbox" class="switch" id="autoAdd" aria-label="Auto-add when sure"></div>
   <div class="status" id="status"></div>
+  <div class="count hide" id="countBox"><span id="countText">Adding in 3…</span><button class="btn" type="button" id="countStop">Stop</button></div>
 
   <form id="f" autocomplete="off">
     <div class="full"><label for="Bin">Bin</label><input id="Bin" name="Bin" list="binList" required placeholder="A1"><datalist id="binList"></datalist></div>
@@ -82,18 +111,39 @@ input.filled{border-color:var(--blue)}
     <div><label for="Qty">Qty</label><div class="qty"><button class="btn" type="button" data-q="-1" aria-label="One less">−</button><input id="Qty" name="Qty" inputmode="numeric" value="1"><button class="btn" type="button" data-q="1" aria-label="One more">+</button></div></div>
     <div><label for="Notes">Notes</label><input id="Notes" name="Notes" placeholder="RC, /99, PSA 9…"></div>
   </form>
-
   <div class="recent hide" id="recentWrap"><h2>Added this session</h2><div id="recent"></div></div>
 </main>
-<div class="save"><button class="btn pri" id="saveBtn" type="button">Add to sheet</button></div>
+
+<main id="soldView" class="hide">
+  <div class="today"><div><span>Sold today</span><br><b id="tCards">—</b> <span>cards</span></div><div style="text-align:right"><span>Total</span><br><b id="tMoney">—</b></div></div>
+  <div class="find">
+    <input id="sq" type="search" placeholder="Search player, set, number…" aria-label="Search inventory">
+    <label class="btn" for="cam2" style="display:inline-flex;align-items:center">📷 Find</label>
+  </div>
+  <input id="cam2" type="file" accept="image/*" capture="environment" class="hide">
+  <div class="status" id="sStatus"></div>
+  <ul class="res" id="res"></ul>
+</main>
+
+<div class="save" id="saveBar"><button class="btn pri" id="saveBtn" type="button">Add to sheet</button></div>
 
 <div class="ov hide" id="ov"><div class="dlg">
   <h2>Connect to your sheet</h2>
-  <p>Paste the Web app URL from your sheet's Apps Script, and the password you set in it. These stay on this phone only. Your Claude API key stays in the sheet's script, not here.</p>
+  <p>Paste the Web app URL from your sheet's Apps Script, and the password you set there. These stay on this phone only. Your Claude API key stays in the sheet's script.</p>
   <label for="sUrl">Web app URL</label><input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off">
   <label for="sPw">Password</label><input id="sPw" type="password" autocapitalize="off" autocorrect="off">
   <p id="sMsg" style="margin-top:10px"></p>
-  <div class="row" style="justify-content:flex-end"><button class="btn" type="button" id="sCancel">Cancel</button><button class="btn pri" type="button" id="sSave">Test &amp; save</button></div>
+  <div class="row"><button class="btn" type="button" id="sCancel">Cancel</button><button class="btn pri" type="button" id="sSave">Test &amp; save</button></div>
+</div></div>
+
+<div class="ov hide" id="sellOv"><div class="dlg">
+  <h2 id="sellTitle">Mark sold</h2>
+  <p id="sellSub"></p>
+  <div class="two">
+    <div><label for="sellQty">How many</label><div class="qty"><button class="btn" type="button" data-sq="-1" aria-label="One less">−</button><input id="sellQty" inputmode="numeric" value="1"><button class="btn" type="button" data-sq="1" aria-label="One more">+</button></div></div>
+    <div><label for="sellPrice">Price each $</label><input id="sellPrice" inputmode="decimal"></div>
+  </div>
+  <div class="row"><button class="btn" type="button" id="sellCancel">Cancel</button><button class="btn red" type="button" id="sellGo">Mark sold</button></div>
 </div></div>
 <div id="toast" class="toast hide"></div>
 
@@ -103,22 +153,24 @@ const $ = s => document.getElementById(s);
 const store = { get(k, d=""){ try { return localStorage.getItem("csai_"+k) ?? d; } catch { return d; } },
                 set(k, v){ try { localStorage.setItem("csai_"+k, v); } catch {} } };
 const FIELDS = ["Bin","Year","Set","Player","Card #","Qty","Notes"];
+const KEYS = ["Bin","Year","Set","Player","Card #"];
 const photos = [null, null];
-let run = 0;
+let run = 0, countT = null, inv = [], selling = null;
 
 function toast(msg, err){ const t = $("toast"); t.textContent = msg; t.className = "toast" + (err ? " err" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hide"), 2800); }
-function status(html){ $("status").innerHTML = html; }
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "$" + (Number(n) || 0).toFixed(2).replace(/\.00$/, "");
+const binPrice = b => { const m = String(b || "").match(/\$\s*(\d+(?:\.\d+)?)/); return m ? m[1] : ""; };
 
-/* Shrink the photo before sending: smaller = faster and cheaper, still plenty for reading a card. */
+/* Shrink photos: a 1200px copy for the AI, a 600px copy to store. */
 function shrink(file){
   return new Promise((ok, bad) => {
     const url = URL.createObjectURL(file), im = new Image();
     im.onload = () => {
-      const max = 1200, s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
-      const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
-      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-      ok({ url, data: c.toDataURL("image/jpeg", 0.85) });
+      const at = max => { const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.85); };
+      ok({ url, data: at(1200), thumb: at(600) });
     };
     im.onerror = bad; im.src = url;
   });
@@ -133,11 +185,21 @@ async function call(body){
   return j;
 }
 
+/* ---------------- tabs ---------------- */
+function tab(which){
+  const add = which === "add";
+  $("tabAdd").setAttribute("aria-selected", add); $("tabSold").setAttribute("aria-selected", !add);
+  $("addView").classList.toggle("hide", !add); $("soldView").classList.toggle("hide", add); $("saveBar").classList.toggle("hide", !add);
+  if (!add){ loadInventory(); loadToday(); }
+}
+$("tabAdd").onclick = () => tab("add"); $("tabSold").onclick = () => tab("sold");
+
+/* ---------------- add: identify ---------------- */
 async function identify(){
   const imgs = photos.filter(Boolean).map(p => p.data);
   if (!imgs.length) return;
-  const me = ++run;
-  status(`<span class="spin"></span> Identifying card…`);
+  const me = ++run; stopCount();
+  $("status").innerHTML = `<span class="spin"></span> Identifying card…`;
   try {
     const j = await call({ action: "identify", images: imgs });
     if (me !== run) return;
@@ -146,11 +208,24 @@ async function identify(){
       if (v || k !== "Notes"){ $(k).value = v; $(k).classList.toggle("filled", !!v); }
     }
     const c = j.confidence || "";
-    status(`${c ? `<span class="conf ${esc(c)}">${esc(c)} confidence</span>` : ""} <span>Check the fields, then add.${!photos[1] ? " A back photo can help." : ""}</span>`);
+    $("status").innerHTML = `${c ? `<span class="conf ${esc(c)}">${esc(c)} confidence</span>` : ""} <span>${c === "high" && $("autoAdd").checked && $("Bin").value.trim() ? "" : "Check the fields, then add." + (!photos[1] && c !== "high" ? " A back photo can help." : "")}</span>`;
+    if (c === "high" && $("autoAdd").checked){
+      if (!$("Bin").value.trim()) toast("Pick a bin to auto-add", true);
+      else startCount();
+    }
   } catch (e){
-    if (me === run) status(`<span style="color:var(--red)">Couldn't identify: ${esc(e.message)}</span> <span class="mute">You can type it in.</span>`);
+    if (me === run) $("status").innerHTML = `<span style="color:var(--red)">Couldn't identify: ${esc(e.message)}</span> <span>You can type it in.</span>`;
   }
 }
+function startCount(){
+  let n = 3; $("countBox").classList.remove("hide"); $("countText").textContent = `Adding in ${n}…`;
+  countT = setInterval(() => { n--; if (n <= 0){ stopCount(); save(); } else $("countText").textContent = `Adding in ${n}…`; }, 1000);
+}
+function stopCount(){ clearInterval(countT); countT = null; $("countBox").classList.add("hide"); }
+$("countStop").onclick = stopCount;
+FIELDS.forEach(k => $(k).addEventListener("input", () => { $(k).classList.remove("filled"); stopCount(); }));
+$("autoAdd").checked = store.get("auto") === "1";
+$("autoAdd").onchange = () => { store.set("auto", $("autoAdd").checked ? "1" : "0"); if (!$("autoAdd").checked) stopCount(); };
 
 [0, 1].forEach(i => $("cam" + i).addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -161,47 +236,142 @@ async function identify(){
     identify();
   } catch { toast("Couldn't open that photo", true); }
 }));
-
 function resetPhotos(){
-  run++;
+  run++; stopCount();
   [0, 1].forEach(i => { photos[i] = null; const s = $("shot" + i); s.classList.remove("has"); s.querySelector("img").classList.add("hide"); s.querySelector("b").textContent = i ? "📷 Back" : "📷 Front"; });
-  status("");
+  $("status").innerHTML = "";
 }
 
-/* ---------------- form ---------------- */
+/* ---------------- add: form + save ---------------- */
+(() => { const b = $("Bin"); let held = "";
+  b.addEventListener("focus", () => { if (b.value){ held = b.value; b.placeholder = held; b.value = ""; } });
+  b.addEventListener("blur", () => { if (!b.value && held) b.value = held; held = ""; b.placeholder = "A1"; });
+  b.addEventListener("change", () => { held = ""; });
+})();
 document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { $("Qty").value = Math.max(1, (parseInt($("Qty").value) || 1) + +b.dataset.q); });
 $("Bin").value = store.get("bin");
-FIELDS.forEach(k => $(k).addEventListener("input", () => $(k).classList.remove("filled")));
 
-(async () => {
-  try {
-    const t = await (await fetch(SHEET_CSV_URL, { cache: "no-store" })).text();
-    const rows = t.split("\n").map(r => (r.split(",")[0] || "").replace(/"/g, "").trim());
-    const head = rows.shift();
-    if (/^bin$/i.test(head)) [...new Set(rows.filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-      .forEach(b => { const o = document.createElement("option"); o.value = b; $("binList").appendChild(o); });
-  } catch {}
-})();
-
-$("saveBtn").onclick = async () => {
+let saving = false;
+async function save(){
+  if (saving) return;
+  stopCount();
   const card = {}; for (const k of FIELDS) card[k] = $(k).value.trim();
   if (!card.Bin){ toast("Pick a bin first", true); $("Bin").focus(); return; }
   if (!card.Player && !card["Card #"] && !card.Notes){ toast("Add at least a player or card #", true); return; }
   card.Qty = String(Math.max(1, parseInt(card.Qty) || 1));
-  $("saveBtn").disabled = true; $("saveBtn").textContent = "Adding…";
+  saving = true; $("saveBtn").disabled = true; $("saveBtn").textContent = "Adding…";
   try {
-    const j = await call({ card });
+    const j = await call({ card, photo: photos[0] ? photos[0].thumb : "" });
     toast(j.merged ? `Already in ${card.Bin} — qty now ${j.qty}` : `Added to ${card.Bin}`);
     const line = document.createElement("div");
     line.textContent = `${card.Bin} · ${[card.Year, card.Set, card.Player, card["Card #"] && "#" + card["Card #"]].filter(Boolean).join(" ")} ×${card.Qty}`;
     $("recent").prepend(line); $("recentWrap").classList.remove("hide");
     store.set("bin", card.Bin);
     for (const k of ["Year","Set","Player","Card #","Notes"]){ $(k).value = ""; $(k).classList.remove("filled"); }
-    $("Qty").value = 1; resetPhotos();
+    $("Qty").value = 1; resetPhotos(); inv = [];
   } catch (e){
     toast("Not saved: " + e.message, true);
-  } finally { $("saveBtn").disabled = false; $("saveBtn").textContent = "Add to sheet"; }
+  } finally { saving = false; $("saveBtn").disabled = false; $("saveBtn").textContent = "Add to sheet"; }
+}
+$("saveBtn").onclick = save;
+
+/* ---------------- inventory (read-only sheet) ---------------- */
+function parseCSV(t){
+  const rows = [[]]; let f = "", q = false;
+  for (let i = 0; i < t.length; i++){
+    const c = t[i];
+    if (q){ if (c === '"' && t[i+1] === '"'){ f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { rows.at(-1).push(f); f = ""; }
+    else if (c === "\n") { rows.at(-1).push(f); f = ""; rows.push([]); }
+    else if (c !== "\r") f += c;
+  }
+  rows.at(-1).push(f); return rows;
+}
+async function fetchSheet(){
+  const t = await (await fetch(SHEET_CSV_URL + "&t=" + Date.now(), { cache: "no-store" })).text();
+  const rows = parseCSV(t).map(r => r.map(c => (c || "").trim()));
+  const head = rows.shift() || [];
+  return rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] || ""])));
+}
+(async () => {
+  try {
+    const rows = await fetchSheet();
+    [...new Set(rows.map(r => r.Bin).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+      .forEach(b => { const o = document.createElement("option"); o.value = b; $("binList").appendChild(o); });
+  } catch {}
+})();
+
+/* ---------------- sold ---------------- */
+async function loadInventory(){
+  if (inv.length) return renderRes();
+  $("sStatus").innerHTML = `<span class="spin"></span> Loading inventory…`;
+  try {
+    inv = (await fetchSheet()).filter(r => r.Bin && (r.Player || r["Card #"] || r.Notes) && r.Qty !== "0");
+    $("sStatus").textContent = "";
+  } catch { $("sStatus").textContent = "Couldn't load inventory."; }
+  renderRes();
+}
+async function loadToday(){
+  try { const j = await call({ action: "today" }); showToday(j.today); } catch {}
+}
+function showToday(t){ if (!t) return; $("tCards").textContent = t.cards; $("tMoney").textContent = money(t.total); }
+
+function renderRes(hint){
+  const q = (hint ?? $("sq").value).trim().toLowerCase();
+  const words = q.split(/\s+/).filter(Boolean);
+  const list = (words.length ? inv.filter(r => { const s = [r.Player, r.Set, r.Year, r["Card #"], r.Notes, r.Bin].join(" ").toLowerCase(); return words.every(w => s.includes(w)); }) : inv)
+    .slice().sort((a, b) => (a.Player || "").localeCompare(b.Player || "")).slice(0, 60);
+  $("res").innerHTML = list.length ? list.map(r => {
+    const i = inv.indexOf(r), img = /^https:\/\/drive\.google\.com\//.test(r.Photo || "") ? `<img alt="" loading="lazy" src="${esc(r.Photo)}">` : `<img alt="">`;
+    return `<li><button type="button" data-i="${i}">${img}<span class="t"><b>${esc(r.Player || r.Notes || "Card")}</b><span>${esc([r.Set, r["Card #"] && "#" + r["Card #"], r.Year].filter(Boolean).join(" · "))}<br>${esc(r.Bin)}</span></span><span class="q">×${esc(r.Qty || "1")}</span></button></li>`;
+  }).join("") : `<li style="padding:16px;color:var(--mute)">${inv.length ? "No cards match." : "No cards in inventory yet."}</li>`;
+}
+$("sq").addEventListener("input", () => renderRes());
+$("res").addEventListener("click", e => {
+  const b = e.target.closest("[data-i]"); if (!b) return;
+  selling = inv[+b.dataset.i]; if (!selling) return;
+  $("sellTitle").textContent = selling.Player || selling.Notes || "Card";
+  $("sellSub").textContent = [selling.Set, selling["Card #"] && "#" + selling["Card #"], selling.Year, selling.Bin, `${selling.Qty || 1} in stock`].filter(Boolean).join(" · ");
+  $("sellQty").value = 1; $("sellPrice").value = binPrice(selling.Bin);
+  $("sellOv").classList.remove("hide");
+});
+document.querySelectorAll("[data-sq]").forEach(b => b.onclick = () => {
+  const max = parseInt(selling?.Qty) || 1;
+  $("sellQty").value = Math.min(max, Math.max(1, (parseInt($("sellQty").value) || 1) + +b.dataset.sq));
+});
+$("sellCancel").onclick = () => $("sellOv").classList.add("hide");
+$("sellGo").onclick = async () => {
+  if (!selling) return;
+  const card = Object.fromEntries(KEYS.map(k => [k, selling[k] || ""]));
+  $("sellGo").disabled = true; $("sellGo").textContent = "Saving…";
+  try {
+    const j = await call({ action: "sold", card, qty: $("sellQty").value, price: $("sellPrice").value });
+    selling.Qty = String(j.left);
+    if (j.left <= 0) inv.splice(inv.indexOf(selling), 1);
+    showToday(j.today); renderRes();
+    $("sellOv").classList.add("hide");
+    toast(j.left > 0 ? `Sold — ${j.left} left` : "Sold — that was the last one");
+  } catch (e){ toast("Not saved: " + e.message, true); }
+  finally { $("sellGo").disabled = false; $("sellGo").textContent = "Mark sold"; }
 };
+
+/* Find by photo: identify, then search for that card. */
+$("cam2").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  $("sStatus").innerHTML = `<span class="spin"></span> Looking up card…`;
+  try {
+    const p = await shrink(f);
+    const j = await call({ action: "identify", images: [p.data] });
+    await loadInventory();
+    const c = j.card || {}, num = (c["Card #"] || "").toLowerCase(), player = (c.Player || "").toLowerCase();
+    let hits = inv.filter(r => num && (r["Card #"] || "").toLowerCase() === num && (!player || (r.Player || "").toLowerCase().includes(player.split(" ").pop())));
+    if (!hits.length && player) hits = inv.filter(r => (r.Player || "").toLowerCase().includes(player.split(" ").pop()));
+    $("sq").value = hits.length ? (c.Player || c["Card #"]) : "";
+    $("sStatus").textContent = hits.length ? `Found ${c.Player || "card"}${c["Card #"] ? " #" + c["Card #"] : ""}. Tap it to mark sold.` : `Looks like ${[c.Player, c.Set, c["Card #"] && "#" + c["Card #"]].filter(Boolean).join(" ") || "an unknown card"}, but it's not in your inventory.`;
+    renderRes(hits.length ? c.Player || c["Card #"] : "\u0000none");
+  } catch (err){ $("sStatus").textContent = "Couldn't look it up: " + err.message; }
+});
 
 /* ---------------- settings ---------------- */
 function openSettings(){ $("sUrl").value = store.get("url"); $("sPw").value = store.get("pw"); $("sMsg").textContent = ""; $("ov").classList.remove("hide"); }

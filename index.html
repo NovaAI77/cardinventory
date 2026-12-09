@@ -52,6 +52,9 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 .foot{font-size:13px;margin-top:24px}
 .list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0}
 .list li{padding:9px 0}
+.list .txt{flex:1}
+.list .pic{flex:none;display:block;width:48px;height:66px;border-radius:5px;overflow:hidden;background:var(--line)}
+.list .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .list b{font-weight:600}
 .list span{color:var(--mute)}
 .list em{font-style:normal;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--yel) 45%,transparent);border-radius:99px;padding:2px 10px}
@@ -115,7 +118,8 @@ function toBins(csv){
   const head = rows[0] || [], low = head.map(h => h.toLowerCase());
   const bi = low.findIndex(h => h === "bin" || h === "bin name" || h === "box");
   if (bi >= 0){
-    const keep = head.map((h, i) => i).filter(i => i !== bi && head[i]);
+    const pi = low.findIndex(h => h === "photo" || h === "image");
+    const keep = head.map((h, i) => i).filter(i => i !== bi && i !== pi && head[i]);
     cols = keep.map(i => head[i]);
     qtyCol = keep.findIndex(i => /^(qty|quantity|count|#\s*of)/.test(low[i]));
     const map = new Map();
@@ -123,6 +127,9 @@ function toBins(csv){
       const name = r[bi]; if (!name) continue;
       const item = keep.map(i => r[i] || "");
       if (!item.some(Boolean)) continue;
+      if (qtyCol >= 0 && /^0+$/.test(item[qtyCol])) continue;      // sold out: hide it
+      const ph = pi >= 0 ? r[pi] || "" : "";
+      item.photo = /^https:\/\/drive\.google\.com\//.test(ph) ? ph : "";
       if (!map.has(name)) map.set(name, { name, items: [] });
       map.get(name).items.push(item);
     }
@@ -146,7 +153,8 @@ function listView(items){
     const title = P >= 0 && it[P] ? it[P] : (it.find((v, i) => v && !used.has(i)) || it.find(Boolean) || "");
     const meta = [S >= 0 && it[S], N >= 0 && it[N] && "#" + it[N], Y >= 0 && it[Y]].filter(Boolean);
     const q = qtyCol >= 0 ? parseInt(it[qtyCol]) || 1 : 1;
-    return `<li><div><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}</div>${q > 1 ? `<em>×${q}</em>` : ""}</li>`;
+    const pic = it.photo ? `<a class="pic" href="${esc(it.photo.replace(/sz=w\d+/, "sz=w1200"))}" target="_blank" rel="noopener" aria-label="Larger photo of ${esc(title)}"><img loading="lazy" alt="" src="${esc(it.photo)}"></a>` : "";
+    return `<li${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}</div>${q > 1 ? `<em>×${q}</em>` : ""}</li>`;
   }).join("") + `</ul>`;
 }
 function table(items){
