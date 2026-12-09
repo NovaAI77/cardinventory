@@ -109,7 +109,8 @@ input.filled{border-color:var(--blue)}
     <div class="full"><label for="Player">Player</label><input id="Player" name="Player" placeholder="Shohei Ohtani" autocapitalize="words"></div>
     <div class="full"><label for="Set">Set</label><input id="Set" name="Set" placeholder="Topps Update" autocapitalize="words"></div>
     <div><label for="Qty">Qty</label><div class="qty"><button class="btn" type="button" data-q="-1" aria-label="One less">−</button><input id="Qty" name="Qty" inputmode="numeric" value="1"><button class="btn" type="button" data-q="1" aria-label="One more">+</button></div></div>
-    <div><label for="Notes">Notes</label><input id="Notes" name="Notes" placeholder="RC, /99, PSA 9…"></div>
+    <div><label for="Price">Price $ <span style="font-weight:400">(optional)</span></label><input id="Price" name="Price" inputmode="decimal" placeholder="For $20+ bins"></div>
+    <div class="full"><label for="Notes">Notes</label><input id="Notes" name="Notes" placeholder="RC, /99, PSA 9…"></div>
   </form>
   <div class="recent hide" id="recentWrap"><h2>Added this session</h2><div id="recent"></div></div>
 </main>
@@ -152,7 +153,7 @@ input.filled{border-color:var(--blue)}
 const $ = s => document.getElementById(s);
 const store = { get(k, d=""){ try { return localStorage.getItem("csai_"+k) ?? d; } catch { return d; } },
                 set(k, v){ try { localStorage.setItem("csai_"+k, v); } catch {} } };
-const FIELDS = ["Bin","Year","Set","Player","Card #","Qty","Notes"];
+const FIELDS = ["Bin","Year","Set","Player","Card #","Qty","Price","Notes"];
 const KEYS = ["Bin","Year","Set","Player","Card #"];
 const photos = [null, null];
 let run = 0, countT = null, inv = [], selling = null;
@@ -160,6 +161,7 @@ let run = 0, countT = null, inv = [], selling = null;
 function toast(msg, err){ const t = $("toast"); t.textContent = msg; t.className = "toast" + (err ? " err" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hide"), 2800); }
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "$" + (Number(n) || 0).toFixed(2).replace(/\.00$/, "");
+const cleanPrice = p => String(p || "").replace(/[^\d.]/g, "");
 const binPrice = b => { const m = String(b || "").match(/\$\s*(\d+(?:\.\d+)?)/); return m ? m[1] : ""; };
 
 /* Shrink photos: a 1200px copy for the AI, a 600px copy to store. */
@@ -259,6 +261,7 @@ async function save(){
   if (!card.Bin){ toast("Pick a bin first", true); $("Bin").focus(); return; }
   if (!card.Player && !card["Card #"] && !card.Notes){ toast("Add at least a player or card #", true); return; }
   card.Qty = String(Math.max(1, parseInt(card.Qty) || 1));
+  card.Price = cleanPrice(card.Price);
   saving = true; $("saveBtn").disabled = true; $("saveBtn").textContent = "Adding…";
   try {
     const j = await call({ card, photo: (photos[0] || photos[1]) ? (photos[0] || photos[1]).thumb : "" });
@@ -267,7 +270,7 @@ async function save(){
     line.textContent = `${card.Bin} · ${[card.Year, card.Set, card.Player, card["Card #"] && "#" + card["Card #"]].filter(Boolean).join(" ")} ×${card.Qty}`;
     $("recent").prepend(line); $("recentWrap").classList.remove("hide");
     store.set("bin", card.Bin);
-    for (const k of ["Year","Set","Player","Card #","Notes"]){ $(k).value = ""; $(k).classList.remove("filled"); }
+    for (const k of ["Year","Set","Player","Card #","Price","Notes"]){ $(k).value = ""; $(k).classList.remove("filled"); }
     $("Qty").value = 1; resetPhotos(); inv = [];
   } catch (e){
     toast("Not saved: " + e.message, true);
@@ -333,7 +336,7 @@ $("res").addEventListener("click", e => {
   selling = inv[+b.dataset.i]; if (!selling) return;
   $("sellTitle").textContent = selling.Player || selling.Notes || "Card";
   $("sellSub").textContent = [selling.Set, selling["Card #"] && "#" + selling["Card #"], selling.Year, selling.Bin, `${selling.Qty || 1} in stock`].filter(Boolean).join(" · ");
-  $("sellQty").value = 1; $("sellPrice").value = binPrice(selling.Bin);
+  $("sellQty").value = 1; $("sellPrice").value = cleanPrice(selling.Price) || binPrice(selling.Bin);
   $("sellOv").classList.remove("hide");
 });
 document.querySelectorAll("[data-sq]").forEach(b => b.onclick = () => {
