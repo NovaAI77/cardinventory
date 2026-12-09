@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Bin Inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   SETUP — paste your Google Sheet's "Publish to web" CSV link below.
+   In Google Sheets: File > Share > Publish to web > pick the tab >
+   "Comma-separated values (.csv)" > Publish, then copy the link.
+
+   Sheet layout: row 1 = bin names (one bin per column).
+                 Each cell under a bin name = one card in that bin.
+   Leave it empty to see sample data.
+   ===================================================================== */
+const SHEET_CSV_URL = "";
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fb,#0b1022);--card:light-dark(#fff,#141b36);--ink:light-dark(#0e1530,#eef1fb);--mute:light-dark(#5a6382,#9aa3c4);--line:light-dark(#dfe3ef,#26305a);--blue:#1f43c9;--blue2:light-dark(#1f43c9,#3d5fe6);--yel:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,.bn{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}.wrap{max-width:1000px;margin:0 auto}
+.top{background:var(--blue);color:#fff}
+.top .row{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,52px)}
+.crumb{color:#fff;font-weight:600;text-decoration:none;opacity:.85;display:inline-block;margin-bottom:10px}
+.stats{display:flex;gap:28px}.stat b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:28px}.stat span{font-size:14px;opacity:.85}
+.sub{margin:8px 0 0;opacity:.9}
+input{font:inherit;font-size:16px;color:inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);width:100%}
+input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}.tools input{flex:1 1 240px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.bin{display:block;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:22px 18px 18px;position:relative;overflow:hidden}
+.bin:hover{border-color:var(--blue2)}
+.bin::before{content:"";position:absolute;inset:0 0 auto;height:8px;background:var(--blue2)}
+.bin .bn{font-size:26px;margin-bottom:8px}
+.sheet,.hits{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px 18px;margin:0 0 20px;list-style:none}
+.sheet li,.hits div{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.hits div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sheet li:last-child,.hits div:last-child{border:0}
+.msg{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
+.demo{background:var(--yel);color:#10162e;padding:10px max(5vw,16px);font-size:14px;font-weight:600;text-align:center}
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.lab{background:#fff;color:#0e1530;border:2px solid #0e1530;border-radius:10px;padding:14px;text-align:center;break-inside:avoid}
+.lab img{width:170px;height:170px;image-rendering:pixelated}.lab .bn{font-size:24px;margin-top:6px}
+.foot{font-size:13px;margin-top:24px}
+@media print{.top,.tools,.foot,.demo,.noprint{display:none!important}body{background:#fff}.band{padding:0}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>Showing sample data — paste your Google Sheet link at the top of this file.</div>
+<header class="top band"><div class="wrap">
+  <a id="crumb" class="crumb" href="./" hidden>&larr; All bins</a>
+  <div class="row">
+    <div><h1 id="title">Card inventory</h1><p id="sub" class="sub">Every bin and what's in it.</p></div>
+    <div class="stats" id="stats"></div>
+  </div>
+</div></header>
+<main class="band"><div class="wrap">
+  <div class="tools"><input id="q" type="search" placeholder="Search…" aria-label="Search"><a id="labLink" class="btn" href="?labels">QR labels</a></div>
+  <div id="out"><div class="msg">Loading inventory…</div></div>
+  <p class="foot" style="color:var(--mute)" id="foot"></p>
+</div></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const SAMPLE = `Bin A1,Bin A2,Bin B1
+Charizard - Base Set 4/102,Pikachu - Jungle 60/64,2023 Topps Chrome bulk
+Blastoise - Base Set 2/102,Snorlax - Jungle 11/64,Ohtani - 2018 Topps Update
+Venusaur - Base Set 15/102,,`;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const params = new URLSearchParams(location.search);
+const here = location.origin + location.pathname;
+const binURL = name => here + "?bin=" + encodeURIComponent(name);
+let bins = [];
+
+function parseCSV(t){
+  const rows = [[]]; let f = "", q = false;
+  for (let i = 0; i < t.length; i++){
+    const c = t[i];
+    if (q){ if (c === '"' && t[i+1] === '"'){ f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { rows.at(-1).push(f); f = ""; }
+    else if (c === "\n") { rows.at(-1).push(f); f = ""; rows.push([]); }
+    else if (c !== "\r") f += c;
+  }
+  rows.at(-1).push(f); return rows;
+}
+function toBins(csv){
+  const rows = parseCSV(csv), head = rows[0] || [];
+  return head.map((name, i) => ({ name: name.trim(),
+    items: rows.slice(1).map(r => (r[i] || "").trim()).filter(Boolean) })).filter(b => b.name);
+}
+function qrImg(text, px){
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 2, s = Math.max(2, Math.floor(px / (n + m*2)));
+  const c = document.createElement("canvas"); c.width = c.height = (n + m*2) * s;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#0e1530";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k+m)*s, (r+m)*s, s, s);
+  return c.toDataURL("image/png");
+}
+const stats = (n, b) => $("#stats").innerHTML = (b != null ? `<div class="stat"><b>${b}</b><span>bins</span></div>` : "") + `<div class="stat"><b>${n}</b><span>cards</span></div>`;
+
+function render(){
+  const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin");
+  if (binName !== null){
+    const b = bins.find(x => x.name.toLowerCase() === binName.toLowerCase());
+    $("#crumb").hidden = false; $("#labLink").hidden = true;
+    if (!b){ $("#title").textContent = binName; $("#sub").textContent = ""; $("#out").innerHTML = `<div class="msg">No bin with that name.</div>`; return; }
+    document.title = b.name + " — Card Bin"; $("#title").textContent = b.name; $("#sub").textContent = "Contents"; stats(b.items.length);
+    $("#q").placeholder = "Filter this bin…";
+    const list = b.items.filter(l => !q || l.toLowerCase().includes(q));
+    $("#out").innerHTML = `<ul class="sheet">${list.length ? list.map(l => `<li>${esc(l)}</li>`).join("") : `<li style="color:var(--mute)">${b.items.length ? "Nothing matches." : "This bin is empty."}</li>`}</ul>`;
+    return;
+  }
+  const total = bins.reduce((a, b) => a + b.items.length, 0); stats(total, bins.length);
+  if (params.has("labels")){
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#title").textContent = "QR labels"; $("#sub").textContent = "Print this page (Ctrl/Cmd+P) and tape each label to its bin.";
+    $("#out").innerHTML = `<div class="labels">${bins.map(b => `<div class="lab"><img alt="QR code for ${esc(b.name)}" src="${qrImg(binURL(b.name), 340)}"><div class="bn">${esc(b.name)}</div></div>`).join("")}</div>`;
+    return;
+  }
+  let html = "";
+  if (q){
+    const hits = bins.flatMap(b => b.items.filter(l => l.toLowerCase().includes(q)).map(l => ({ b, l })));
+    html += `<p style="color:var(--mute)">${hits.length} match${hits.length === 1 ? "" : "es"}</p>` + (hits.length ? `<div class="hits">${hits.slice(0, 300).map(h => `<div><span>${esc(h.l)}</span><a href="?bin=${encodeURIComponent(h.b.name)}">${esc(h.b.name)}</a></div>`).join("")}</div>` : "");
+  }
+  html += bins.length ? `<div class="grid">${bins.map(b => `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="bn">${esc(b.name)}</div><b>${b.items.length}</b> cards</a>`).join("")}</div>` : `<div class="msg">No bins yet. Add bin names to row 1 of your sheet.</div>`;
+  $("#out").innerHTML = html;
+}
+
+$("#q").addEventListener("input", render);
+(async () => {
+  try {
+    let csv = SAMPLE;
+    if (SHEET_CSV_URL){ const r = await fetch(SHEET_CSV_URL, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); csv = await r.text(); }
+    else $("#demo").hidden = false;
+    bins = toBins(csv);
+    $("#foot").textContent = "Updated " + new Date().toLocaleString();
+    render();
+  } catch (e){
+    $("#out").innerHTML = `<div class="msg">Couldn't load the inventory right now. Try again in a minute.</div>`;
+  }
+})();
+}
+</script>
+</body>
+</html>
