@@ -30,6 +30,19 @@ h1 em{font-style:normal;background:var(--yel);color:#10162e;border-radius:6px;pa
 .tabs{display:flex;gap:4px;margin-top:12px}
 .tabs button{flex:1;min-height:46px;border:0;border-radius:12px 12px 0 0;background:rgb(255 255 255/.15);color:#fff;font:inherit;font-weight:600;font-size:17px}
 .tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.badge{display:inline-block;min-width:22px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff;font-size:13px;line-height:20px;margin-left:4px;vertical-align:1px}
+.req{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.req header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.req header b{font-size:18px}.req header span{font-size:13px;color:var(--mute)}
+.req .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-weight:600}
+.req .who .btn{min-height:34px;font-size:13px;padding:0 10px}
+.req .msg{font-style:italic;color:var(--mute);margin:4px 0 8px}
+.req .lines{white-space:pre-line;font-size:14px;line-height:1.5;margin:8px 0;padding:10px 12px;background:var(--bg);border-radius:10px}
+.req .tot{display:flex;justify-content:space-between;font-weight:700;margin:6px 0 10px}
+.req .acts{display:flex;gap:8px}.req .acts .btn{flex:1}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fff1bf;color:#6b5200}
+.pill.new{background:#fbd5da;color:#8a1525}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 main{max-width:640px;margin:0 auto;padding:16px}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .shot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:160px;border:2px dashed var(--blue);border-radius:16px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;position:relative;overflow:hidden;text-align:center;padding:8px}
@@ -81,6 +94,9 @@ input.filled{border-color:var(--blue)}
 .dlg h2{margin:0 0 6px;font-size:20px}.dlg p{font-size:14px;color:var(--mute);margin:0 0 10px}
 .dlg label{margin-top:10px}.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.row .btn{flex:1}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ebay{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.ebay .btn{display:inline-flex;align-items:center;text-decoration:none;min-height:40px;font-size:14px}
+.ebay b{color:var(--ink)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -88,7 +104,7 @@ input.filled{border-color:var(--blue)}
 <body>
 <header class="top">
   <div class="r"><h1>Card Scanner <em>AI</em></h1><button id="setBtn" type="button">Settings</button></div>
-  <div class="tabs" role="tablist"><button role="tab" id="tabAdd" aria-selected="true">Add</button><button role="tab" id="tabSold" aria-selected="false">Sold</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tabAdd" aria-selected="true">Add</button><button role="tab" id="tabSold" aria-selected="false">Sold</button><button role="tab" id="tabReq" aria-selected="false">Requests <span class="badge hide" id="reqBadge"></span></button></div>
 </header>
 
 <main id="addView">
@@ -99,6 +115,7 @@ input.filled{border-color:var(--blue)}
   <input id="cam0" type="file" accept="image/*" capture="environment" class="hide">
   <input id="cam1" type="file" accept="image/*" capture="environment" class="hide">
   <div class="auto"><span>Auto-add when sure<small>Saves on its own when the AI has high confidence</small></span><input type="checkbox" class="switch" id="autoAdd" aria-label="Auto-add when sure"></div>
+  <div class="auto"><span>Look up eBay price<small>Median of current Buy It Now listings, filled into Price</small></span><input type="checkbox" class="switch" id="ebayOn" aria-label="Look up eBay price"></div>
   <div class="status" id="status"></div>
   <div class="count hide" id="countBox"><span id="countText">Adding in 3…</span><button class="btn" type="button" id="countStop">Stop</button></div>
 
@@ -110,9 +127,15 @@ input.filled{border-color:var(--blue)}
     <div class="full"><label for="Set">Set</label><input id="Set" name="Set" placeholder="Topps Update" autocapitalize="words"></div>
     <div><label for="Qty">Qty</label><div class="qty"><button class="btn" type="button" data-q="-1" aria-label="One less">−</button><input id="Qty" name="Qty" inputmode="numeric" value="1"><button class="btn" type="button" data-q="1" aria-label="One more">+</button></div></div>
     <div><label for="Price">Price $ <span style="font-weight:400">(optional)</span></label><input id="Price" name="Price" inputmode="decimal" placeholder="For $20+ bins"></div>
+    <div class="full ebay"><span id="ebayInfo"></span><a id="soldLink" class="btn" target="_blank" rel="noopener" href="https://www.ebay.com/">eBay sold ↗</a></div>
     <div class="full"><label for="Notes">Notes</label><input id="Notes" name="Notes" placeholder="RC, /99, PSA 9…"></div>
   </form>
   <div class="recent hide" id="recentWrap"><h2>Added this session</h2><div id="recent"></div></div>
+</main>
+
+<main id="reqView" class="hide">
+  <div class="status" id="rStatus"></div>
+  <div id="reqList"></div>
 </main>
 
 <main id="soldView" class="hide">
@@ -189,12 +212,59 @@ async function call(body){
 
 /* ---------------- tabs ---------------- */
 function tab(which){
-  const add = which === "add";
-  $("tabAdd").setAttribute("aria-selected", add); $("tabSold").setAttribute("aria-selected", !add);
-  $("addView").classList.toggle("hide", !add); $("soldView").classList.toggle("hide", add); $("saveBar").classList.toggle("hide", !add);
-  if (!add){ loadInventory(); loadToday(); }
+  const views = { add: "addView", sold: "soldView", req: "reqView" }, tabs = { add: "tabAdd", sold: "tabSold", req: "tabReq" };
+  for (const k in views){ $(tabs[k]).setAttribute("aria-selected", k === which); $(views[k]).classList.toggle("hide", k !== which); }
+  $("saveBar").classList.toggle("hide", which !== "add");
+  if (which === "sold"){ loadInventory(); loadToday(); }
+  if (which === "req") loadRequests();
 }
-$("tabAdd").onclick = () => tab("add"); $("tabSold").onclick = () => tab("sold");
+$("tabAdd").onclick = () => tab("add"); $("tabSold").onclick = () => tab("sold"); $("tabReq").onclick = () => tab("req");
+
+/* ---------------- buyer requests ---------------- */
+let reqs = [];
+function ago(iso){
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(iso).toLocaleDateString();
+}
+function badge(){ const n = reqs.filter(r => r.status === "New").length; $("reqBadge").textContent = n; $("reqBadge").classList.toggle("hide", !n); }
+async function loadRequests(quiet){
+  if (!store.get("url")) return;
+  if (!quiet) $("rStatus").innerHTML = `<span class="spin"></span> Loading requests…`;
+  try {
+    reqs = (await call({ action: "requests" })).requests || [];
+    badge(); if (!quiet) $("rStatus").textContent = ""; drawRequests();
+  } catch (e){ if (!quiet) $("rStatus").textContent = "Couldn't load requests: " + e.message; }
+}
+function drawRequests(){
+  $("reqList").innerHTML = reqs.length ? reqs.map(r => `<article class="req" data-id="${esc(r.id)}">
+    <header><b>${esc(r.name)}</b><span><span class="pill ${r.status === "New" ? "new" : ""}">${esc(r.status === "Held" ? "On hold" : "New")}</span> · ${esc(ago(r.received))} · #${esc(r.id)}</span></header>
+    <div class="who">${esc(r.contact)} <button class="btn" type="button" data-copy="${esc(r.contact)}">Copy</button></div>
+    ${r.message ? `<div class="msg">“${esc(r.message)}”</div>` : ""}
+    <div class="lines">${esc(r.items)}</div>
+    <div class="tot"><span>${esc(r.cards)} card${r.cards == 1 ? "" : "s"}</span><span>${esc(money(r.total))}</span></div>
+    <div class="acts">
+      <button class="btn ok" type="button" data-st="Sold">Sold ✓</button>
+      ${r.status === "New" ? `<button class="btn" type="button" data-st="Held">Hold</button>` : ""}
+      <button class="btn" type="button" data-st="Cancelled">Cancel</button>
+    </div></article>`).join("")
+    : `<p style="color:var(--mute);text-align:center;padding:30px 0">No open requests. When a buyer sends one from your site, it shows up here (and in your email).</p>`;
+}
+$("reqList").addEventListener("click", async e => {
+  const cp = e.target.closest("[data-copy]");
+  if (cp){ try { await navigator.clipboard.writeText(cp.dataset.copy); toast("Copied"); } catch { toast("Couldn't copy", true); } return; }
+  const b = e.target.closest("[data-st]"); if (!b) return;
+  const st = b.dataset.st, card = b.closest(".req"), id = card.dataset.id;
+  if (st !== "Held" && !b.dataset.sure){ b.dataset.sure = 1; b.textContent = st === "Sold" ? "Tap again: mark all sold" : "Tap again to cancel"; return; }
+  card.querySelectorAll("button").forEach(x => x.disabled = true);
+  try {
+    const j = await call({ action: "requestUpdate", id, status: st });
+    if (st === "Held"){ const r = reqs.find(x => x.id === id); if (r) r.status = "Held"; }
+    else reqs = reqs.filter(x => x.id !== id);
+    badge(); drawRequests(); inv = [];
+    if (j.today) showToday(j.today);
+    toast(st === "Sold" ? (j.problems && j.problems.length ? "Sold, but: " + j.problems.join("; ") : "Marked sold — inventory updated") : st === "Held" ? "On hold" : "Request cancelled", !!(j.problems && j.problems.length));
+  } catch (err){ toast("Not saved: " + err.message, true); card.querySelectorAll("button").forEach(x => x.disabled = false); }
+});
 
 /* ---------------- add: identify ---------------- */
 async function identify(){
@@ -209,8 +279,11 @@ async function identify(){
       const v = (j.card && j.card[k]) || "";
       if (v || k !== "Notes"){ $(k).value = v; $(k).classList.toggle("filled", !!v); }
     }
+    updateSoldLink(); $("ebayInfo").textContent = "";
     const c = j.confidence || "";
     $("status").innerHTML = `${c ? `<span class="conf ${esc(c)}">${esc(c)} confidence</span>` : ""} <span>${c === "high" && $("autoAdd").checked && $("Bin").value.trim() ? "" : "Check the fields, then add." + (!photos[1] && c !== "high" ? " A back photo can help." : "")}</span>`;
+    if ($("ebayOn").checked) await lookupPrice(me);
+    if (me !== run) return;
     if (c === "high" && $("autoAdd").checked){
       if (!$("Bin").value.trim()) toast("Pick a bin to auto-add", true);
       else startCount();
@@ -219,6 +292,33 @@ async function identify(){
     if (me === run) $("status").innerHTML = `<span style="color:var(--red)">Couldn't identify: ${esc(e.message)}</span> <span>You can type it in.</span>`;
   }
 }
+/* ---------------- eBay ---------------- */
+const flatBin = () => /\$\s*\d+(\.\d+)?(?![\d.]|\s*\+)/.test($("Bin").value);   // "A1 - $5" = flat price; "$20+" = priced per card
+function ebayQuery(){
+  const v = k => $(k).value.trim();
+  const grade = (v("Notes").match(/\b(PSA|BGS|SGC|CGC)\s*\d+(\.\d)?\b/i) || [""])[0];
+  return [v("Year"), v("Set"), v("Player"), v("Card #"), grade].filter(Boolean).join(" ");
+}
+function updateSoldLink(){
+  const q = ebayQuery(), a = $("soldLink");
+  a.href = "https://www.ebay.com/sch/i.html?_nkw=" + encodeURIComponent(q) + "&LH_Sold=1&LH_Complete=1&_sop=13";
+  a.classList.toggle("hide", !$("Player").value.trim() && !$("Card #").value.trim());
+}
+async function lookupPrice(me){
+  const q = ebayQuery(); if (!q) return;
+  $("ebayInfo").innerHTML = `<span class="spin" style="display:inline-block;vertical-align:middle"></span> Checking eBay…`;
+  try {
+    const j = await call({ action: "ebay", query: q, graded: /\b(PSA|BGS|SGC|CGC)\s*\d/i.test($("Notes").value) });
+    if (me !== undefined && me !== run) return;
+    if (!j.count){ $("ebayInfo").textContent = "No matching eBay listings."; return; }
+    $("ebayInfo").innerHTML = `eBay asking: <b>${esc(money(j.median))}</b> median of ${j.count} · typical ${esc(money(j.low))}–${esc(money(j.high))}`;
+    if (!flatBin() && !$("Price").value.trim()){ $("Price").value = j.median.toFixed(2).replace(/\.00$/, ""); $("Price").classList.add("filled"); }
+  } catch (e){ if (me === undefined || me === run) $("ebayInfo").textContent = "eBay: " + e.message; }
+}
+["Year","Set","Player","Card #","Notes"].forEach(k => $(k).addEventListener("input", updateSoldLink));
+$("ebayOn").checked = store.get("ebay") === "1";
+$("ebayOn").onchange = () => store.set("ebay", $("ebayOn").checked ? "1" : "0");
+
 function startCount(){
   let n = 3; $("countBox").classList.remove("hide"); $("countText").textContent = `Adding in ${n}…`;
   countT = setInterval(() => { n--; if (n <= 0){ stopCount(); save(); } else $("countText").textContent = `Adding in ${n}…`; }, 1000);
@@ -271,7 +371,7 @@ async function save(){
     $("recent").prepend(line); $("recentWrap").classList.remove("hide");
     store.set("bin", card.Bin);
     for (const k of ["Year","Set","Player","Card #","Price","Notes"]){ $(k).value = ""; $(k).classList.remove("filled"); }
-    $("Qty").value = 1; resetPhotos(); inv = [];
+    $("Qty").value = 1; resetPhotos(); inv = []; $("ebayInfo").textContent = ""; updateSoldLink();
   } catch (e){
     toast("Not saved: " + e.message, true);
   } finally { saving = false; $("saveBtn").disabled = false; $("saveBtn").textContent = "Add to sheet"; }
@@ -388,10 +488,12 @@ $("sSave").onclick = async () => {
     const j = await (await fetch(url + (url.includes("?") ? "&" : "?") + "password=" + encodeURIComponent(pw))).json();
     if (!j.ok) throw new Error(j.error || "failed");
     store.set("url", url); store.set("pw", pw); $("ov").classList.add("hide");
-    toast(j.ai ? "Connected — AI is ready" : "Connected, but the sheet has no API key yet", !j.ai);
+    toast(j.ai ? "Connected — AI is ready" + (j.ebay ? " · eBay ready" : "") : "Connected, but the sheet has no API key yet", !j.ai);
   } catch (e){ $("sMsg").textContent = "Couldn't connect: " + e.message + ". Check the URL, the password, and that the newest version is deployed."; }
 };
 if (!store.get("url")) openSettings();
+else loadRequests(true);                       // quietly fetch the badge count on open
+updateSoldLink();
 }
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
