@@ -328,7 +328,8 @@ $("#out").addEventListener("click", e => {
   zoom.querySelector("p").textContent = b.dataset.name || ""; zoom.hidden = false;
 });
 /* ---------------- cart: buyers request cards (no payment here) ---------------- */
-const flatPrice = bin => { const m = String(bin || "").match(/\$\s*(\d+(?:\.\d+)?)(?![\d.]|\s*\+)/); return m ? parseFloat(m[1]) : null; };
+// A bin has one fixed price only if its name has a single $ amount and no range: "A1 - $5" yes; "$20+", "H2 - $100 & Up", "H1 - $20 - $100" no.
+const flatPrice = (b => { const s = String(b || ""), all = s.match(/\$\s*\d+(?:\.\d+)?/g) || []; if (all.length !== 1 || /\+|&|\bup\b|\bplus\b|\bor more\b|\bover\b|\bunder\b/i.test(s)) return null; return parseFloat(all[0].replace(/[^\d.]/g, "")); });
 const money = n => "$" + (n % 1 ? n.toFixed(2) : n);
 const KEYS = ["Year", "Set", "Player", "Card #"];
 const items = new Map();                 // key -> { card, title, meta, price, stock }

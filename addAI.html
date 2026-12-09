@@ -185,7 +185,9 @@ function toast(msg, err){ const t = $("toast"); t.textContent = msg; t.className
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "$" + (Number(n) || 0).toFixed(2).replace(/\.00$/, "");
 const cleanPrice = p => String(p || "").replace(/[^\d.]/g, "");
-const binPrice = b => { const m = String(b || "").match(/\$\s*(\d+(?:\.\d+)?)/); return m ? m[1] : ""; };
+// A bin has one fixed price only if its name has a single $ amount and no range: "A1 - $5" yes; "$20+", "H2 - $100 & Up", "H1 - $20 - $100" no.
+const flatPriceOf = (b => { const s = String(b || ""), all = s.match(/\$\s*\d+(?:\.\d+)?/g) || []; if (all.length !== 1 || /\+|&|\bup\b|\bplus\b|\bor more\b|\bover\b|\bunder\b/i.test(s)) return null; return parseFloat(all[0].replace(/[^\d.]/g, "")); });
+const binPrice = b => { const p = flatPriceOf(b); return p == null ? "" : String(p); };
 
 /* Shrink photos: a 1200px copy for the AI, a 600px copy to store. */
 function shrink(file){
@@ -293,7 +295,7 @@ async function identify(){
   }
 }
 /* ---------------- eBay ---------------- */
-const flatBin = () => /\$\s*\d+(\.\d+)?(?![\d.]|\s*\+)/.test($("Bin").value);   // "A1 - $5" = flat price; "$20+" = priced per card
+const flatBin = () => flatPriceOf($("Bin").value) != null;   // "A1 - $5" = flat price; "$20+" / "$100 & Up" = priced per card
 function ebayQuery(){
   const v = k => $(k).value.trim();
   const grade = (v("Notes").match(/\b(PSA|BGS|SGC|CGC)\s*\d+(\.\d)?\b/i) || [""])[0];
