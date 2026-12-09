@@ -261,7 +261,7 @@ async function save(){
   card.Qty = String(Math.max(1, parseInt(card.Qty) || 1));
   saving = true; $("saveBtn").disabled = true; $("saveBtn").textContent = "Adding…";
   try {
-    const j = await call({ card, photo: photos[0] ? photos[0].thumb : "" });
+    const j = await call({ card, photo: (photos[0] || photos[1]) ? (photos[0] || photos[1]).thumb : "" });
     toast(j.merged ? `Already in ${card.Bin} — qty now ${j.qty}` : `Added to ${card.Bin}`);
     const line = document.createElement("div");
     line.textContent = `${card.Bin} · ${[card.Year, card.Set, card.Player, card["Card #"] && "#" + card["Card #"]].filter(Boolean).join(" ")} ×${card.Qty}`;
