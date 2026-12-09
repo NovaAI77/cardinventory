@@ -18,6 +18,9 @@
    Leave it empty to see sample data.
    ===================================================================== */
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1VdjCBUkYxIFgOT13XDs9TZUrWsuAs6zYno-kuubJ7WY/gviz/tq?tqx=out:csv&headers=1";
+/* Cart: paste your scanner app's Web app URL (ends in /exec) to let buyers send
+   card requests. Leave empty to turn the cart off. Your password is NOT needed here. */
+const REQUEST_URL = "https://script.google.com/macros/s/AKfycbw3sYLr1sLNxnQ1-JtzF0dyXRFV2CCaXEsY7b91AU0xuxPimzjTVjECGn1XT1Z0P94W/exec";
 </script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f5fb,#0b1022);--card:light-dark(#fff,#141b36);--ink:light-dark(#0e1530,#eef1fb);--mute:light-dark(#5a6382,#9aa3c4);--line:light-dark(#dfe3ef,#26305a);--blue:#1f43c9;--blue2:light-dark(#1f43c9,#3d5fe6);--yel:#ffd23f}
@@ -64,6 +67,37 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 .lab{background:#fff;color:#0e1530;border:2px solid #0e1530;border-radius:10px;padding:14px;text-align:center;break-inside:avoid}
 .lab img{width:170px;height:170px;image-rendering:pixelated}.lab .bn{font-size:24px;margin-top:6px}
 .foot{font-size:13px;margin-top:24px}
+.add{font:600 14px Fredoka,Nunito,sans-serif;min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--blue2);background:transparent;color:var(--blue2);cursor:pointer;white-space:nowrap}
+.add.in{background:var(--blue2);color:#fff}
+.add:disabled{opacity:.45;cursor:default}
+.cartbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:14px;background:#0f1d4a;color:#fff;border-radius:99px;padding:8px 8px 8px 18px;box-shadow:0 8px 24px rgb(5 10 30/.35);max-width:calc(100vw - 24px)}
+.cartbar b{font-family:Fredoka,sans-serif;font-weight:600;white-space:nowrap}
+.cartbar button{font:600 15px Fredoka,sans-serif;min-height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--yel);color:#10162e;cursor:pointer;white-space:nowrap}
+body.hasCart main{padding-bottom:90px}
+.cov{position:fixed;inset:0;z-index:18;background:rgb(5 10 30/.6);display:flex;justify-content:flex-end}
+.cov[hidden]{display:none}
+.cpanel{background:var(--bg);width:min(460px,100%);height:100%;overflow:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.cpanel h2{font:600 26px Fredoka,sans-serif;margin:0;display:flex;justify-content:space-between;align-items:center}
+.cpanel h2 button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:24px;cursor:pointer}
+.citems{list-style:none;margin:0;padding:0 14px;background:var(--card);border:1.5px solid var(--line);border-radius:14px}
+.citems li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.citems li:last-child{border:0}
+.citems .t b{display:block}.citems .t span{font-size:14px;color:var(--mute)}
+.citems .pr{font:600 17px Fredoka,sans-serif;text-align:right;white-space:nowrap}
+.citems .ctl{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.citems .ctl button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.citems .ctl .rm{width:auto;padding:0 10px;font-size:14px;margin-left:auto;color:var(--mute)}
+.ctotal{display:flex;justify-content:space-between;align-items:baseline;font:600 20px Fredoka,sans-serif}
+.ctotal small{display:block;font:400 13px Nunito,sans-serif;color:var(--mute)}
+.cform{display:grid;gap:10px}
+.cform label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
+.cform textarea{font:inherit;font-size:16px;width:100%;min-height:70px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;resize:vertical}
+.cform .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.send{font:600 18px Fredoka,sans-serif;min-height:52px;border-radius:12px;border:0;background:var(--yel);color:#10162e;cursor:pointer}
+.send:disabled{opacity:.6}
+.fine{font-size:13px;color:var(--mute);margin:0}
+.cerr{color:var(--red,#d7263d);font-weight:600;margin:0}
+.done{text-align:center;padding:30px 10px}.done b{display:block;font:600 28px Fredoka,sans-serif;margin-bottom:8px}
 .list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0}
 .list li{padding:9px 0}
 .list .txt{flex:1}
@@ -214,7 +248,7 @@ const count = items => qtyCol < 0 ? items.length : items.reduce((a, it) => a + (
 const text = it => it.filter(Boolean).join(" · ");
 const numCol = i => i === qtyCol || /^(year|card ?#|no\.?|number|#)$/i.test(cols[i]);
 // Simple list: player in bold, then year · set · #number, notes underneath, quantity on the right.
-function listView(items){
+function listView(items, binName){
   const find = re => cols.findIndex(c => re.test(c.trim()));
   const P = find(/^(player|name|card name|subject)$/i), Y = find(/^year$/i), S = find(/^(set|brand|product)$/i),
         N = find(/^(card ?#|no\.?|number|#)$/i), T = find(/^(notes?|details?)$/i);
@@ -228,7 +262,11 @@ function listView(items){
     const pv = PR >= 0 ? String(it[PR] || "").replace(/[^\d.]/g, "") : "";
     const price = pv && !isNaN(parseFloat(pv)) ? "$" + (parseFloat(pv) % 1 ? parseFloat(pv).toFixed(2) : parseFloat(pv)) : "";
     const pic = it.photo ? `<button type="button" class="pic" data-big="${esc(it.photo.replace(/sz=w\d+/, "sz=w1200"))}" data-name="${esc(title)}" aria-label="Larger photo of ${esc(title)}"><img loading="lazy" alt="" src="${esc(it.photo)}"></button>` : "";
-    return `<li${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}</span></li>`;
+    const flat = flatPrice(binName), each = price ? parseFloat(pv) : flat;
+    const k = REQUEST_URL ? register(binName, it, { title, meta: meta.join(" · "), price: each, stock: q }) : null;
+    const inCart = k && cartQty(k);
+    const addBtn = k ? `<button type="button" class="add${inCart ? " in" : ""}" data-k="${esc(k)}"${inCart >= q ? " disabled" : ""}>${inCart ? (q > 1 ? `In cart ${inCart}/${q}` : "In cart ✓") : "Add"}</button>` : "";
+    return `<li${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
 function table(items){
@@ -254,7 +292,7 @@ function render(){
     document.title = b.name + " — Card Bin"; $("#title").textContent = b.name; $("#sub").textContent = "Contents"; stats(count(b.items));
     $("#q").placeholder = "Filter this bin…";
     const list = b.items.filter(it => !q || text(it).toLowerCase().includes(q));
-    $("#out").innerHTML = list.length ? listView(list)
+    $("#out").innerHTML = list.length ? listView(list, b.name)
       : `<div class="msg">${b.items.length ? "Nothing matches." : "This bin is empty."}</div>`;
     return;
   }
@@ -289,6 +327,104 @@ $("#out").addEventListener("click", e => {
   const big = new Image(); big.onload = () => { if (!zoom.hidden) img.src = big.src; }; big.src = b.dataset.big;  // …then swap in the sharp one
   zoom.querySelector("p").textContent = b.dataset.name || ""; zoom.hidden = false;
 });
+/* ---------------- cart: buyers request cards (no payment here) ---------------- */
+const flatPrice = bin => { const m = String(bin || "").match(/\$\s*(\d+(?:\.\d+)?)(?![\d.]|\s*\+)/); return m ? parseFloat(m[1]) : null; };
+const money = n => "$" + (n % 1 ? n.toFixed(2) : n);
+const KEYS = ["Year", "Set", "Player", "Card #"];
+const items = new Map();                 // key -> { card, title, meta, price, stock }
+let cart = [];                           // [{ k, qty }]
+try { cart = JSON.parse(localStorage.getItem("cart_v1") || "[]"); } catch {}
+function register(bin, it, info){
+  const card = { Bin: bin }; cols.forEach((c, i) => { if (i !== qtyCol) card[c] = it[i] || ""; });
+  const k = JSON.stringify([bin, ...KEYS.map(n => { const i = cols.findIndex(c => c.trim().toLowerCase() === n.toLowerCase()); return i >= 0 ? it[i] || "" : ""; })]);
+  items.set(k, { card, ...info }); return k;
+}
+const cartQty = k => (cart.find(c => c.k === k) || {}).qty || 0;
+function saveCart(){ try { localStorage.setItem("cart_v1", JSON.stringify(cart)); } catch {} drawBar(); }
+function registerAll(){ for (const b of bins) listView(b.items, b.name); }    // so cart items on any page are known
+function reconcile(){                    // drop sold-out cards, cap quantities at what's in stock
+  cart = cart.filter(c => items.has(c.k)).map(c => ({ k: c.k, qty: Math.min(c.qty, items.get(c.k).stock) })).filter(c => c.qty > 0);
+  saveCart();
+}
+function totals(){
+  let n = 0, sum = 0, ask = 0;
+  for (const c of cart){ const it = items.get(c.k); if (!it) continue; n += c.qty; if (it.price == null) ask += c.qty; else sum += c.qty * it.price; }
+  return { n, sum, ask };
+}
+const bar = document.createElement("div"); bar.className = "cartbar"; bar.hidden = true; document.body.appendChild(bar);
+function drawBar(){
+  const t = totals();
+  bar.hidden = !REQUEST_URL || !t.n; document.body.classList.toggle("hasCart", !bar.hidden);
+  bar.innerHTML = `<b>🛒 ${t.n} card${t.n === 1 ? "" : "s"}${t.sum ? " · " + money(t.sum) : ""}${t.ask ? " +" : ""}</b><button type="button">View cart</button>`;
+}
+bar.addEventListener("click", e => { if (e.target.closest("button")) openCart(); });
+$("#out").addEventListener("click", e => {
+  const b = e.target.closest(".add"); if (!b || b.disabled) return;
+  const it = items.get(b.dataset.k); if (!it) return;
+  const c = cart.find(x => x.k === b.dataset.k);
+  if (c) c.qty = Math.min(it.stock, c.qty + 1); else cart.push({ k: b.dataset.k, qty: 1 });
+  saveCart(); render();
+});
+
+const cov = document.createElement("div"); cov.className = "cov"; cov.hidden = true;
+cov.innerHTML = `<div class="cpanel" role="dialog" aria-modal="true" aria-label="Your cart"></div>`;
+document.body.appendChild(cov);
+const panel = cov.firstElementChild;
+let draft = { name: "", contact: "", message: "" };
+cov.addEventListener("click", e => { if (e.target === cov) closeCart(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !cov.hidden) closeCart(); });
+function closeCart(){ cov.hidden = true; render(); }
+function openCart(){ cov.hidden = false; drawCart(); }
+function drawCart(msg){
+  const t = totals();
+  if (!t.n){ panel.innerHTML = `<h2>Your cart <button type="button" data-x aria-label="Close">×</button></h2><p class="fine">Your cart is empty. Tap <b>Add</b> on any card.</p>`; return; }
+  panel.innerHTML = `<h2>Your cart <button type="button" data-x aria-label="Close">×</button></h2>
+    <ul class="citems">${cart.map(c => { const it = items.get(c.k); if (!it) return ""; return `<li><div class="t"><b>${esc(it.title)}</b><span>${esc(it.meta)}${it.meta ? " · " : ""}${esc(it.card.Bin)}</span></div>
+      <div class="pr">${it.price == null ? `<span class="fine">Ask</span>` : esc(money(it.price * c.qty))}</div>
+      <div class="ctl"><button type="button" data-d="-1" data-k="${esc(c.k)}" aria-label="One less">−</button><b>${c.qty}</b><button type="button" data-d="1" data-k="${esc(c.k)}" aria-label="One more"${c.qty >= it.stock ? " disabled" : ""}>+</button>
+      <span class="fine">${it.stock > 1 ? it.stock + " available" : ""}</span><button type="button" class="rm" data-rm data-k="${esc(c.k)}">Remove</button></div></li>`; }).join("")}</ul>
+    <div class="ctotal"><span>Total<small>${t.n} card${t.n === 1 ? "" : "s"}${t.ask ? ` · ${t.ask} priced on request` : ""}</small></span><span>${esc(money(t.sum))}${t.ask ? "+" : ""}</span></div>
+    <form class="cform" novalidate>
+      <div><label for="cName">Your name</label><input id="cName" name="name" autocomplete="name" maxlength="60" required value="${esc(draft.name)}"></div>
+      <div><label for="cContact">Phone or email</label><input id="cContact" name="contact" autocomplete="email" maxlength="100" required value="${esc(draft.contact)}"></div>
+      <div><label for="cMsg">Message <span style="font-weight:400">(optional)</span></label><textarea id="cMsg" name="message" maxlength="500" placeholder="e.g. I'll pick up at your table Saturday">${esc(draft.message)}</textarea></div>
+      <div class="trap" aria-hidden="true"><label for="cWeb">Leave this empty</label><input id="cWeb" name="website" tabindex="-1" autocomplete="off"></div>
+      ${msg ? `<p class="cerr">${esc(msg)}</p>` : ""}
+      <button class="send" type="submit">Send request</button>
+      <p class="fine">Nothing is charged. This sends your list to the seller, who will contact you to confirm, hold the cards, and arrange payment and pickup.</p>
+    </form>`;
+}
+panel.addEventListener("input", e => { if (e.target.name in draft) draft[e.target.name] = e.target.value; });
+panel.addEventListener("click", e => {
+  if (e.target.closest("[data-x]")) return closeCart();
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  const c = cart.find(x => x.k === b.dataset.k), it = items.get(b.dataset.k); if (!c || !it) return;
+  if (b.hasAttribute("data-rm")) cart = cart.filter(x => x !== c);
+  else { c.qty = Math.min(it.stock, c.qty + +b.dataset.d); if (c.qty <= 0) cart = cart.filter(x => x !== c); }
+  saveCart(); drawCart();
+});
+panel.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector(".send");
+  const val = id => (f.querySelector("#" + id) || {}).value || "";
+  const name = val("cName").trim(), contact = val("cContact").trim();
+  if (!name) return drawCart("Please enter your name.");
+  if (contact.length < 5 || !/[@\d]/.test(contact)) return drawCart("Please enter a phone number or email so the seller can reach you.");
+  btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const r = await fetch(REQUEST_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "request", name, contact, message: val("cMsg").trim(), website: val("cWeb"),
+        items: cart.map(c => ({ ...items.get(c.k).card, qty: c.qty })) }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "Something went wrong");
+    cart = []; saveCart(); draft = { name: "", contact: "", message: "" };
+    panel.innerHTML = `<h2>&nbsp;<button type="button" data-x aria-label="Close">×</button></h2><div class="done"><b>Request sent!</b>
+      <p>Thanks, ${esc(name)}. The seller will contact you at <b>${esc(contact)}</b> to confirm.</p>
+      ${j.unavailable && j.unavailable.length ? `<p class="fine">No longer available: ${esc(j.unavailable.join(", "))}</p>` : ""}
+      <p class="fine">Request #${esc(j.id)}</p></div>`;
+  } catch (err){ drawCart("Couldn't send: " + err.message); }
+});
+
 (async () => {
   try {
     let csv = SAMPLE;
@@ -296,6 +432,7 @@ $("#out").addEventListener("click", e => {
     else $("#demo").hidden = false;
     bins = toBins(csv);
     $("#foot").textContent = "Updated " + new Date().toLocaleString();
+    if (REQUEST_URL){ registerAll(); reconcile(); }
     render();
   } catch (e){
     $("#out").innerHTML = `<div class="msg">Couldn't load the inventory right now. Try again in a minute.</div>`;
