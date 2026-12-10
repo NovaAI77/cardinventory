@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Card Bin Inventory v5.0 (December 10, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -21,7 +22,7 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1VdjCBUkYxIFgOT13X
 /* Cart: paste your scanner app's Web app URL (ends in /exec) to let buyers send
    card requests. Leave empty to turn the cart off. Your password is NOT needed here. */
 const REQUEST_URL = "https://script.google.com/macros/s/AKfycbw3sYLr1sLNxnQ1-JtzF0dyXRFV2CCaXEsY7b91AU0xuxPimzjTVjECGn1XT1Z0P94W/exec";
-/* PayPal: your PayPal.Me name (the part after paypal.me/), e.g. "VinnieCards".
+/* PayPal: your PayPal.Me name (the part after paypal.me/), e.g. "YourCards".
    Adds a "Pay with PayPal" button after a buyer sends a request. Leave empty to turn it off. */
 const PAYPAL_ME = "nobreakers";
 /* true = buyers see a "Pay with PayPal" button right after sending a request (no shipping included).
@@ -367,7 +368,7 @@ function showZoom(i){
   zi = (i + seq.length) % seq.length;
   const { c, p } = seq.at(zi), d = deck().at(c), small = d.photos.at(p);
   zimg.src = small; zimg.alt = d.title + (d.photos.length > 1 ? `, photo ${p + 1} of ${d.photos.length}` : "");   // small one instantly…
-  const big = new Image(), want = zi; big.onload = () => { if (!zoom.hidden && zi === want) zimg.src = big.src; }; big.src = small.replace(/sz=w\d+/, "sz=w1200");  // …then the sharp one
+  const big = new Image(), want = zi; big.onload = () => { if (!zoom.hidden && zi === want) zimg.src = big.src; }; big.src = small.replace(/sz=w\d+/, "sz=w1600");  // …then the sharp one
   zoom.querySelectorAll(".nav").forEach(b => b.hidden = seq.length < 2);
   zoom.querySelector(".dots").innerHTML = d.photos.length > 1 ? d.photos.map((_, k) => `<i class="${k === p ? "on" : ""}"></i>`).join("") : "";
   zoom.querySelector(".zcap b").textContent = d.title;
