@@ -113,9 +113,19 @@ body.hasCart main{padding-bottom:90px}
 .list .pic{flex:none;display:block;padding:0;border:0;cursor:zoom-in;width:48px;height:66px;border-radius:5px;overflow:hidden;background:var(--line)}
 .list .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .zoom[hidden]{display:none}
-.zoom{position:fixed;inset:0;z-index:20;background:rgb(5 10 30/.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px;cursor:zoom-out}
-.zoom img{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;border-radius:8px;background:#222}
-.zoom p{color:#fff;margin:0;font-weight:600;text-align:center}
+.zoom{position:fixed;inset:0;z-index:20;background:rgb(5 10 30/.98);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px;cursor:zoom-out}
+.zoom img{max-width:100%;max-height:calc(100vh - 190px);object-fit:contain;border-radius:8px;background:#222}
+.zoom p{color:rgb(255 255 255/.7);margin:0;font-size:13px;text-align:center}
+.zcap{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(520px,100%);color:#fff;cursor:default}
+.zcap b{display:block;font:600 18px Fredoka,Nunito,sans-serif}.zcap span{font-size:14px;opacity:.8}
+.zend{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.zend strong{font:600 20px Fredoka,sans-serif;color:var(--yel)}
+.zcap .add{border-color:#fff;color:#fff}.zcap .add.in{background:#fff;color:#0f1d4a}
+.binnav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 6px}
+.binnav a{display:block;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:inherit;text-decoration:none;font:600 17px Fredoka,Nunito,sans-serif}
+.binnav a:last-child{text-align:right}.binnav a:hover{border-color:var(--blue2)}
+.binnav small{display:block;font:400 12px Nunito,sans-serif;color:var(--mute)}
+.list li{transition:background .4s}.list li.flash{background:color-mix(in srgb,var(--yel) 35%,transparent)}
 .zoom .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgb(255 255 255/.18);color:#fff;font-size:26px;cursor:pointer}
 .zoom .prev{left:10px}.zoom .next{right:10px}
 .zoom .nav[hidden]{display:none}
@@ -265,7 +275,8 @@ const count = items => qtyCol < 0 ? items.length : items.reduce((a, it) => a + (
 const text = it => it.filter(Boolean).join(" · ");
 const numCol = i => i === qtyCol || /^(year|card ?#|no\.?|number|#)$/i.test(cols[i]);
 // Simple list: player in bold, then year · set · #number, notes underneath, quantity on the right.
-function listView(items, binName){
+function listView(items, binName, collect){
+  if (collect) window.__deck = [];
   const find = re => cols.findIndex(c => re.test(c.trim()));
   const P = find(/^(player|name|card name|subject)$/i), Y = find(/^year$/i), S = find(/^(set|brand|product)$/i),
         N = find(/^(card ?#|no\.?|number|#)$/i), T = find(/^(notes?|details?)$/i);
@@ -279,13 +290,14 @@ function listView(items, binName){
     const pv = PR >= 0 ? String(it[PR] || "").replace(/[^\d.]/g, "") : "";
     const price = pv && !isNaN(parseFloat(pv)) ? "$" + (parseFloat(pv) % 1 ? parseFloat(pv).toFixed(2) : parseFloat(pv)) : "";
     const n = (it.photos || []).length;
-    const pic = it.photo ? `<button type="button" class="pic" data-photos="${esc(it.photos.join(" "))}" data-name="${esc(title)}" aria-label="${n > 1 ? n + " photos" : "Larger photo"} of ${esc(title)}"><img loading="lazy" alt="" src="${esc(it.photo)}">${n > 1 ? `<span class="npic">${n}</span>` : ""}</button>` : "";
+    const pic = it.photo ? `<button type="button" class="pic" data-ix="${collect ? window.__deck.length : -1}" data-photos="${esc(it.photos.join(" "))}" data-name="${esc(title)}" aria-label="${n > 1 ? n + " photos" : "Larger photo"} of ${esc(title)}"><img loading="lazy" alt="" src="${esc(it.photo)}">${n > 1 ? `<span class="npic">${n}</span>` : ""}</button>` : "";
     const flat = flatPrice(binName), each = price ? parseFloat(pv) : flat;
     const free = Math.max(0, q - (it.held || 0));
     const k = REQUEST_URL && free > 0 ? register(binName, it, { title, meta: meta.join(" · "), price: each, stock: free }) : null;
     const inCart = k && cartQty(k);
     const addBtn = REQUEST_URL && !free ? `<span class="held">On hold</span>` : k ? `<button type="button" class="add${inCart ? " in" : ""}" data-k="${esc(k)}"${inCart >= free ? " disabled" : ""}>${inCart ? (free > 1 ? `In cart ${inCart}/${free}` : "In cart ✓") : "Add"}</button>` : "";
-    return `<li${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
+    const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free }) - 1 : -1;
+    return `<li data-ix="${ix}"${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
 function table(items){
@@ -311,8 +323,10 @@ function render(){
     document.title = b.name + " — Card Bin"; $("#title").textContent = b.name; $("#sub").textContent = "Contents"; stats(count(b.items));
     $("#q").placeholder = "Filter this bin…";
     const list = b.items.filter(it => !q || text(it).toLowerCase().includes(q));
-    $("#out").innerHTML = list.length ? listView(list, b.name)
-      : `<div class="msg">${b.items.length ? "Nothing matches." : "This bin is empty."}</div>`;
+    const bi = bins.indexOf(b), prev = bins.at(bi - 1), next = bins.at((bi + 1) % bins.length);
+    const nav = bins.length > 1 ? `<nav class="binnav" aria-label="Other bins"><a href="?bin=${encodeURIComponent(prev.name)}" data-go="prev"><small>Previous bin</small>‹ ${esc(prev.name)}</a><a href="?bin=${encodeURIComponent(next.name)}" data-go="next"><small>Next bin</small>${esc(next.name)} ›</a></nav>` : "";
+    $("#out").innerHTML = (list.length ? listView(list, b.name, true)
+      : `<div class="msg">${b.items.length ? "Nothing matches." : "This bin is empty."}</div>`) + nav;
     return;
   }
   const total = bins.reduce((a, b) => a + count(b.items), 0); stats(total, bins.length);
@@ -334,24 +348,50 @@ function render(){
 $("#q").addEventListener("input", render);
 /* Show the larger photo inside the page, so phones don't hand it to the Google Drive app. */
 const zoom = document.createElement("div"); zoom.className = "zoom"; zoom.hidden = true;
-zoom.innerHTML = `<button type="button" class="close" aria-label="Close">×</button><button type="button" class="nav prev" aria-label="Previous photo">‹</button><img alt=""><button type="button" class="nav next" aria-label="Next photo">›</button><div class="dots"></div><p></p>`;
+zoom.innerHTML = `<button type="button" class="close" aria-label="Close">×</button><button type="button" class="nav prev" aria-label="Previous photo">‹</button><img alt=""><button type="button" class="nav next" aria-label="Next photo">›</button><div class="dots"></div><div class="zcap"><div><b></b><span></span></div><div class="zend"><strong></strong><span class="zadd"></span></div></div><p></p>`;
 document.body.appendChild(zoom);
 const zimg = zoom.querySelector("img");
-let zlist = [], zi = 0, zname = "";
-function showZoom(i){
-  zi = (i + zlist.length) % zlist.length;
-  const small = zlist[zi]; zimg.src = small; zimg.alt = zname + (zlist.length > 1 ? `, photo ${zi + 1} of ${zlist.length}` : "");   // small one instantly…
-  const big = new Image(), want = zi; big.onload = () => { if (!zoom.hidden && zi === want) zimg.src = big.src; }; big.src = small.replace(/sz=w\d+/, "sz=w1200");  // …then the sharp one
-  const many = zlist.length > 1;
-  zoom.querySelectorAll(".nav").forEach(b => b.hidden = !many);
-  zoom.querySelector(".dots").innerHTML = many ? zlist.map((_, k) => `<i class="${k === zi ? "on" : ""}"></i>`).join("") : "";
-  zoom.querySelector("p").textContent = zname + (many ? `  ·  ${zi + 1} / ${zlist.length}` : "");
+/* The viewer walks through every photo of every card in the bin, in list order:
+   swiping past a card's last photo moves on to the next card. */
+let seq = [], zi = 0;                       // seq = [{ c: card index in the deck, p: photo index }]
+const deck = () => window.__deck || [];
+function zoomAdd(){
+  const d = deck().at(seq.at(zi).c); const slot = zoom.querySelector(".zadd");
+  if (!REQUEST_URL || !d) { slot.innerHTML = ""; return; }
+  if (d.held) { slot.innerHTML = `<span class="held">On hold</span>`; return; }
+  if (!d.k) { slot.innerHTML = ""; return; }
+  const inCart = cartQty(d.k);
+  slot.innerHTML = `<button type="button" class="add${inCart ? " in" : ""}" data-zk="${esc(d.k)}"${inCart >= d.free ? " disabled" : ""}>${inCart ? (d.free > 1 ? `In cart ${inCart}/${d.free}` : "In cart ✓") : "Add to cart"}</button>`;
 }
-const closeZoom = () => { zoom.hidden = true; zimg.removeAttribute("src"); };
+function showZoom(i){
+  zi = (i + seq.length) % seq.length;
+  const { c, p } = seq.at(zi), d = deck().at(c), small = d.photos.at(p);
+  zimg.src = small; zimg.alt = d.title + (d.photos.length > 1 ? `, photo ${p + 1} of ${d.photos.length}` : "");   // small one instantly…
+  const big = new Image(), want = zi; big.onload = () => { if (!zoom.hidden && zi === want) zimg.src = big.src; }; big.src = small.replace(/sz=w\d+/, "sz=w1200");  // …then the sharp one
+  zoom.querySelectorAll(".nav").forEach(b => b.hidden = seq.length < 2);
+  zoom.querySelector(".dots").innerHTML = d.photos.length > 1 ? d.photos.map((_, k) => `<i class="${k === p ? "on" : ""}"></i>`).join("") : "";
+  zoom.querySelector(".zcap b").textContent = d.title;
+  zoom.querySelector(".zcap span").textContent = d.meta;
+  zoom.querySelector(".zend strong").textContent = d.price;
+  const cards = [...new Set(seq.map(s => s.c))], n = cards.indexOf(c) + 1;
+  zoom.querySelector("p").textContent = cards.length > 1 ? `Card ${n} of ${cards.length}` : "";
+  zoomAdd();
+}
+function closeZoom(){
+  const c = seq.length ? seq.at(zi).c : -1;
+  zoom.hidden = true; zimg.removeAttribute("src");
+  render();                                  // refresh "In cart" buttons
+  const li = document.querySelector(`.list li[data-ix="${c}"]`);   // back to the card you ended on
+  if (li){ li.scrollIntoView({ block: "center" }); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1600); }
+}
 zoom.addEventListener("click", e => {
   if (e.target.closest(".prev")) return showZoom(zi - 1);
   if (e.target.closest(".next")) return showZoom(zi + 1);
-  if (e.target === zimg && zlist.length > 1) return showZoom(zi + 1);   // tap the photo for the next one
+  const a = e.target.closest("[data-zk]");
+  if (a){ if (!a.disabled){ const it = items.get(a.dataset.zk), c = cart.find(x => x.k === a.dataset.zk);
+      if (it){ if (c) c.qty = Math.min(it.stock, c.qty + 1); else cart.push({ k: a.dataset.zk, qty: 1 }); saveCart(); zoomAdd(); } } return; }
+  if (e.target.closest(".zcap, .held")) return;
+  if (e.target === zimg && seq.length > 1) return showZoom(zi + 1);   // tap the photo for the next one
   closeZoom();
 });
 addEventListener("keydown", e => {
@@ -361,13 +401,21 @@ addEventListener("keydown", e => {
 let tx = null;   // swipe left/right on phones
 zoom.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
 zoom.addEventListener("touchend", e => {
-  if (tx == null || zlist.length < 2) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (tx == null || seq.length < 2) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
   if (Math.abs(dx) > 40){ e.preventDefault(); showZoom(zi + (dx < 0 ? 1 : -1)); }
 });
 $("#out").addEventListener("click", e => {
   const b = e.target.closest(".pic"); if (!b) return;
-  zlist = (b.dataset.photos || "").split(" ").filter(Boolean); if (!zlist.length) return;
-  zname = b.dataset.name || ""; zoom.hidden = false; showZoom(0);
+  seq = deck().flatMap((d, c) => d.photos.map((_, p) => ({ c, p })));
+  const start = seq.findIndex(s => s.c === +b.dataset.ix); if (start < 0) return;
+  zoom.hidden = false; showZoom(start);
+});
+/* Swipe left/right on a bin page to go to the next/previous bin. */
+let sx = null, sy = 0;
+$("#out").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$("#out").addEventListener("touchend", e => {
+  if (sx == null || !zoom.hidden || !cov.hidden) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+  if (Math.abs(dx) > 90 && Math.abs(dy) < 50){ const a = document.querySelector(`.binnav [data-go="${dx < 0 ? "next" : "prev"}"]`); if (a) location.href = a.href; }
 });
 /* ---------------- cart: buyers request cards (no payment here) ---------------- */
 // A bin has one fixed price only if its name has a single $ amount and no range: "A1 - $5" yes; "$20+", "H2 - $100 & Up", "H1 - $20 - $100" no.
