@@ -49,6 +49,10 @@ main{max-width:640px;margin:0 auto;padding:16px}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shot b{position:relative;background:var(--yel);color:#10162e;padding:7px 12px;border-radius:99px;font-size:15px}
 .shot small{position:relative;font-weight:400;color:var(--mute);font-size:13px}
+.shot.extra{min-height:96px;border-style:dotted;border-color:var(--line)}
+.shot.extra b{background:var(--card);border:1.5px solid var(--line);font-size:14px}
+.shot .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgb(0 0 0/.55);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:none}
+.shot.has .x{display:block}
 .shot.has small{display:none}.shot.has b{position:absolute;bottom:8px;font-size:13px;padding:4px 10px}
 .btn{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .btn.pri{background:var(--yel);border-color:var(--yel);color:#10162e}
@@ -111,9 +115,13 @@ input.filled{border-color:var(--blue)}
   <div class="shots">
     <label class="shot" id="shot0" for="cam0"><img alt="" class="hide"><b>📷 Front</b><small>Photo of the card front</small></label>
     <label class="shot" id="shot1" for="cam1"><img alt="" class="hide"><b>📷 Back</b><small>Optional — helps with year &amp; number</small></label>
+    <label class="shot extra" id="shot2" for="cam2x"><img alt="" class="hide"><b>＋ Photo 3</b><small>Close-up, corners, serial #</small></label>
+    <label class="shot extra" id="shot3" for="cam3x"><img alt="" class="hide"><b>＋ Photo 4</b><small>Slab label, flaws…</small></label>
   </div>
   <input id="cam0" type="file" accept="image/*" capture="environment" class="hide">
   <input id="cam1" type="file" accept="image/*" capture="environment" class="hide">
+  <input id="cam2x" type="file" accept="image/*" capture="environment" class="hide">
+  <input id="cam3x" type="file" accept="image/*" capture="environment" class="hide">
   <div class="auto"><span>Auto-add when sure<small>Saves on its own when the AI has high confidence</small></span><input type="checkbox" class="switch" id="autoAdd" aria-label="Auto-add when sure"></div>
   <div class="auto"><span>Look up eBay price<small>Median of current Buy It Now listings, filled into Price</small></span><input type="checkbox" class="switch" id="ebayOn" aria-label="Look up eBay price"></div>
   <div class="status" id="status"></div>
@@ -178,7 +186,7 @@ const store = { get(k, d=""){ try { return localStorage.getItem("csai_"+k) ?? d;
                 set(k, v){ try { localStorage.setItem("csai_"+k, v); } catch {} } };
 const FIELDS = ["Bin","Year","Set","Player","Card #","Qty","Price","Notes"];
 const KEYS = ["Bin","Year","Set","Player","Card #"];
-const photos = [null, null];
+const photos = [null, null, null, null];        // front, back, extra, extra — front & back are used to identify
 let run = 0, countT = null, inv = [], selling = null;
 
 function toast(msg, err){ const t = $("toast"); t.textContent = msg; t.className = "toast" + (err ? " err" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hide"), 2800); }
@@ -273,7 +281,7 @@ $("reqList").addEventListener("click", async e => {
 
 /* ---------------- add: identify ---------------- */
 async function identify(){
-  const imgs = photos.filter(Boolean).map(p => p.data);
+  const imgs = photos.slice(0, 2).filter(Boolean).map(p => p.data);
   if (!imgs.length) return;
   const me = ++run; stopCount();
   $("status").innerHTML = `<span class="spin"></span> Identifying card…`;
@@ -334,18 +342,30 @@ FIELDS.forEach(k => $(k).addEventListener("input", () => { $(k).classList.remove
 $("autoAdd").checked = store.get("auto") === "1";
 $("autoAdd").onchange = () => { store.set("auto", $("autoAdd").checked ? "1" : "0"); if (!$("autoAdd").checked) stopCount(); };
 
-[0, 1].forEach(i => $("cam" + i).addEventListener("change", async e => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  try {
-    photos[i] = await shrink(f);
-    const s = $("shot" + i); s.classList.add("has"); const im = s.querySelector("img"); im.src = photos[i].url; im.classList.remove("hide");
-    s.querySelector("b").textContent = i ? "📷 Retake back" : "📷 Retake front";
-    identify();
-  } catch { toast("Couldn't open that photo", true); }
-}));
+const SHOT_LABEL = ["📷 Front", "📷 Back", "＋ Photo 3", "＋ Photo 4"], SHOT_RETAKE = ["📷 Retake front", "📷 Retake back", "Retake 3", "Retake 4"];
+const camId = i => i < 2 ? "cam" + i : "cam" + i + "x";
+function clearShot(i){
+  photos[i] = null; const s = $("shot" + i); s.classList.remove("has");
+  s.querySelector("img").classList.add("hide"); s.querySelector("b").textContent = SHOT_LABEL[i];
+}
+[0, 1, 2, 3].forEach(i => {
+  const s = $("shot" + i), x = document.createElement("button");
+  x.type = "button"; x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label", "Remove photo " + (i + 1));
+  x.onclick = e => { e.preventDefault(); e.stopPropagation(); clearShot(i); };
+  s.appendChild(x);
+  $(camId(i)).addEventListener("change", async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try {
+      photos[i] = await shrink(f);
+      s.classList.add("has"); const im = s.querySelector("img"); im.src = photos[i].url; im.classList.remove("hide");
+      s.querySelector("b").textContent = SHOT_RETAKE[i];
+      if (i < 2) identify();                       // only front/back are sent to the AI
+    } catch { toast("Couldn't open that photo", true); }
+  });
+});
 function resetPhotos(){
   run++; stopCount();
-  [0, 1].forEach(i => { photos[i] = null; const s = $("shot" + i); s.classList.remove("has"); s.querySelector("img").classList.add("hide"); s.querySelector("b").textContent = i ? "📷 Back" : "📷 Front"; });
+  [0, 1, 2, 3].forEach(clearShot);
   $("status").innerHTML = "";
 }
 
@@ -369,7 +389,7 @@ async function save(){
   card.Price = cleanPrice(card.Price);
   saving = true; $("saveBtn").disabled = true; $("saveBtn").textContent = "Adding…";
   try {
-    const j = await call({ card, photo: (photos[0] || photos[1]) ? (photos[0] || photos[1]).thumb : "" });
+    const j = await call({ card, photos: photos.filter(Boolean).map(p => p.thumb) });   // front first, then back
     toast(j.merged ? `Already in ${card.Bin} — qty now ${j.qty}` : `Added to ${card.Bin}`);
     const line = document.createElement("div");
     line.textContent = `${card.Bin} · ${[card.Year, card.Set, card.Player, card["Card #"] && "#" + card["Card #"]].filter(Boolean).join(" ")} ×${card.Qty}`;
@@ -431,7 +451,7 @@ function renderRes(hint){
   const list = (words.length ? inv.filter(r => { const s = [r.Player, r.Set, r.Year, r["Card #"], r.Notes, r.Bin].join(" ").toLowerCase(); return words.every(w => s.includes(w)); }) : inv)
     .slice().sort((a, b) => (a.Player || "").localeCompare(b.Player || "")).slice(0, 60);
   $("res").innerHTML = list.length ? list.map(r => {
-    const i = inv.indexOf(r), img = /^https:\/\/drive\.google\.com\//.test(r.Photo || "") ? `<img alt="" loading="lazy" src="${esc(r.Photo)}">` : `<img alt="">`;
+    const i = inv.indexOf(r), first = String(r.Photo || "").split(/\s+/)[0], img = /^https:\/\/drive\.google\.com\//.test(first) ? `<img alt="" loading="lazy" src="${esc(first)}">` : `<img alt="">`;
     return `<li><button type="button" data-i="${i}">${img}<span class="t"><b>${esc(r.Player || r.Notes || "Card")}</b><span>${esc([r.Set, r["Card #"] && "#" + r["Card #"], r.Year].filter(Boolean).join(" · "))}<br>${esc(r.Bin)}</span></span><span class="q">×${esc(r.Qty || "1")}</span></button></li>`;
   }).join("") : `<li style="padding:16px;color:var(--mute)">${inv.length ? "No cards match." : "No cards in inventory yet."}</li>`;
 }
