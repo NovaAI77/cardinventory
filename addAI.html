@@ -164,6 +164,7 @@ input.filled{border-color:var(--blue)}
   <p>Paste the Web app URL from your sheet's Apps Script, and the password you set there. These stay on this phone only. Your Claude API key stays in the sheet's script.</p>
   <label for="sUrl">Web app URL</label><input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off">
   <label for="sPw">Password</label><input id="sPw" type="password" autocapitalize="off" autocorrect="off">
+  <label for="sPay">PayPal.Me name <span style="font-weight:400">(optional)</span></label><input id="sPay" placeholder="e.g. VinnieCards" autocapitalize="off" autocorrect="off">
   <p id="sMsg" style="margin-top:10px"></p>
   <div class="row"><button class="btn" type="button" id="sCancel">Cancel</button><button class="btn pri" type="button" id="sSave">Test &amp; save</button></div>
 </div></div>
@@ -248,7 +249,7 @@ async function loadRequests(quiet){
 function drawRequests(){
   $("reqList").innerHTML = reqs.length ? reqs.map(r => `<article class="req" data-id="${esc(r.id)}">
     <header><b>${esc(r.name)}</b><span><span class="pill ${r.status === "New" ? "new" : ""}">${esc(r.status === "Held" ? "On hold" : "New")}</span> · ${esc(ago(r.received))} · #${esc(r.id)}</span></header>
-    <div class="who">${esc(r.contact)} <button class="btn" type="button" data-copy="${esc(r.contact)}">Copy</button></div>
+    <div class="who">${esc(r.contact)} <button class="btn" type="button" data-copy="${esc(r.contact)}">Copy</button>${store.get("paypal") && Number(r.total) > 0 ? ` <button class="btn" type="button" data-copy="${esc(`https://paypal.me/${store.get("paypal")}/${Number(r.total).toFixed(2)}USD`)}" data-what="PayPal link">PayPal link</button>` : ""}</div>
     ${r.message ? `<div class="msg">“${esc(r.message)}”</div>` : ""}
     <div class="lines">${esc(r.items)}</div>
     <div class="tot"><span>${esc(r.cards)} card${r.cards == 1 ? "" : "s"}</span><span>${esc(money(r.total))}</span></div>
@@ -261,7 +262,7 @@ function drawRequests(){
 }
 $("reqList").addEventListener("click", async e => {
   const cp = e.target.closest("[data-copy]");
-  if (cp){ try { await navigator.clipboard.writeText(cp.dataset.copy); toast("Copied"); } catch { toast("Couldn't copy", true); } return; }
+  if (cp){ try { await navigator.clipboard.writeText(cp.dataset.copy); toast((cp.dataset.what || "") + (cp.dataset.what ? " copied — paste it to the buyer" : "Copied")); } catch { toast("Couldn't copy", true); } return; }
   const b = e.target.closest("[data-st]"); if (!b) return;
   const st = b.dataset.st, card = b.closest(".req"), id = card.dataset.id;
   if (st !== "Held" && !b.dataset.sure){ b.dataset.sure = 1; b.textContent = st === "Sold" ? "Tap again: mark all sold" : "Tap again to cancel"; return; }
@@ -502,7 +503,7 @@ $("cam2").addEventListener("change", async e => {
 });
 
 /* ---------------- settings ---------------- */
-function openSettings(){ $("sUrl").value = store.get("url"); $("sPw").value = store.get("pw"); $("sMsg").textContent = ""; $("ov").classList.remove("hide"); }
+function openSettings(){ $("sUrl").value = store.get("url"); $("sPw").value = store.get("pw"); $("sPay").value = store.get("paypal"); $("sMsg").textContent = ""; $("ov").classList.remove("hide"); }
 $("setBtn").onclick = openSettings;
 $("sCancel").onclick = () => $("ov").classList.add("hide");
 $("sSave").onclick = async () => {
@@ -512,7 +513,7 @@ $("sSave").onclick = async () => {
   try {
     const j = await (await fetch(url + (url.includes("?") ? "&" : "?") + "password=" + encodeURIComponent(pw))).json();
     if (!j.ok) throw new Error(j.error || "failed");
-    store.set("url", url); store.set("pw", pw); $("ov").classList.add("hide");
+    store.set("url", url); store.set("pw", pw); store.set("paypal", $("sPay").value.replace(/^.*paypal\.me\//i, "").replace(/[^A-Za-z0-9]/g, "").slice(0, 20)); $("ov").classList.add("hide"); drawRequests();
     toast(j.ai ? "Connected — AI is ready" + (j.ebay ? " · eBay ready" : "") : "Connected, but the sheet has no API key yet", !j.ai);
   } catch (e){ $("sMsg").textContent = "Couldn't connect: " + e.message + ". Check the URL, the password, and that the newest version is deployed."; }
 };
