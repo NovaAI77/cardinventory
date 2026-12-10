@@ -1,153 +1,172 @@
-# Card Bin Inventory — Put Your Card Bins Online
+# Card Bin Inventory — v5.0 (template)
 
-Dec 9, 2026 · @Vinnie a
+This copy has no links filled in. Follow steps 1–2 to connect your own Google Sheet; until then the site shows sample data. Add your own `header.jpg` if you want a header picture.
 
-## What it is
+*Released December 10, 2026. See `CHANGELOG.md` for what's new.*
 
-It's a free, simple website that shows what cards are in each of your bins, plus a phone app that adds cards to it from a photo.
+A free inventory system for trading cards kept in bins:
 
-You tape a QR code on each bin. Anyone at your table scans it with their phone camera and sees exactly what's inside: player, set, card number, year, price and photos. No app to download, no account needed.
+- **Public site** (`index.html`): every bin and what's in it, with up to 4 photos per card. Each bin has a QR code; scanning it opens that bin's list. Buyers can flip through a whole bin photo by photo, add cards to a cart and send you a request. Sold-out cards hide automatically, and held cards show "On hold".
+- **Google Sheet**: holds the inventory. Edit it like any spreadsheet.
+- **AI scanner app** (`addAI.html`): for your phone.
+  - **Add**: photograph a card, Claude identifies it, and one tap (or auto-add) puts it in the sheet with its photo.
+  - **Sold**: find a card by search or photo, mark it sold, and the sale is logged to a private sheet with today's total.
 
-Behind the scenes, your whole inventory is just a Google Sheet. If you can use a spreadsheet, you can run this. No coding needed once it's set up.
+Your password and API key live only in the Google Sheet's script, never in these files.
 
-## What it does for you
+---
 
-| You want to… | What happens |
-| --- | --- |
-| Show buyers what's in a bin | They scan the bin's QR code and see the full list, with prices and photos |
-| Add cards fast | Snap a photo of the card on your phone. The AI fills in the player, set, number and year. You check it and tap **Add** |
-| Show off better cards | Up to 4 photos per card (front, back, close-ups). Buyers swipe through them |
-| Price your better cards | Give a card its own price, or let a whole bin have one price like "$5 bin" |
-| Ring up a sale | Find the card in the app, tap **Sold**. It's removed from the list and added to your private sales log with today's total |
-| Take requests | Buyers add cards to a cart on your site and send you their name and number. You get an email. Nothing is charged online |
-| Hold a card for someone | Tap **Hold** and it shows "On hold" so nobody else can request it |
-| Check eBay | One tap opens eBay's real sold listings for that card |
-| Label your bins | Print a page of QR labels, one per bin. They never need reprinting when cards change |
+## Files
 
-## What it costs
+| File | Goes where | What it is |
+|---|---|---|
+| `index.html` | GitHub | Public inventory site and QR labels |
+| `addAI.html`, `manifest-ai.webmanifest`, `icon-ai-192.png`, `icon-ai-512.png`, `icon-ai-maskable-512.png` | GitHub | AI scanner app |
+| `header.jpg` | GitHub (optional) | Header picture for the site. Without it, the built-in pixel arena shows. |
+| `sw.js` | GitHub | Makes the app installable (caches nothing) |
+| `apps-script.gs` | Google Sheet's Apps Script. **Never GitHub.** | Adds and sells cards, saves photos, logs sales, calls Claude |
+| `CHANGELOG.md` | Read it | What changed in each version |
+| `ANDROID.md` | Read it | Options for putting the app on Android |
+| `assetlinks.example.json` | Only for option B2 in `ANDROID.md` | Removes the address bar in a packaged Android app |
 
-Everything is free except the optional AI card reader, which costs well under a penny per card.
+---
 
-| Part | Cost |
-| --- | --- |
-| Website, QR codes, cart, sales log | Free |
-| Google Sheet and Google Drive (for photos) | Free with a Google account |
-| GitHub (hosts the website) | Free |
-| AI card reader (Claude) | Prepaid credit, $5 minimum. About $0.0003 per card, so $5 covers thousands of cards |
-| eBay price lookup | Free (needs a free eBay developer account) |
+## 1. Google Sheet
 
-The AI credit is separate from any Claude subscription. Turn off auto-reload and you can never be charged more than what you put in.
+1. Create a sheet. Row 1 headers: `Bin | Year | Set | Player | Card # | Qty | Price | Notes`.
+   - **Bin must be column A.** Only Bin is required; other columns are optional and can be renamed.
+   - A `Photo` column is added automatically the first time a photo is saved.
+2. One row per card. To make a bin appear in the app's bin list before it has cards, add a row with only the bin name.
+3. Pricing: for bins where every card costs the same, put **one** price in the bin name, e.g. `A1 - $5`. A name with a range or "and up" (`$20+`, `H1 - $20 - $100`, `H2 - $100 & Up`) never sets a price. For individually priced cards, fill the **Price** column. A card's own price always wins over the bin's.
+4. Select all, then **Format → Number → Plain text**. This keeps card numbers like `US285` intact.
+5. **Share → General access → Anyone with the link → Viewer.** Never Editor. Then click **Share → ⚙ gear** and untick **"Viewers and commenters can see the option to download, print, and copy"**, so nobody can copy your sheet (and its script).
+6. Copy the sheet's ID from its address: `docs.google.com/spreadsheets/d/`**`THIS-PART`**`/edit`.
 
-## What you need before you start
+Don't put private info (what you paid, buyer names) in this sheet. Anyone with the link can read every tab. Sales go to a separate private sheet (step 4).
 
-Plan on about an hour at a computer for the one-time setup. After that, everything happens on your phone.
+## 2. Point the pages at your sheet
 
-- A **Google account** (Gmail works)
-- A free **GitHub account** at github.com, which is what puts your site on the internet
-- A **computer** for setup, and a **phone** for scanning and selling
-- The **project files** (a small zip; see "Getting the files" at the end)
-- Optional: a **Claude API account** at console.anthropic.com for the AI card reader, with $5 of credit
-- Optional: a **printer** for the QR labels
+In `index.html` and `addAI.html`, set this line near the top:
 
-## How the pieces fit together
+```
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/YOUR-SHEET-ID/gviz/tq?tqx=out:csv&headers=1";
+```
 
-Think of it as a shop: the Google Sheet is your stock room, the website is the shop window, and the phone app is your cash register.
+## 3. Host on GitHub Pages
 
-&#91;embedded content: how the pieces fit together · 6 parts\]
+1. Create a new **public** repository (e.g. `cardinventory`).
+2. **Add file → Upload files**: everything except `apps-script.gs`, the `.md` files and `assetlinks.example.json`. Upload to the top level, not a folder.
+3. **Settings → Pages → Deploy from a branch → main → / (root) → Save.**
+4. After a minute your site is at `https://YOURNAME.github.io/cardinventory/`.
 
-The helper script is the go-between that lets only your phone write to the sheet. Buyers can look, and can send requests, but can't change anything.
+## 4. Apps Script
 
-## Setting it up
+1. In the sheet: **Extensions → Apps Script**. Replace everything with `apps-script.gs`. **Save.**
+2. **⚙️ Project Settings → Script Properties**, add:
+   - `APP_PASSWORD`: a long password only you know.
+   - `ANTHROPIC_API_KEY`: from console.anthropic.com → API Keys (starts with `sk-ant-api`).
+3. Choose **`setup`** next to **▷ Run**, click **Run**, and allow every permission it asks for (Drive for photos, Sheets for the sales log, external service for Claude). **Check every box.** This also creates:
+   - a Drive folder **Card Inventory Photos**, viewable by anyone with a link, so buyers see photos (up to 4 per card, stored space-separated in the Photo column)
+   - a private sheet **Card Sales (private)**
+4. **Deploy → New deployment → ⚙️ → Web app**. Set Execute as **Me** and Who has access **Anyone**, then **Deploy**. If Google warns, choose **Advanced → Go to project**. Copy the URL ending in `/exec`.
+5. When you change the code later: **Deploy → Manage deployments → ✏️ → New version → Deploy**. The URL stays the same.
 
-You do this once. Take it slow, and do the steps in order. The included README has more detail on every step.
+> **Golden rule:** saving the script does *not* change what's live. Every time you paste new code, do **Deploy → Manage deployments → ✏️ → New version → Deploy**. Adding or changing Script Properties (password, keys) needs no deploy.
 
-1. **Make your spreadsheet.** Create a Google Sheet. In the top row, type these headings: `Bin`, `Year`, `Set`, `Player`, `Card #`, `Qty`, `Price`, `Notes`. Bin must be the first column. Select everything, then go to **Format → Number → Plain text** so card numbers like `US285` stay exactly as typed.
-2. **Add your bins.** Under the headings, type one row per bin with just its name, like `A1 - $5` or `$100 & Up`. Put a single price in the name only if every card in that bin costs the same.
-3. **Share the sheet as view-only.** Click **Share**, then set **Anyone with the link** to **Viewer**. Never Editor. Then turn off copying: **Share → ⚙ gear →** untick "Viewers can download, print and copy."
-4. **Point the website at your sheet.** Open `index.html` and `addAI.html` in a plain text editor like Notepad. Near the top, paste your sheet's link where it says `SHEET_CSV_URL`. The README shows the exact format.
-5. **Put the website online.** On GitHub, create a new **public** repository, then **Add file → Upload files** and drop in the website files. Then go to **Settings → Pages**, choose **Deploy from a branch**, **main**, **/ (root)**, and Save. A minute later your site is live at `yourname.github.io/yourrepo`.
-6. **Install the helper script.** In your Google Sheet, open **Extensions → Apps Script**. Paste in `apps-script.gs` and save. Under **⚙ Project Settings → Script Properties**, add a password (`APP_PASSWORD`) and, for the AI, your Claude key (`ANTHROPIC_API_KEY`). Then run **setup** once and allow every permission Google asks for.
-7. **Publish the script.** Click **Deploy → New deployment → Web app**. Set Execute as **Me** and Who has access **Anyone**. Copy the web address it gives you, ending in `/exec`.
-8. **Turn on the cart (optional).** Paste that `/exec` address into `index.html` where it says `REQUEST_URL`, then upload `index.html` to GitHub again. Never put your password in this file.
-9. **Set up your phone.** Open `yourname.github.io/yourrepo/addAI.html` on your phone. Enter the `/exec` address and your password. Then add it to your home screen so it opens like an app.
-10. **Print your labels.** Once your bins have cards, open your site with `?labels` on the end, print, and tape a label on each bin.
+**Claude API credits:** console.anthropic.com → **Add funds** ($5 minimum, separate from any Claude subscription). Keep auto-reload **off** so you can never be charged more than your balance. Each card costs roughly $0.0003 with the default Haiku model. To use Sonnet for better accuracy, change `MODEL` in the script.
 
-Golden rule: any time you paste new code into Apps Script, go to **Deploy → Manage deployments → ✏️ → New version → Deploy**. Saving alone doesn't change what's live.
+## 4b. eBay prices (optional)
 
-## Everyday use
+The AI app can show eBay prices for each card:
 
-Once it's set up, you run everything from the phone app's three tabs: **Add**, **Sold** and **Requests**.
+- **eBay sold ↗ button:** opens eBay's real *sold* listings for the identified card. Always available, no setup.
+- **"Look up eBay price" switch:** fills **Price** with the *median asking price* of current Buy It Now listings, and shows the count and typical range. eBay only lets approved partners read sold prices through its API, so this uses current listings. Asking prices usually run a bit above what cards actually sell for.
+  - In flat-price bins (a name like `A1 - $5`) it only shows the eBay number and doesn't change Price. Bins like `$20+` get the price filled in.
+  - Raw cards ignore graded slabs and lots. If Notes has a grade like `PSA 9`, slabs are included.
 
-**Adding cards (Add tab)**
+**Setup (free, about 10 minutes):**
+1. Sign up at **developer.ebay.com** (Join). Approval can take up to a business day.
+2. Go to **Hi, name → Application Keysets → Create a keyset**, and choose **Production**.
+3. eBay asks about **Marketplace Account Deletion notifications** before turning on production keys. Choose the **exemption** ("I do not persist eBay data"). This app only shows a price and never stores eBay user data.
+4. Copy the **App ID (Client ID)** and **Cert ID (Client Secret)** from the Production keyset.
+5. In Apps Script, go to **⚙️ Project Settings → Script Properties** and add `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`.
+6. **Deploy → Manage deployments → ✏️ → New version → Deploy.**
+7. In the app, open **Settings → Test & save**. It should say "AI is ready · eBay ready". Then turn on **Look up eBay price**.
 
-1. Pick the bin at the top. It stays picked until you change it.
-2. Photograph the card front. Add the back if you want; it helps with the year and number.
-3. Check what the AI filled in, fix anything that's off, and set a price if it's a better card.
-4. Tap **Add to sheet**. Scanning the same card again just raises its quantity.
+## 4c. Cart and card requests (optional)
 
-Tip: switch on **Auto-add when sure** and the app saves cards on its own when the AI is confident, so you can fly through a stack.
+Buyers can tap **Add** on cards in any bin, review a cart with totals, and send a request with their name and phone or email. **Nothing is charged online.** You get an email, and the request appears in the app's **Requests** tab, where you can:
+- **Sold ✓**: marks every card in the request sold (inventory and sales log update)
+- **Hold**: reserves the cards. They show **On hold** on your site and can't be requested by anyone else. A **Held** column is added to your sheet automatically.
+- **Cancel**: closes it and releases any held cards
 
-**Selling at a show (Sold tab)**
+Requests are stored in a **Requests** tab inside your private **Card Sales (private)** sheet.
 
-Search for the card, or tap **📷 Find** and photograph it. Tap it, check the price, and tap **Mark sold**. It drops off your public list, and the top of the screen shows how many cards and how much you've sold today.
+**Setup:**
+1. Paste the current `apps-script.gs`, **Save**, then run **`setup`** once and allow the new **send email** permission.
+2. **Deploy → Manage deployments → ✏️ → New version → Deploy.** The URL stays the same.
+3. In `index.html`, set `const REQUEST_URL = "…/exec";` to that same Web app URL. **Don't put your password anywhere in `index.html`.** Requests don't need it, and everything else still does.
+4. Upload `index.html` and `addAI.html` to GitHub.
 
-**Handling buyer requests (Requests tab)**
+**Getting paid (PayPal):** set `const PAYPAL_ME = "YourName";` in `index.html`, using the part after `paypal.me/`, and enter the same name in the app under **Settings → PayPal.Me name**. When a request comes in, open it in the **Requests** tab, check the **Cards** amount (fill it in for cards priced on request) and type the **Shipping**. Then tap **Text buyer** or **Email buyer**. Your Messages or email app opens with the cards, subtotal, shipping, total and a PayPal link for the exact amount, ready to send. The cards are put **on hold** automatically. Tap **Sold ✓** once the payment arrives. If you'd rather buyers pay straight away with no shipping, set `const PAY_RIGHT_AWAY = true;` in `index.html`.
 
-A red badge shows new requests, and you also get an email. Contact the buyer, then tap:
+**Built-in protection:** prices and stock are always re-checked against your sheet, so buyers can't change prices. Requests are capped at the stock you have, and text is stored safely. A hidden trap field stops simple bots, with a limit of 40 requests an hour overall and 4 per contact. Your `/exec` URL is visible in the site's code, but every other action still needs your password.
 
-- **Hold** to reserve the cards while you arrange payment
-- **Sold ✓** once they've paid (tap twice to confirm)
-- **Cancel** if it falls through, which releases any held cards
+**Things to know:** a new request doesn't reserve anything until you tap **Hold**. Two buyers can request the same card, and whoever you hold first gets it. The app warns you if a hold couldn't reserve a card.
 
-**Fixing anything by hand**
+## 5. Phone
 
-The Google Sheet is your master list. You can always open it and change a price, quantity or bin directly. The website catches up within a few minutes.
+1. Open `https://YOURNAME.github.io/cardinventory/addAI.html`.
+2. Enter the `/exec` URL and your password, then tap **Test & save**. You should see "Connected — AI is ready".
+3. Install it:
+   - **Android:** Chrome ⋮ → **Install app** (or Add to Home screen). See `ANDROID.md` for other options.
+   - **iPhone:** Safari Share → **Add to Home Screen**.
 
-## Is it safe?
+### Using the AI app
 
-Yes for what it does: the public can look and send requests, but only you can change anything.
+- **Add:** tap **Front** to take a photo or choose one from your library, and optionally the **Back**, which helps with year and number. Or tap **📁 Upload photos** to pick up to 4 at once (front, back, then extras). For the sharpest results, take photos with your phone's camera app in good light, then choose them here. Two more slots (**Photo 3**, **Photo 4**) take close-ups like corners, a serial number or a slab label. Only front and back go to the AI. All four are saved, and buyers can swipe through them on your site. Check the fields, then tap **Add to sheet**. The bin stays selected between cards. Adding the same card again raises its Qty instead of duplicating it.
+- **Auto-add when sure:** when the AI reports high confidence, it saves after a 3-second countdown. Tap **Stop** to cancel. With the eBay lookup on, it waits for the price first.
+- **eBay:** see step 4b.
+- **Requests:** buyer requests from your site (step 4c). A red badge shows new ones.
+- **Sold:** search, or tap **📷 Find** and photograph the card. Tap the card, set the quantity and price, then tap **Mark sold**. Qty drops by one; at 0 the card hides from the public site. The sale is logged to **Card Sales (private)**. The top of the screen shows today's cards and total.
 
-| The public can… | Only you can… |
-| --- | --- |
-| See your card list, prices and photos | Add, edit or sell cards |
-| Send a request with their name and number | Hold, sell or cancel requests |
-|  | See your sales log and buyer requests (private sheet) |
-|  | See your password and AI key (stored only inside your Google account) |
+### What buyers see on your site
 
-A few habits keep it that way:
+- **Home page:** a tile for every bin, each with a random hockey drawing, plus a search box that looks through every bin.
+- **Bin page** (what a QR code opens): a list with name, set, number, year, price and a photo thumbnail. A small number on the thumbnail means the card has more photos.
+- **Photo viewer:** tap a photo. Arrows, swipes, or tapping the photo step through that card's photos and then on to the next card in the bin. The card's name, price and **Add to cart** sit under the photo. Closing it goes back to the list, scrolled to the last card viewed.
+- **Next / previous bin:** buttons at the bottom of each bin page, or a firm swipe left or right on a phone.
+- **Cart:** **Add** buttons, a cart bar with the running total, and a request form (step 4c).
 
-- Keep the sheet shared as **Viewer**, never Editor, with copying turned off.
-- Never put anything private in the inventory sheet, like what you paid or buyer names. Anyone with the link can read it.
-- Use a long password, and change it in Script Properties if you lose your phone.
-- Turn on 2-step verification for your Google account.
-- Keep auto-reload **off** on your Claude credit.
+## 6. QR labels
 
-## When something looks wrong
+Open `https://YOURNAME.github.io/cardinventory/?labels` and print. Each code links to `…/?bin=BIN NAME`. Contents update from the sheet automatically. Reprint only if you rename a bin or move the site.
 
-Nine times out of ten, the fix is to wait a few minutes and reopen the page.
+---
 
-| What you see | What to do |
-| --- | --- |
-| A change you made doesn't show up | Wait up to 5 minutes, then close the tab or app completely and reopen it. Phones hold on to old copies of pages |
-| The site shows computer code instead of the page | You're on the github.com address. Use the github.io address |
-| "Wrong password" in the app | Check the `APP_PASSWORD` in Script Properties, with no extra spaces. Then deploy a new version |
-| A new feature doesn't work after updating the script | You saved but didn't deploy. Go to **Deploy → Manage deployments → ✏️ → New version → Deploy** |
-| "Permission" or "authorization" errors | Run **setup** again in Apps Script and tick every box Google shows |
-| "Credit balance too low" | Add funds in the Claude Console |
-| A card number is missing or wrong | Set the whole sheet to **Plain text** (Format → Number → Plain text) |
-| The cart doesn't appear on the site | The `REQUEST_URL` line in `index.html` is empty |
+## Troubleshooting
 
-## Getting the files
+| Problem | Fix |
+|---|---|
+| Site shows HTML code | You opened the github.com file view. Use the `github.io` address. |
+| Yellow "sample data" bar | `SHEET_CSV_URL` is empty in that file. |
+| Changes not showing | Hard refresh (Ctrl+Shift+R), or wait ~5 min for Google and GitHub. |
+| "Wrong password" | Check the `APP_PASSWORD` property (exact name, no spaces), and that the deployment is from the current code. |
+| "permission to call UrlFetchApp" (or Drive) | Run `setup` again and check every box. Or remove the project at myaccount.google.com/permissions and run `setup` again. |
+| "credit balance is too low" | Add funds in the Claude Console. |
+| "eBay sign-in failed" | Check `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET` are the **Production** keys, and that the keyset is enabled (step 4b.3). |
+| Cart doesn't show on the site | `REQUEST_URL` is empty in `index.html` (step 4c). |
+| "Couldn't send" on a request | Run `setup` again for the email permission, deploy a **New version**, and check `REQUEST_URL` ends in `/exec`. |
+| eBay price looks high | It's the median *asking* price. Tap **eBay sold ↗** to compare with real sales. |
+| Card not in the Sold list | Google refreshes the public sheet every few minutes. Wait, then reopen the Sold tab. |
+| "Card not found" when selling | Its Year, Set, Player or Card # changed in the sheet since the list loaded. Reopen the Sold tab. |
+| No photos on the site | Only cards added after `setup` have photos. Check the Photo column has `drive.google.com` links. |
+| Bin list hides bins | Fixed: tapping the Bin field shows all bins. Make sure the current `addAI.html` is uploaded. |
+| Card numbers missing | Set the sheet to Plain text (step 1.4). |
 
-Ask me for the template zip. It has everything above with no one's personal links in it, so it's ready for your own sheet.
+## Security in one line each
 
-| File | Where it goes |
-| --- | --- |
-| `index.html` | GitHub: the public website and QR labels |
-| `addAI.html` + its icons and `manifest-ai.webmanifest` | GitHub: the phone app |
-| `sw.js` | GitHub: lets phones install the app |
-| `header.jpg` (optional) | GitHub: a picture for the top of the site |
-| `apps-script.gs` | Google Sheet → Extensions → Apps Script. **Never upload this to GitHub** |
-| `README.md`, `ANDROID.md` | Read these: full setup details and phone install options |
-
-If you get stuck, Claude can walk you through any step. Paste the exact error message or a screenshot and it can tell you what's wrong.
+- The inventory and card photos are public on purpose; the inventory sheet is view-only.
+- Adding and selling need the private `/exec` URL **and** the password. Nothing is ever deleted through the app, and Sheets keeps version history.
+- The API key and password live only in Script Properties. Sales live in a private sheet.
+- Turn on Google 2-step verification. If you lose your phone, change `APP_PASSWORD`.
