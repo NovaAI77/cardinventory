@@ -264,7 +264,10 @@ $("reqList").addEventListener("click", async e => {
     else reqs = reqs.filter(x => x.id !== id);
     badge(); drawRequests(); inv = [];
     if (j.today) showToday(j.today);
-    toast(st === "Sold" ? (j.problems && j.problems.length ? "Sold, but: " + j.problems.join("; ") : "Marked sold — inventory updated") : st === "Held" ? "On hold" : "Request cancelled", !!(j.problems && j.problems.length));
+    const warn = j.problems && j.problems.length ? j.problems.join("; ") : "";
+    toast(st === "Sold" ? (warn ? "Sold, but: " + warn : "Marked sold — inventory updated")
+        : st === "Held" ? (warn ? "On hold, but " + warn : "On hold — cards reserved on your site")
+        : "Request cancelled" + (warn ? ": " + warn : " — cards released"), !!warn);
   } catch (err){ toast("Not saved: " + err.message, true); card.querySelectorAll("button").forEach(x => x.disabled = false); }
 });
 

@@ -69,6 +69,7 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 .foot{font-size:13px;margin-top:24px}
 .add{font:600 14px Fredoka,Nunito,sans-serif;min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--blue2);background:transparent;color:var(--blue2);cursor:pointer;white-space:nowrap}
 .add.in{background:var(--blue2);color:#fff}
+.held{font:600 13px Fredoka,Nunito,sans-serif;padding:4px 12px;border-radius:99px;background:#fff1bf;color:#6b5200;white-space:nowrap}
 .add:disabled{opacity:.45;cursor:default}
 .cartbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:14px;background:#0f1d4a;color:#fff;border-radius:99px;padding:8px 8px 8px 18px;box-shadow:0 8px 24px rgb(5 10 30/.35);max-width:calc(100vw - 24px)}
 .cartbar b{font-family:Fredoka,sans-serif;font-weight:600;white-space:nowrap}
@@ -223,8 +224,8 @@ function toBins(csv){
   const head = rows[0] || [], low = head.map(h => h.toLowerCase());
   const bi = low.findIndex(h => h === "bin" || h === "bin name" || h === "box");
   if (bi >= 0){
-    const pi = low.findIndex(h => h === "photo" || h === "image");
-    const keep = head.map((h, i) => i).filter(i => i !== bi && i !== pi && head[i]);
+    const pi = low.findIndex(h => h === "photo" || h === "image"), hi = low.indexOf("held");
+    const keep = head.map((h, i) => i).filter(i => i !== bi && i !== pi && i !== hi && head[i]);
     cols = keep.map(i => head[i]);
     qtyCol = keep.findIndex(i => /^(qty|quantity|count|#\s*of)/.test(low[i]));
     const map = new Map();
@@ -235,6 +236,7 @@ function toBins(csv){
       if (qtyCol >= 0 && /^0+$/.test(item[qtyCol])) continue;      // sold out: hide it
       const ph = pi >= 0 ? r[pi] || "" : "";
       item.photo = /^https:\/\/drive\.google\.com\//.test(ph) ? ph : "";
+      item.held = hi >= 0 ? parseInt(r[hi]) || 0 : 0;
       if (!map.has(name)) map.set(name, { name, items: [] });
       map.get(name).items.push(item);
     }
@@ -263,9 +265,10 @@ function listView(items, binName){
     const price = pv && !isNaN(parseFloat(pv)) ? "$" + (parseFloat(pv) % 1 ? parseFloat(pv).toFixed(2) : parseFloat(pv)) : "";
     const pic = it.photo ? `<button type="button" class="pic" data-big="${esc(it.photo.replace(/sz=w\d+/, "sz=w1200"))}" data-name="${esc(title)}" aria-label="Larger photo of ${esc(title)}"><img loading="lazy" alt="" src="${esc(it.photo)}"></button>` : "";
     const flat = flatPrice(binName), each = price ? parseFloat(pv) : flat;
-    const k = REQUEST_URL ? register(binName, it, { title, meta: meta.join(" · "), price: each, stock: q }) : null;
+    const free = Math.max(0, q - (it.held || 0));
+    const k = REQUEST_URL && free > 0 ? register(binName, it, { title, meta: meta.join(" · "), price: each, stock: free }) : null;
     const inCart = k && cartQty(k);
-    const addBtn = k ? `<button type="button" class="add${inCart ? " in" : ""}" data-k="${esc(k)}"${inCart >= q ? " disabled" : ""}>${inCart ? (q > 1 ? `In cart ${inCart}/${q}` : "In cart ✓") : "Add"}</button>` : "";
+    const addBtn = REQUEST_URL && !free ? `<span class="held">On hold</span>` : k ? `<button type="button" class="add${inCart ? " in" : ""}" data-k="${esc(k)}"${inCart >= free ? " disabled" : ""}>${inCart ? (free > 1 ? `In cart ${inCart}/${free}` : "In cart ✓") : "Add"}</button>` : "";
     return `<li${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
