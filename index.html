@@ -24,6 +24,9 @@ const REQUEST_URL = "https://script.google.com/macros/s/AKfycbw3sYLr1sLNxnQ1-Jtz
 /* PayPal: your PayPal.Me name (the part after paypal.me/), e.g. "VinnieCards".
    Adds a "Pay with PayPal" button after a buyer sends a request. Leave empty to turn it off. */
 const PAYPAL_ME = "nobreakers";
+/* true = buyers see a "Pay with PayPal" button right after sending a request (no shipping included).
+   false = you send the total with shipping and a PayPal link from the app's Requests tab. */
+const PAY_RIGHT_AWAY = false;
 </script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f5fb,#0b1022);--card:light-dark(#fff,#141b36);--ink:light-dark(#0e1530,#eef1fb);--mute:light-dark(#5a6382,#9aa3c4);--line:light-dark(#dfe3ef,#26305a);--blue:#1f43c9;--blue2:light-dark(#1f43c9,#3d5fe6);--yel:#ffd23f}
@@ -445,6 +448,7 @@ panel.addEventListener("click", e => {
 });
 const paypalName = String(PAYPAL_ME || "").replace(/^.*paypal\.me\//i, "").replace(/[^A-Za-z0-9]/g, "").slice(0, 20);
 function payBlock(j){
+  if (!PAY_RIGHT_AWAY) return `<p class="fine">The seller will contact you with the total${paypalName ? ", including shipping, and a PayPal link to pay" : " and how to pay"}.</p>`;
   if (!paypalName) return "";
   if (j.unpriced || !(j.total > 0)) return `<p class="fine">The seller will send you a payment link once prices are confirmed.</p>`;
   const amt = Number(j.total).toFixed(2), href = `https://paypal.me/${encodeURIComponent(paypalName)}/${amt}USD`;

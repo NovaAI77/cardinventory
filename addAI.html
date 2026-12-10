@@ -40,6 +40,11 @@ h1 em{font-style:normal;background:var(--yel);color:#10162e;border-radius:6px;pa
 .req .lines{white-space:pre-line;font-size:14px;line-height:1.5;margin:8px 0;padding:10px 12px;background:var(--bg);border-radius:10px}
 .req .tot{display:flex;justify-content:space-between;font-weight:700;margin:6px 0 10px}
 .req .acts{display:flex;gap:8px}.req .acts .btn{flex:1}
+.bill{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.bill label{font-size:13px;font-weight:600;color:var(--mute)}
+.bill input{margin-top:3px}
+.grand{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:18px;padding:4px 2px}
+.sendrow{display:flex;gap:8px;margin:4px 0 12px}.sendrow .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fff1bf;color:#6b5200}
 .pill.new{background:#fbd5da;color:#8a1525}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -246,21 +251,71 @@ async function loadRequests(quiet){
     badge(); if (!quiet) $("rStatus").textContent = ""; drawRequests();
   } catch (e){ if (!quiet) $("rStatus").textContent = "Couldn't load requests: " + e.message; }
 }
+/* Payment message: cards + shipping + PayPal link, opened ready to send in Messages or email. */
+const num = v => { const n = parseFloat(String(v || "").replace(/[^\d.]/g, "")); return isNaN(n) ? 0 : n; };
+function billOf(card){ const q = f => card.querySelector(`[data-f="${f}"]`); const sub = num(q("sub").value), ship = num(q("ship").value); return { sub, ship, total: Math.round((sub + ship) * 100) / 100 }; }
+function payMessage(r, b){
+  const pp = store.get("paypal");
+  const amt = b.total.toFixed(2);
+  return `Hi ${r.name}, thanks for your card request (#${r.id})!\n\n${r.items}\n\nCards: ${money(b.sub)}\nShipping: ${money(b.ship)}\nTotal: ${money(b.total)}\n\n` +
+    (pp ? `Pay here: https://paypal.me/${pp}/${amt}USD\nPlease choose "goods and services" and put #${r.id} in the note.\n\n` : "") +
+    `I'm holding these cards for you. Thanks!`;
+}
+function sendLinks(r){
+  const c = String(r.contact || "").trim(), email = /@/.test(c), digits = c.replace(/[^\d+]/g, "");
+  const btns = [];
+  if (!email && digits.replace(/\D/g, "").length >= 7) btns.push(`<a class="btn pri" data-send="sms" href="#">Text buyer</a>`);
+  if (email) btns.push(`<a class="btn pri" data-send="email" href="#">Email buyer</a>`);
+  btns.push(`<button class="btn" type="button" data-send="copy">Copy message</button>`);
+  return btns.join("");
+}
+function refreshBill(card){
+  const r = reqs.find(x => x.id === card.dataset.id); if (!r) return;
+  const b = billOf(card), msg = payMessage(r, b), c = String(r.contact || "").trim();
+  card.querySelector('[data-f="grand"]').textContent = money(b.total);
+  const sms = card.querySelector('[data-send="sms"]'), em = card.querySelector('[data-send="email"]');
+  if (sms) sms.href = `sms:${c.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(msg)}`;
+  if (em) em.href = `mailto:${c.replace(/[^\w.+@-]/g, "")}?subject=${encodeURIComponent(`Your card request #${r.id}`)}&body=${encodeURIComponent(msg)}`;
+}
+$("reqList").addEventListener("input", e => { const card = e.target.closest(".req"); if (card) refreshBill(card); });
+async function autoHold(card){
+  const r = reqs.find(x => x.id === card.dataset.id); if (!r || r.status !== "New") return;
+  try { const j = await call({ action: "requestUpdate", id: r.id, status: "Held" }); r.status = "Held"; badge();
+    const pill = card.querySelector(".pill"); if (pill){ pill.textContent = "On hold"; pill.classList.remove("new"); }
+    const hb = card.querySelector('[data-st="Held"]'); if (hb) hb.remove();
+    toast(j.problems && j.problems.length ? "On hold, but " + j.problems.join("; ") : "Cards put on hold for this buyer", !!(j.problems && j.problems.length));
+  } catch (err){ toast("Couldn't hold: " + err.message, true); }
+}
+
 function drawRequests(){
   $("reqList").innerHTML = reqs.length ? reqs.map(r => `<article class="req" data-id="${esc(r.id)}">
     <header><b>${esc(r.name)}</b><span><span class="pill ${r.status === "New" ? "new" : ""}">${esc(r.status === "Held" ? "On hold" : "New")}</span> · ${esc(ago(r.received))} · #${esc(r.id)}</span></header>
-    <div class="who">${esc(r.contact)} <button class="btn" type="button" data-copy="${esc(r.contact)}">Copy</button>${store.get("paypal") && Number(r.total) > 0 ? ` <button class="btn" type="button" data-copy="${esc(`https://paypal.me/${store.get("paypal")}/${Number(r.total).toFixed(2)}USD`)}" data-what="PayPal link">PayPal link</button>` : ""}</div>
+    <div class="who">${esc(r.contact)} <button class="btn" type="button" data-copy="${esc(r.contact)}">Copy</button></div>
     ${r.message ? `<div class="msg">“${esc(r.message)}”</div>` : ""}
     <div class="lines">${esc(r.items)}</div>
-    <div class="tot"><span>${esc(r.cards)} card${r.cards == 1 ? "" : "s"}</span><span>${esc(money(r.total))}</span></div>
+    <div class="bill">
+      <label>Cards ($)<input inputmode="decimal" data-f="sub" value="${esc(Number(r.total) ? Number(r.total).toFixed(2).replace(/\.00$/, "") : "")}" placeholder="0"></label>
+      <label>Shipping ($)<input inputmode="decimal" data-f="ship" placeholder="0"></label>
+      <div class="grand"><span>Total</span><b data-f="grand">${esc(money(Number(r.total) || 0))}</b></div>
+    </div>
+    <div class="sendrow">${sendLinks(r)}</div>
     <div class="acts">
       <button class="btn ok" type="button" data-st="Sold">Sold ✓</button>
       ${r.status === "New" ? `<button class="btn" type="button" data-st="Held">Hold</button>` : ""}
       <button class="btn" type="button" data-st="Cancelled">Cancel</button>
     </div></article>`).join("")
     : `<p style="color:var(--mute);text-align:center;padding:30px 0">No open requests. When a buyer sends one from your site, it shows up here (and in your email).</p>`;
+  document.querySelectorAll("#reqList .req").forEach(refreshBill);
 }
 $("reqList").addEventListener("click", async e => {
+  const sd = e.target.closest("[data-send]");
+  if (sd){
+    const card = sd.closest(".req"); refreshBill(card);
+    if (sd.dataset.send === "copy"){ e.preventDefault(); const r = reqs.find(x => x.id === card.dataset.id);
+      try { await navigator.clipboard.writeText(payMessage(r, billOf(card))); toast("Message copied — paste it to the buyer"); } catch { toast("Couldn't copy", true); } }
+    autoHold(card);                                // the link itself opens Messages / email
+    return;
+  }
   const cp = e.target.closest("[data-copy]");
   if (cp){ try { await navigator.clipboard.writeText(cp.dataset.copy); toast((cp.dataset.what || "") + (cp.dataset.what ? " copied — paste it to the buyer" : "Copied")); } catch { toast("Couldn't copy", true); } return; }
   const b = e.target.closest("[data-st]"); if (!b) return;
