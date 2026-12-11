@@ -147,7 +147,8 @@ body.hasCart main{padding-bottom:90px}
 .ibox[hidden]{display:none}
 .icard{background:var(--card);color:var(--ink);border-radius:16px;padding:20px 20px 16px;width:min(440px,100%);max-height:85vh;overflow:auto;box-shadow:0 12px 40px rgb(5 10 30/.35);position:relative}
 .icard h3{font:600 22px Fredoka,Nunito,sans-serif;margin:0 36px 2px 0;line-height:1.15}
-.icard .im{color:var(--mute);font-size:14px;margin:0 0 12px}
+.icard .det{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 14px;font-size:15px}.icard dt{color:var(--mute)}.icard dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.icard .notes{border-top:1px solid var(--line);padding-top:12px}
 .icard .ai{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--yel) 40%,transparent);color:var(--ink);margin-bottom:10px}
 .icard ul{margin:0;padding-left:20px;line-height:1.5}.icard li{margin:4px 0}
 .icard .fine{margin:12px 0 0}
@@ -368,9 +369,14 @@ function listView(items, binName, collect){
     const inCart = k && cartQty(k);
     const addBtn = REQUEST_URL && !free ? `<span class="held">On hold</span>` : k ? `<button type="button" class="add${inCart ? " in" : ""}" data-k="${esc(k)}"${inCart >= free ? " disabled" : ""}>${inCart ? (free > 1 ? `In cart ${inCart}/${free}` : "In cart ✓") : "Add"}</button>` : "";
     const note = T >= 0 ? String(it[T] || "").trim() : "";
-    const info = note ? `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-meta="${esc(meta.join(" · "))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>` : "";
+    // Everything except player + year lives behind ⓘ Info: set, number, price, stock, other columns, AI notes.
+    const det = [["Set", S >= 0 && it[S]], ["Card #", N >= 0 && it[N]], ["Year", Y >= 0 && it[Y]], ["Bin", binName], ["Price", price || (flat != null ? "$" + flat : "")], ["In stock", q]]
+      .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count)$/i.test(c)))
+      .filter(([, v]) => v !== false && v !== null && v !== undefined && String(v).trim() !== "");
+    const info = `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-det="${esc(JSON.stringify(det))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>`;
+    const yr = Y >= 0 && it[Y] ? it[Y] : "";
     const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free }) - 1 : -1;
-    return `<li data-ix="${ix}" data-card="${it.__i ?? ""}"${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}${info}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
+    return `<li data-ix="${ix}" data-card="${it.__i ?? ""}"${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${yr ? `<span> · ${esc(yr)}</span>` : ""}${info}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
 function table(items){
@@ -494,12 +500,14 @@ $("#out").addEventListener("click", e => {
 });
 /* Info: the card's notes (written by the AI scanner) as bullet points, with a disclaimer. */
 const ibox = document.createElement("div"); ibox.className = "ibox"; ibox.hidden = true;
-ibox.innerHTML = `<div class="icard" role="dialog" aria-modal="true" aria-labelledby="ititle"><button type="button" class="x" aria-label="Close">×</button><h3 id="ititle"></h3><p class="im"></p><div class="ai">🤖 These are AI notes</div><ul></ul><p class="fine">Written by AI from the card photos, so they can be wrong. Check the photos, or ask the seller if a detail matters to you.</p></div>`;
+ibox.innerHTML = `<div class="icard" role="dialog" aria-modal="true" aria-labelledby="ititle"><button type="button" class="x" aria-label="Close">×</button><h3 id="ititle"></h3><dl class="det"></dl><div class="notes"><div class="ai">🤖 These are AI notes</div><ul></ul><p class="fine">Written by AI from the card photos, so they can be wrong. Check the photos, or ask the seller if a detail matters to you.</p></div></div>`;
 document.body.appendChild(ibox);
 function openInfo(b){
   const parts = b.dataset.note.split(/\n|;\s*|(?<=[.!?])\s+(?=[A-Z0-9"(])/).map(x => x.trim().replace(/^[-•*]\s*/, "")).filter(Boolean);
   ibox.querySelector("h3").textContent = b.dataset.title || "Card";
-  ibox.querySelector(".im").textContent = b.dataset.meta || "";
+  let det = []; try { det = JSON.parse(b.dataset.det || "[]"); } catch {}
+  ibox.querySelector(".det").innerHTML = det.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+  ibox.querySelector(".notes").hidden = !parts.length;
   ibox.querySelector("ul").innerHTML = parts.map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("");
   ibox.hidden = false; ibox.querySelector(".x").focus();
 }
