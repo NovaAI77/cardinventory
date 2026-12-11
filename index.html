@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.1 (December 10, 2026) -->
+<!-- Card Bin Inventory v5.2 (December 11, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -386,15 +386,18 @@ function qrImg(text, px){
 }
 const stats = (n, b) => $("#stats").innerHTML = (b != null ? `<div class="stat"><b>${b}</b><span>bins</span></div>` : "") + `<div class="stat"><b>${n}</b><span>cards</span></div>`;
 
+/* Search: every word has to appear somewhere on the card, in any order ("hutson 133", "ice rc 2024"). # and * are ignored. */
+const words = q => q.replace(/[#*]/g, " ").split(/\s+/).filter(Boolean);
+const matches = (it, ws) => { const t = text(it).toLowerCase().replace(/#/g, " "); return ws.every(w => t.includes(w)); };
 function render(){
-  const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin");
+  const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin"), ws = words(q);
   if (binName !== null){
     const b = bins.find(x => x.name.toLowerCase() === binName.toLowerCase());
     $("#crumb").hidden = false; $("#labLink").hidden = true;
     if (!b){ $("#title").textContent = binName; $("#sub").textContent = ""; $("#out").innerHTML = `<div class="msg">No bin with that name.</div>`; return; }
     document.title = b.name + (BRAND ? " — " + BRAND : " — Card Bin"); $("#title").textContent = b.name; $("#sub").textContent = "Contents"; stats(count(b.items));
     $("#q").placeholder = "Filter this bin…";
-    const list = b.items.filter(it => !q || text(it).toLowerCase().includes(q));
+    const list = b.items.filter(it => !ws.length || matches(it, ws));
     const bi = bins.indexOf(b), prev = bins.at(bi - 1), next = bins.at((bi + 1) % bins.length);
     const nav = bins.length > 1 ? `<nav class="binnav" aria-label="Other bins"><a href="?bin=${encodeURIComponent(prev.name)}" data-go="prev"><small>Previous bin</small>‹ ${esc(prev.name)}</a><a href="?bin=${encodeURIComponent(next.name)}" data-go="next"><small>Next bin</small>${esc(next.name)} ›</a></nav>` : "";
     $("#out").innerHTML = (list.length ? listView(list, b.name, true)
@@ -408,8 +411,8 @@ function render(){
     return;
   }
   let html = "";
-  if (q){
-    const hits = bins.flatMap(b => b.items.filter(it => text(it).toLowerCase().includes(q)).map(it => ({ b, l: text(it) })));
+  if (ws.length){
+    const hits = bins.flatMap(b => b.items.filter(it => matches(it, ws)).map(it => ({ b, l: text(it) })));
     html += `<p style="color:var(--mute)">${hits.length} match${hits.length === 1 ? "" : "es"}</p>` + (hits.length ? `<div class="hits">${hits.slice(0, 300).map(h => `<div><span>${esc(h.l)}</span><a href="?bin=${encodeURIComponent(h.b.name)}">${esc(h.b.name)}</a></div>`).join("")}</div>` : "");
   }
   const pics = (window.__pics ??= artFor(bins.map(b => b.name)));
