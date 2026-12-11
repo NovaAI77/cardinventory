@@ -136,6 +136,17 @@ body.hasCart main{padding-bottom:90px}
 .binnav a{display:block;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:inherit;text-decoration:none;font:600 17px Fredoka,Nunito,sans-serif}
 .binnav a:last-child{text-align:right}.binnav a:hover{border-color:var(--blue2)}
 .binnav small{display:block;font:400 12px Nunito,sans-serif;color:var(--mute)}
+.info{display:inline-flex;align-items:center;margin-left:8px;padding:2px 10px;min-height:28px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--blue2);font:600 13px Fredoka,Nunito,sans-serif;cursor:pointer;vertical-align:middle}
+.info:hover{border-color:var(--blue2)}
+.ibox{position:fixed;inset:0;z-index:19;background:rgb(5 10 30/.55);display:grid;place-items:center;padding:16px}
+.ibox[hidden]{display:none}
+.icard{background:var(--card);color:var(--ink);border-radius:16px;padding:20px 20px 16px;width:min(440px,100%);max-height:85vh;overflow:auto;box-shadow:0 12px 40px rgb(5 10 30/.35);position:relative}
+.icard h3{font:600 22px Fredoka,Nunito,sans-serif;margin:0 36px 2px 0;line-height:1.15}
+.icard .im{color:var(--mute);font-size:14px;margin:0 0 12px}
+.icard .ai{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--yel) 40%,transparent);color:var(--ink);margin-bottom:10px}
+.icard ul{margin:0;padding-left:20px;line-height:1.5}.icard li{margin:4px 0}
+.icard .fine{margin:12px 0 0}
+.icard .x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
 .list li{transition:background .4s}.list li.flash{background:color-mix(in srgb,var(--yel) 35%,transparent)}
 .zoom .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgb(255 255 255/.18);color:#fff;font-size:26px;cursor:pointer}
 .zoom .prev{left:10px}.zoom .next{right:10px}
@@ -164,7 +175,7 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
   <a id="brand" class="brand" href="./" hidden></a>
   <a id="crumb" class="crumb" href="./" hidden>&larr; All bins</a>
   <div class="row">
-    <div><h1 id="title">Card inventory</h1><p id="sub" class="sub">Every bin and what's in it *** Mostly Hockey ***.</p></div>
+    <div><h1 id="title">Card inventory</h1><p id="sub" class="sub">Every bin and what's in it (mostly hockey)</p></div>
     <div class="stats" id="stats"></div>
   </div>
 </div></header>
@@ -349,8 +360,10 @@ function listView(items, binName, collect){
     const k = REQUEST_URL && free > 0 ? register(binName, it, { title, meta: meta.join(" · "), price: each, stock: free }) : null;
     const inCart = k && cartQty(k);
     const addBtn = REQUEST_URL && !free ? `<span class="held">On hold</span>` : k ? `<button type="button" class="add${inCart ? " in" : ""}" data-k="${esc(k)}"${inCart >= free ? " disabled" : ""}>${inCart ? (free > 1 ? `In cart ${inCart}/${free}` : "In cart ✓") : "Add"}</button>` : "";
+    const note = T >= 0 ? String(it[T] || "").trim() : "";
+    const info = note ? `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-meta="${esc(meta.join(" · "))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>` : "";
     const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free }) - 1 : -1;
-    return `<li data-ix="${ix}"${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
+    return `<li data-ix="${ix}"${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}${info}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
 function table(items){
@@ -463,6 +476,21 @@ $("#out").addEventListener("click", e => {
   const start = seq.findIndex(s => s.c === +b.dataset.ix); if (start < 0) return;
   zoom.hidden = false; showZoom(start);
 });
+/* Info: the card's notes (written by the AI scanner) as bullet points, with a disclaimer. */
+const ibox = document.createElement("div"); ibox.className = "ibox"; ibox.hidden = true;
+ibox.innerHTML = `<div class="icard" role="dialog" aria-modal="true" aria-labelledby="ititle"><button type="button" class="x" aria-label="Close">×</button><h3 id="ititle"></h3><p class="im"></p><div class="ai">🤖 These are AI notes</div><ul></ul><p class="fine">Written by AI from the card photos, so they can be wrong. Check the photos, or ask the seller if a detail matters to you.</p></div>`;
+document.body.appendChild(ibox);
+function openInfo(b){
+  const parts = b.dataset.note.split(/\n|;\s*|(?<=[.!?])\s+(?=[A-Z0-9"(])/).map(x => x.trim().replace(/^[-•*]\s*/, "")).filter(Boolean);
+  ibox.querySelector("h3").textContent = b.dataset.title || "Card";
+  ibox.querySelector(".im").textContent = b.dataset.meta || "";
+  ibox.querySelector("ul").innerHTML = parts.map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("");
+  ibox.hidden = false; ibox.querySelector(".x").focus();
+}
+const closeInfo = () => { ibox.hidden = true; };
+ibox.addEventListener("click", e => { if (e.target === ibox || e.target.closest(".x")) closeInfo(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !ibox.hidden) closeInfo(); });
+$("#out").addEventListener("click", e => { const b = e.target.closest(".info"); if (b) openInfo(b); });
 /* Swipe left/right on a bin page to go to the next/previous bin. */
 let sx = null, sy = 0;
 $("#out").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
