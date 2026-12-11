@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.0 (December 10, 2026) -->
+<!-- Card Bin Inventory v5.1 (December 10, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -28,6 +28,9 @@ const PAYPAL_ME = "nobreakers";
 /* true = buyers see a "Pay with PayPal" button right after sending a request (no shipping included).
    false = you send the total with shipping and a PayPal link from the app's Requests tab. */
 const PAY_RIGHT_AWAY = false;
+/* Your handle / shop name, shown as a logo on every page and on the QR labels. Leave empty for none.
+   An underscore is drawn as a little hockey stick. */
+const BRAND = "No_Breakers";
 </script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f5fb,#0b1022);--card:light-dark(#fff,#141b36);--ink:light-dark(#0e1530,#eef1fb);--mute:light-dark(#5a6382,#9aa3c4);--line:light-dark(#dfe3ef,#26305a);--blue:#1f43c9;--blue2:light-dark(#1f43c9,#3d5fe6);--yel:#ffd23f}
@@ -44,6 +47,13 @@ h1,.bn{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-sp
 .top .row{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
 .top h1{font-size:clamp(32px,5vw,52px)}
 .crumb{color:#fff;font-weight:600;text-decoration:none;opacity:.85;display:inline-block;margin-bottom:10px}
+.brand{display:flex;width:fit-content;align-items:center;gap:10px;color:#fff;text-decoration:none;margin-bottom:12px}
+.brand svg{width:42px;height:42px;flex:none;filter:drop-shadow(0 2px 3px rgb(0 0 0/.35))}
+.brand span,.lab .who{font:700 22px Fredoka,Nunito,sans-serif;letter-spacing:.01em;white-space:nowrap}
+.stick{display:inline-block;position:relative;width:.7em;height:.12em;margin:0 .06em;vertical-align:-.04em;background:var(--yel);border-radius:.06em;transform:rotate(-8deg)}
+.stick::after{content:"";position:absolute;right:-.12em;bottom:0;width:.3em;height:.12em;background:var(--yel);border-radius:.06em;transform-origin:left bottom;transform:rotate(28deg)}
+.lab .who{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;margin-top:6px;color:#0e1530}
+.lab .who svg{width:22px;height:22px}.lab .stick{background:#0e1530}.lab .stick::after{background:#0e1530}
 .stats{display:flex;gap:28px}.stat b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:28px}.stat span{font-size:14px;opacity:.85}
 .sub{margin:8px 0 0;opacity:.9}
 input{font:inherit;font-size:16px;color:inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);width:100%}
@@ -151,6 +161,7 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 <body>
 <div id="demo" class="demo" hidden>Showing sample data — paste your Google Sheet link at the top of this file.</div>
 <header class="top band"><div class="wrap">
+  <a id="brand" class="brand" href="./" hidden></a>
   <a id="crumb" class="crumb" href="./" hidden>&larr; All bins</a>
   <div class="row">
     <div><h1 id="title">Card inventory</h1><p id="sub" class="sub">Every bin and what's in it.</p></div>
@@ -203,18 +214,48 @@ const ART = [
    ${puck(150, 64, 1.5)}
    <g fill="#fff">${[[186, 40, 3], [196, 52, 2], [192, 72, 2.5], [204, 62, 1.8], [182, 84, 2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>`,
 ];
-// Random on every page load: shuffle the drawings, then deal them out so no
-// picture repeats until all of them have been used.
+// General card-collecting drawings for MISC / mixed bins. Same 240x120 frame as the hockey set.
+const TABLE = `<rect width="240" height="120" fill="#f1e9dc"/><g stroke="#e2d5c0" stroke-width="2">${[18, 44, 70, 96].map(y => `<path d="M0 ${y} Q120 ${y + 6} 240 ${y}" fill="none"/>`).join("")}</g>`;
+const mcard = (fill, art) => `<rect x="-22" y="-31" width="44" height="62" rx="3" fill="#fff" stroke="#c9bfae" stroke-width="1"/><rect x="-18" y="-27" width="36" height="42" rx="2" fill="${fill}"/><circle cx="0" cy="-8" r="9" fill="${art}"/><path d="M-12 15 q12 -14 24 0z" fill="${art}"/><rect x="-18" y="19" width="36" height="7" rx="1.5" fill="${fill}" opacity=".55"/>`;
+const MISC_ART = [
+  // 0. a fanned hand of cards
+  `<ellipse cx="120" cy="108" rx="70" ry="6" fill="#5b4630" opacity=".15"/>
+   ${[[-44, "#d7263d", "#f6b3bd"], [-22, "#2f6fd6", "#b6cdf5"], [0, "#ffd23f", "#fff1bf"], [22, "#1a8a4a", "#b7e2c7"], [44, "#7b4bc4", "#d4c2f0"]]
+     .map(([a, f, t]) => `<g transform="translate(120 128) rotate(${a}) translate(0 -64)">${mcard(f, t)}</g>`).join("")}`,
+  // 1. an open card box full of cards
+  `<ellipse cx="120" cy="108" rx="78" ry="6" fill="#5b4630" opacity=".15"/>
+   ${[["#2f6fd6", 62], ["#d7263d", 78], ["#ffd23f", 94], ["#1a8a4a", 110], ["#7b4bc4", 126], ["#2f6fd6", 142], ["#d7263d", 158]].map(([c, x], i) =>
+     `<rect x="${x}" y="${30 + (i % 3) * 4}" width="14" height="40" rx="2" fill="#fff" stroke="#c9bfae"/><rect x="${x + 2}" y="${33 + (i % 3) * 4}" width="10" height="12" rx="1" fill="${c}"/>`).join("")}
+   <rect x="56" y="34" width="10" height="36" rx="2" fill="#fff8e6" stroke="#c9bfae"/>
+   <path d="M50 58 H190 V104 H50 Z" fill="#c98d4f"/><path d="M50 58 H190 V66 H50 Z" fill="#a87140"/>
+   <rect x="96" y="76" width="48" height="16" rx="3" fill="#f1e9dc"/><path d="M104 84 H136" stroke="#a87140" stroke-width="3" stroke-linecap="round"/>
+   <path d="M190 58 L214 46 V92 L190 104 Z" fill="#a87140"/>`,
+  // 2. a magnifying glass checking a card
+  `<ellipse cx="112" cy="108" rx="64" ry="6" fill="#5b4630" opacity=".15"/>
+   <g transform="translate(96 62) rotate(-8) scale(1.25)">${mcard("#d7263d", "#f6b3bd")}</g>
+   <path d="M150 76 L188 108" stroke="#3a2a1a" stroke-width="10" stroke-linecap="round"/>
+   <path d="M150 76 L188 108" stroke="#6b4a2e" stroke-width="6" stroke-linecap="round"/>
+   <circle cx="134" cy="56" r="27" fill="#bfe0f5" fill-opacity=".45" stroke="#2c3440" stroke-width="7"/>
+   <path d="M120 44 q8 -8 18 -6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+   <g fill="#ffd23f">${[[176, 24, 5], [194, 40, 3], [70, 22, 3.5]].map(([x, y, r]) => `<path d="M${x} ${y - r * 2} L${x + r * .6} ${y - r * .6} L${x + r * 2} ${y} L${x + r * .6} ${y + r * .6} L${x} ${y + r * 2} L${x - r * .6} ${y + r * .6} L${x - r * 2} ${y} L${x - r * .6} ${y - r * .6}Z"/>`).join("")}</g>`,
+];
+
+// MISC / mixed bins get the general card drawings; every other bin gets hockey.
+const isMisc = name => /\b(misc|miscellaneous|mixed|other|assorted|non[- ]?sport)/i.test(String(name));
+// Random on every page load: shuffle each set of drawings, then deal them out so no
+// picture repeats until all of that set has been used.
 function artFor(names) {
-  const pick = {}; let deck = [];
+  const pick = {}, decks = { hockey: [], misc: [] };
   for (const n of names) {
-    if (!deck.length) { deck = ART.map((_, i) => i); for (let k = deck.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [deck[k], deck[r]] = [deck[r], deck[k]]; } }
-    pick[n] = deck.pop();
+    const kind = isMisc(n) ? "misc" : "hockey", pool = kind === "misc" ? MISC_ART : ART;
+    if (!decks[kind].length) { const d = pool.map((_, i) => i); for (let k = d.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [d[k], d[r]] = [d[r], d[k]]; } decks[kind] = d; }
+    pick[n] = { kind, i: decks[kind].pop() };
   }
   return pick;
 }
-function hockeyArt(i) {
-  return `<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DEFS}${RINK}${ART[i]}</svg>`;
+function hockeyArt(p) {
+  if (p && p.kind === "misc") return `<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${TABLE}${MISC_ART.at(p.i)}</svg>`;
+  return `<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DEFS}${RINK}${ART.at(p ? p.i : 0)}</svg>`;
 }
 const SAMPLE = `Bin,Year,Set,Player,Card #,Qty,Notes
 A1,2018,Topps Update,Shohei Ohtani,US285,1,RC
@@ -223,6 +264,17 @@ A1,2017,Panini Elite Extra Edition,Ronald Acuna,31,1,PSA 10
 A2,2023,Topps Chrome,Bulk,,150,`;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---------------- logo ---------------- */
+const BRAND_TEXT = String(BRAND || "").trim();
+const initials = (BRAND_TEXT.match(/[A-Z0-9]/g) || BRAND_TEXT.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase().split("")).slice(0, 2).join("");
+const PUCK = `<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="29" rx="21" ry="12" fill="#0a0c10"/><rect x="3" y="19" width="42" height="10" fill="#0a0c10"/><ellipse cx="24" cy="19" rx="21" ry="12" fill="#22262f" stroke="#ffd23f" stroke-width="2.5"/><ellipse cx="18" cy="14" rx="9" ry="3" fill="#fff" opacity=".12"/><text x="24" y="24.5" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="15" fill="#fff" letter-spacing=".5">${initials.replace(/[<&]/g, "")}</text></svg>`;
+function brandWords(){ return BRAND_TEXT.split("_").map(w => esc(w)).join('<i class="stick" aria-hidden="true"></i>'); }
+if (BRAND_TEXT){
+  const a = $("#brand"); a.hidden = false; a.setAttribute("aria-label", BRAND_TEXT + " home");
+  a.innerHTML = PUCK + `<span>${brandWords()}</span>`;
+  document.title = BRAND_TEXT + " — Card inventory";
+  const ic = document.createElement("link"); ic.rel = "icon"; ic.href = "data:image/svg+xml," + encodeURIComponent(PUCK.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')); document.head.appendChild(ic);
+}
 const params = new URLSearchParams(location.search);
 const here = location.origin + location.pathname;
 const binURL = name => here + "?bin=" + encodeURIComponent(name);
@@ -321,7 +373,7 @@ function render(){
     const b = bins.find(x => x.name.toLowerCase() === binName.toLowerCase());
     $("#crumb").hidden = false; $("#labLink").hidden = true;
     if (!b){ $("#title").textContent = binName; $("#sub").textContent = ""; $("#out").innerHTML = `<div class="msg">No bin with that name.</div>`; return; }
-    document.title = b.name + " — Card Bin"; $("#title").textContent = b.name; $("#sub").textContent = "Contents"; stats(count(b.items));
+    document.title = b.name + (BRAND ? " — " + BRAND : " — Card Bin"); $("#title").textContent = b.name; $("#sub").textContent = "Contents"; stats(count(b.items));
     $("#q").placeholder = "Filter this bin…";
     const list = b.items.filter(it => !q || text(it).toLowerCase().includes(q));
     const bi = bins.indexOf(b), prev = bins.at(bi - 1), next = bins.at((bi + 1) % bins.length);
@@ -333,7 +385,7 @@ function render(){
   const total = bins.reduce((a, b) => a + count(b.items), 0); stats(total, bins.length);
   if (params.has("labels")){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#title").textContent = "QR labels"; $("#sub").textContent = "Print this page (Ctrl/Cmd+P) and tape each label to its bin.";
-    $("#out").innerHTML = `<div class="labels">${bins.map(b => `<div class="lab"><img alt="QR code for ${esc(b.name)}" src="${qrImg(binURL(b.name), 340)}"><div class="bn">${esc(b.name)}</div></div>`).join("")}</div>`;
+    $("#out").innerHTML = `<div class="labels">${bins.map(b => `<div class="lab"><img alt="QR code for ${esc(b.name)}" src="${qrImg(binURL(b.name), 340)}"><div class="bn">${esc(b.name)}</div>${BRAND ? `<div class="who">${PUCK}<span>${brandWords()}</span></div>` : ""}</div>`).join("")}</div>`;
     return;
   }
   let html = "";
