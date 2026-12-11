@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.0 (December 10, 2026) -->
+<!-- Card Bin Inventory v5.1 (December 10, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -57,6 +57,9 @@ main{max-width:640px;margin:0 auto;padding:16px}
 .shot small{position:relative;font-weight:400;color:var(--mute);font-size:13px}
 .shot.extra{min-height:96px;border-style:dotted;border-color:var(--line)}
 .shot.extra b{background:var(--card);border:1.5px solid var(--line);font-size:14px}
+.src{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:12px;background:var(--line);border-radius:12px}
+.src button{min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.src button[aria-checked=true]{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.15)}
 .upall{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;margin-top:10px;min-height:48px;text-align:center}
 .upall small{font-weight:400;font-size:12px;color:var(--mute)}
 .shot .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgb(0 0 0/.55);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:none}
@@ -120,6 +123,7 @@ input.filled{border-color:var(--blue)}
 </header>
 
 <main id="addView">
+  <div class="src" role="radiogroup" aria-label="Where photos come from"><button type="button" role="radio" data-src="camera" aria-checked="true">📷 Camera</button><button type="button" role="radio" data-src="gallery" aria-checked="false">🖼 Gallery</button></div>
   <div class="shots">
     <label class="shot" id="shot0" for="cam0"><img alt="" class="hide"><b>📷 Front</b><small>Take or choose a photo</small></label>
     <label class="shot" id="shot1" for="cam1"><img alt="" class="hide"><b>📷 Back</b><small>Optional — helps with year &amp; number</small></label>
@@ -400,6 +404,16 @@ function startCount(){
 function stopCount(){ clearInterval(countT); countT = null; $("countBox").classList.add("hide"); }
 $("countStop").onclick = stopCount;
 FIELDS.forEach(k => $(k).addEventListener("input", () => { $(k).classList.remove("filled"); stopCount(); }));
+/* Camera or Gallery: Camera opens the camera straight away; Gallery opens your photos. Remembered. */
+function setSource(src){
+  store.set("src", src);
+  document.querySelectorAll(".src [data-src]").forEach(b => b.setAttribute("aria-checked", b.dataset.src === src));
+  ["cam0", "cam1", "cam2x", "cam3x", "cam2"].forEach(id => { const el = $(id); if (!el) return;
+    if (src === "camera") el.setAttribute("capture", "environment"); else el.removeAttribute("capture"); });
+  document.querySelectorAll(".shot small").forEach((sm, i) => { if (i === 0) sm.textContent = src === "camera" ? "Tap to take a photo" : "Tap to choose a photo"; });
+}
+document.querySelectorAll(".src [data-src]").forEach(b => b.onclick = () => setSource(b.dataset.src));
+setSource(store.get("src") === "gallery" ? "gallery" : "camera");
 $("autoAdd").checked = store.get("auto") === "1";
 $("autoAdd").onchange = () => { store.set("auto", $("autoAdd").checked ? "1" : "0"); if (!$("autoAdd").checked) stopCount(); };
 

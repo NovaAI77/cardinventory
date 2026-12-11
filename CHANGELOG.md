@@ -1,5 +1,10 @@
 # Card Bin Inventory — changelog
 
+## v5.1 — December 10, 2026
+
+- **Camera or Gallery switch** at the top of the Add tab. **Camera** opens the camera straight away; **Gallery** opens your photo library. The app remembers your choice, and the Sold tab's **📷 Find** follows it too. **📁 Upload photos** still picks up to 4 at once.
+- **Custom domain** instructions added to the README (optional).
+
 ## v5.0 — December 10, 2026
 
 **For buyers (public site)**
