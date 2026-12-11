@@ -29,7 +29,7 @@ const PAYPAL_ME = "nobreakers";
    false = you send the total with shipping and a PayPal link from the app's Requests tab. */
 const PAY_RIGHT_AWAY = false;
 /* Your handle / shop name, shown as a logo on every page and on the QR labels. Leave empty for none.
-   An underscore is drawn as a little hockey stick. */
+   An underscore is drawn as two crossed hockey sticks (a "no" X). */
 const BRAND = "No_Breakers";
 /* Logo images (upload them next to index.html). If a file is missing, a built-in puck badge is used instead. */
 const LOGO_BADGE = "logo-badge.png";   // round badge: header + browser tab
@@ -60,6 +60,8 @@ h1,.bn{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-sp
 .stick::after{content:"";position:absolute;right:-.12em;bottom:0;width:.3em;height:.12em;background:var(--yel);border-radius:.06em;transform-origin:left bottom;transform:rotate(28deg)}
 .lab .who{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;margin-top:6px;color:#0e1530}
 .lab .who svg{width:22px;height:22px}.lab .stick{background:#0e1530}.lab .stick::after{background:#0e1530}
+.xs{display:inline-block;width:.95em;height:.95em;vertical-align:-.14em;margin:0 .06em;color:var(--yel);--xtape:#0e1530}
+.brand .xs{width:.95em;height:.95em;filter:drop-shadow(0 1px 2px rgb(0 0 0/.45))}.lab .who .xs{width:.95em;height:.95em;color:#0e1530;--xtape:#f2b632}
 .stats{display:flex;gap:28px}.stat b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:28px}.stat span{font-size:14px;opacity:.85}
 .sub{margin:8px 0 0;opacity:.9}
 input{font:inherit;font-size:16px;color:inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);width:100%}
@@ -306,7 +308,8 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const BRAND_TEXT = String(BRAND || "").trim();
 const initials = (BRAND_TEXT.match(/[A-Z0-9]/g) || BRAND_TEXT.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase().split("")).slice(0, 2).join("");
 const PUCK = `<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="29" rx="21" ry="12" fill="#0a0c10"/><rect x="3" y="19" width="42" height="10" fill="#0a0c10"/><ellipse cx="24" cy="19" rx="21" ry="12" fill="#22262f" stroke="#ffd23f" stroke-width="2.5"/><ellipse cx="18" cy="14" rx="9" ry="3" fill="#fff" opacity=".12"/><text x="24" y="24.5" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="15" fill="#fff" letter-spacing=".5">${initials.replace(/[<&]/g, "")}</text></svg>`;
-function brandWords(){ return BRAND_TEXT.split("_").map(w => esc(w)).join('<i class="stick" aria-hidden="true"></i>'); }
+const XSTICKS = `<svg class="xs" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 1.5 16 18q1.2 1.8 3.3 1.8h3" stroke-width="2.7"/><path d="M19.5 1.5 8 18q-1.2 1.8-3.3 1.8h-3" stroke-width="2.7"/></g><g stroke="var(--xtape,#0e1530)" stroke-width="1.1" stroke-linecap="round" opacity=".75"><path d="M18 19.8h3M6 19.8H3"/><path d="M5.6 4.4l1.6-1.1M18.4 4.4l-1.6-1.1"/></g></svg>`;
+function brandWords(){ return BRAND_TEXT.split("_").map(w => esc(w)).join(XSTICKS); }
 if (BRAND_TEXT){
   const a = $("#brand"); a.hidden = false; a.setAttribute("aria-label", BRAND_TEXT + " home");
   a.innerHTML = (LOGO_BADGE ? `<img class="badge" src="${esc(LOGO_BADGE)}" alt="">` : PUCK) + `<span>${brandWords()}</span>`;
