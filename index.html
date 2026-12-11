@@ -81,6 +81,7 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 .sheet,.hits{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px 18px;margin:0 0 20px;list-style:none}
 .sheet li,.hits div{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .hits div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hits a.hit{color:inherit;font-weight:600;text-decoration:none;flex:1;min-width:60%}.hits a.hit:hover{text-decoration:underline}
 .sheet li:last-child,.hits div:last-child{border:0}
 .msg{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
 .demo{background:var(--yel);color:#10162e;padding:10px max(5vw,16px);font-size:14px;font-weight:600;text-align:center}
@@ -369,7 +370,7 @@ function listView(items, binName, collect){
     const note = T >= 0 ? String(it[T] || "").trim() : "";
     const info = note ? `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-meta="${esc(meta.join(" · "))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>` : "";
     const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free }) - 1 : -1;
-    return `<li data-ix="${ix}"${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}${info}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
+    return `<li data-ix="${ix}" data-card="${it.__i ?? ""}"${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${meta.length ? `<span> · ${esc(meta.join(" · "))}</span>` : ""}${info}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
 function table(items){
@@ -397,11 +398,17 @@ function render(){
     if (!b){ $("#title").textContent = binName; $("#sub").textContent = ""; $("#out").innerHTML = `<div class="msg">No bin with that name.</div>`; return; }
     document.title = b.name + (BRAND ? " — " + BRAND : " — Card Bin"); $("#title").textContent = b.name; $("#sub").textContent = "Contents"; stats(count(b.items));
     $("#q").placeholder = "Filter this bin…";
+    b.items.forEach((it, i) => it.__i = i);          // stable card number, so search results can link to a card
     const list = b.items.filter(it => !ws.length || matches(it, ws));
     const bi = bins.indexOf(b), prev = bins.at(bi - 1), next = bins.at((bi + 1) % bins.length);
     const nav = bins.length > 1 ? `<nav class="binnav" aria-label="Other bins"><a href="?bin=${encodeURIComponent(prev.name)}" data-go="prev"><small>Previous bin</small>‹ ${esc(prev.name)}</a><a href="?bin=${encodeURIComponent(next.name)}" data-go="next"><small>Next bin</small>${esc(next.name)} ›</a></nav>` : "";
     $("#out").innerHTML = (list.length ? listView(list, b.name, true)
       : `<div class="msg">${b.items.length ? "Nothing matches." : "This bin is empty."}</div>`) + nav;
+    const want = params.get("card");                 // came from a search result: jump to that card once
+    if (want !== null && !render.jumped){ render.jumped = true;
+      const li = document.querySelector(`.list li[data-card="${CSS.escape(want)}"]`);
+      if (li) setTimeout(() => { li.scrollIntoView({ block: "center", behavior: "smooth" }); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 2500); }, 60);
+    }
     return;
   }
   const total = bins.reduce((a, b) => a + count(b.items), 0); stats(total, bins.length);
@@ -412,8 +419,8 @@ function render(){
   }
   let html = "";
   if (ws.length){
-    const hits = bins.flatMap(b => b.items.filter(it => matches(it, ws)).map(it => ({ b, l: text(it) })));
-    html += `<p style="color:var(--mute)">${hits.length} match${hits.length === 1 ? "" : "es"}</p>` + (hits.length ? `<div class="hits">${hits.slice(0, 300).map(h => `<div><span>${esc(h.l)}</span><a href="?bin=${encodeURIComponent(h.b.name)}">${esc(h.b.name)}</a></div>`).join("")}</div>` : "");
+    const hits = bins.flatMap(b => b.items.map((it, i) => ({ b, it, i })).filter(h => matches(h.it, ws)).map(h => ({ b: h.b, i: h.i, l: text(h.it) })));
+    html += `<p style="color:var(--mute)">${hits.length} match${hits.length === 1 ? "" : "es"}</p>` + (hits.length ? `<div class="hits">${hits.slice(0, 300).map(h => `<div><a class="hit" href="?bin=${encodeURIComponent(h.b.name)}&card=${h.i}">${esc(h.l)}</a><a href="?bin=${encodeURIComponent(h.b.name)}">${esc(h.b.name)}</a></div>`).join("")}</div>` : "");
   }
   const pics = (window.__pics ??= artFor(bins.map(b => b.name)));
   html += bins.length ? `<div class="grid">${bins.map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
