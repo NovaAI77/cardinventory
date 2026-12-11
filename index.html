@@ -31,6 +31,9 @@ const PAY_RIGHT_AWAY = false;
 /* Your handle / shop name, shown as a logo on every page and on the QR labels. Leave empty for none.
    An underscore is drawn as a little hockey stick. */
 const BRAND = "No_Breakers";
+/* Logo images (upload them next to index.html). If a file is missing, a built-in puck badge is used instead. */
+const LOGO_BADGE = "logo-badge.png";   // round badge: header + browser tab
+const LOGO_FULL = "logo-full.png";     // badge + name: QR labels
 </script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f5fb,#0b1022);--card:light-dark(#fff,#141b36);--ink:light-dark(#0e1530,#eef1fb);--mute:light-dark(#5a6382,#9aa3c4);--line:light-dark(#dfe3ef,#26305a);--blue:#1f43c9;--blue2:light-dark(#1f43c9,#3d5fe6);--yel:#ffd23f}
@@ -48,7 +51,8 @@ h1,.bn{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-sp
 .top h1{font-size:clamp(32px,5vw,52px)}
 .crumb{color:#fff;font-weight:600;text-decoration:none;opacity:.85;display:inline-block;margin-bottom:10px}
 .brand{display:flex;width:fit-content;align-items:center;gap:10px;color:#fff;text-decoration:none;margin-bottom:12px}
-.brand svg{width:42px;height:42px;flex:none;filter:drop-shadow(0 2px 3px rgb(0 0 0/.35))}
+.brand svg,.brand img.badge{width:64px;height:64px;flex:none;filter:drop-shadow(0 2px 4px rgb(0 0 0/.45))}
+.lab .lablogo{display:block;width:150px;height:auto;margin:8px auto 0}
 .brand span,.lab .who{font:700 22px Fredoka,Nunito,sans-serif;letter-spacing:.01em;white-space:nowrap}
 .stick{display:inline-block;position:relative;width:.7em;height:.12em;margin:0 .06em;vertical-align:-.04em;background:var(--yel);border-radius:.06em;transform:rotate(-8deg)}
 .stick::after{content:"";position:absolute;right:-.12em;bottom:0;width:.3em;height:.12em;background:var(--yel);border-radius:.06em;transform-origin:left bottom;transform:rotate(28deg)}
@@ -282,9 +286,11 @@ const PUCK = `<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="2
 function brandWords(){ return BRAND_TEXT.split("_").map(w => esc(w)).join('<i class="stick" aria-hidden="true"></i>'); }
 if (BRAND_TEXT){
   const a = $("#brand"); a.hidden = false; a.setAttribute("aria-label", BRAND_TEXT + " home");
-  a.innerHTML = PUCK + `<span>${brandWords()}</span>`;
+  a.innerHTML = (LOGO_BADGE ? `<img class="badge" src="${esc(LOGO_BADGE)}" alt="">` : PUCK) + `<span>${brandWords()}</span>`;
+  const bi = a.querySelector("img.badge"); if (bi) bi.onerror = () => { bi.outerHTML = PUCK; };   // file missing → built-in puck
   document.title = BRAND_TEXT + " — Card inventory";
-  const ic = document.createElement("link"); ic.rel = "icon"; ic.href = "data:image/svg+xml," + encodeURIComponent(PUCK.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')); document.head.appendChild(ic);
+  const ic = document.createElement("link"); ic.rel = "icon";
+  ic.href = LOGO_BADGE || "data:image/svg+xml," + encodeURIComponent(PUCK.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')); document.head.appendChild(ic);
 }
 const params = new URLSearchParams(location.search);
 const here = location.origin + location.pathname;
@@ -398,7 +404,7 @@ function render(){
   const total = bins.reduce((a, b) => a + count(b.items), 0); stats(total, bins.length);
   if (params.has("labels")){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#title").textContent = "QR labels"; $("#sub").textContent = "Print this page (Ctrl/Cmd+P) and tape each label to its bin.";
-    $("#out").innerHTML = `<div class="labels">${bins.map(b => `<div class="lab"><img alt="QR code for ${esc(b.name)}" src="${qrImg(binURL(b.name), 340)}"><div class="bn">${esc(b.name)}</div>${BRAND ? `<div class="who">${PUCK}<span>${brandWords()}</span></div>` : ""}</div>`).join("")}</div>`;
+    $("#out").innerHTML = `<div class="labels">${bins.map(b => `<div class="lab"><img alt="QR code for ${esc(b.name)}" src="${qrImg(binURL(b.name), 340)}"><div class="bn">${esc(b.name)}</div>${LOGO_FULL ? `<img class="lablogo" src="${esc(LOGO_FULL)}" alt="${esc(BRAND_TEXT)}" onerror="this.remove()">` : BRAND ? `<div class="who">${PUCK}<span>${brandWords()}</span></div>` : ""}</div>`).join("")}</div>`;
     return;
   }
   let html = "";
