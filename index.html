@@ -34,6 +34,8 @@ const BRAND = "No_Breakers";
 /* Logo images (upload them next to index.html). If a file is missing, a built-in puck badge is used instead. */
 const LOGO_BADGE = "logo-badge.png";   // round badge: header + browser tab
 const LOGO_FULL = "logo-full.png";     // badge + name: QR labels
+/* Printed on the right of MISC bin labels (any bin named Misc, Mixed, Other, Assorted or Non-sport). Edit freely; leave [] for none. */
+const MISC_LIST = ["Baseball", "Wrestling", "Cartoons", "Non-sport", "& more"];
 </script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f5fb,#0b1022);--card:light-dark(#fff,#141b36);--ink:light-dark(#0e1530,#eef1fb);--mute:light-dark(#5a6382,#9aa3c4);--line:light-dark(#dfe3ef,#26305a);--blue:#1f43c9;--blue2:light-dark(#1f43c9,#3d5fe6);--yel:#ffd23f}
@@ -88,6 +90,9 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 .labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .lab{background:#fff;color:#0e1530;border:2px solid #0e1530;border-radius:10px;padding:14px;text-align:center;break-inside:avoid}
 .lab img{width:170px;height:170px;image-rendering:pixelated}.lab .bn{font-size:24px;margin-top:6px}
+.lab.wide{grid-column:span 2}.lab .labrow{display:flex;align-items:center;justify-content:center;gap:16px}
+.lab .lablist{list-style:none;margin:0;padding:0;text-align:left;font:600 19px Fredoka,Nunito,sans-serif;line-height:1.45}
+.lab .lablist li::before{content:"•";margin-right:8px;color:#0e1530}
 .foot{font-size:13px;margin-top:24px}
 .add{font:600 14px Fredoka,Nunito,sans-serif;min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--blue2);background:transparent;color:var(--blue2);cursor:pointer;white-space:nowrap}
 .add.in{background:var(--blue2);color:#fff}
@@ -420,7 +425,7 @@ function render(){
   const total = bins.reduce((a, b) => a + count(b.items), 0); stats(total, bins.length);
   if (params.has("labels")){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#title").textContent = "QR labels"; $("#sub").textContent = "Print this page (Ctrl/Cmd+P) and tape each label to its bin.";
-    $("#out").innerHTML = `<div class="labels">${bins.map(b => `<div class="lab"><img alt="QR code for ${esc(b.name)}" src="${qrImg(binURL(b.name), 340)}"><div class="bn">${esc(b.name)}</div>${LOGO_FULL ? `<img class="lablogo" src="${esc(LOGO_FULL)}" alt="${esc(BRAND_TEXT)}" onerror="this.remove()">` : BRAND ? `<div class="who">${PUCK}<span>${brandWords()}</span></div>` : ""}</div>`).join("")}</div>`;
+    $("#out").innerHTML = `<div class="labels">${bins.map(b => { const ex = isMisc(b.name) && MISC_LIST.length; const qr = `<img alt="QR code for ${esc(b.name)}" src="${qrImg(binURL(b.name), 340)}">`; return `<div class="lab${ex ? " wide" : ""}">${ex ? `<div class="labrow">${qr}<ul class="lablist">${MISC_LIST.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : qr}<div class="bn">${esc(b.name)}</div>${LOGO_FULL ? `<img class="lablogo" src="${esc(LOGO_FULL)}" alt="${esc(BRAND_TEXT)}" onerror="this.remove()">` : BRAND ? `<div class="who">${PUCK}<span>${brandWords()}</span></div>` : ""}</div>`; }).join("")}</div>`;
     return;
   }
   let html = "";
