@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.1 (December 10, 2026) -->
+<!-- Card Bin Inventory v5.2 (December 11, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -41,6 +41,10 @@ h1 em{font-style:normal;background:var(--yel);color:#10162e;border-radius:6px;pa
 .req .lines{white-space:pre-line;font-size:14px;line-height:1.5;margin:8px 0;padding:10px 12px;background:var(--bg);border-radius:10px}
 .req .tot{display:flex;justify-content:space-between;font-weight:700;margin:6px 0 10px}
 .req .acts{display:flex;gap:8px}.req .acts .btn{flex:1}
+.req header .nm{display:flex;align-items:center;gap:10px}.req header input[type=checkbox],.bulk input{width:24px;height:24px;accent-color:var(--ink);flex:none;margin:0}
+.req.picked{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.bulk{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.bulk label{display:flex;align-items:center;gap:8px;font-weight:600;flex:1;min-width:150px}.bulk .btn{min-height:40px;padding:0 14px}
 .bill{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .bill label{font-size:13px;font-weight:600;color:var(--mute)}
 .bill input{margin-top:3px}
@@ -157,6 +161,11 @@ input.filled{border-color:var(--blue)}
 
 <main id="reqView" class="hide">
   <div class="status" id="rStatus"></div>
+  <div class="bulk hide" id="bulk">
+    <label><input type="checkbox" id="pickAll"> <span id="pickN">Select all</span></label>
+    <button class="btn ok" type="button" data-bulk="Sold" disabled>Sold ✓</button>
+    <button class="btn" type="button" data-bulk="Cancelled" disabled>Cancel</button>
+  </div>
   <div id="reqList"></div>
 </main>
 
@@ -298,7 +307,7 @@ async function autoHold(card){
 
 function drawRequests(){
   $("reqList").innerHTML = reqs.length ? reqs.map(r => `<article class="req" data-id="${esc(r.id)}">
-    <header><b>${esc(r.name)}</b><span><span class="pill ${r.status === "New" ? "new" : ""}">${esc(r.status === "Held" ? "On hold" : "New")}</span> · ${esc(ago(r.received))} · #${esc(r.id)}</span></header>
+    <header><span class="nm"><input type="checkbox" data-pick aria-label="Select this request"${picked.has(r.id) ? " checked" : ""}><b>${esc(r.name)}</b></span><span><span class="pill ${r.status === "New" ? "new" : ""}">${esc(r.status === "Held" ? "On hold" : "New")}</span> · ${esc(ago(r.received))} · #${esc(r.id)}</span></header>
     <div class="who">${esc(r.contact)} <button class="btn" type="button" data-copy="${esc(r.contact)}">Copy</button></div>
     ${r.message ? `<div class="msg">“${esc(r.message)}”</div>` : ""}
     <div class="lines">${esc(r.items)}</div>
@@ -315,7 +324,46 @@ function drawRequests(){
     </div></article>`).join("")
     : `<p style="color:var(--mute);text-align:center;padding:30px 0">No open requests. When a buyer sends one from your site, it shows up here (and in your email).</p>`;
   document.querySelectorAll("#reqList .req").forEach(refreshBill);
+  pickUI();
 }
+/* Select several requests (or all) and mark them sold or cancelled in one go. */
+const picked = new Set();
+function pickUI(){
+  for (const id of [...picked]) if (!reqs.some(r => r.id === id)) picked.delete(id);
+  const n = picked.size;
+  $("bulk").classList.toggle("hide", !reqs.length);
+  $("pickAll").checked = !!reqs.length && n === reqs.length; $("pickAll").indeterminate = n > 0 && n < reqs.length;
+  $("pickN").textContent = n ? `${n} selected` : "Select all";
+  document.querySelectorAll("#bulk [data-bulk]").forEach(b => { b.disabled = !n; delete b.dataset.sure; b.textContent = b.dataset.bulk === "Sold" ? "Sold ✓" : "Cancel"; });
+  document.querySelectorAll("#reqList .req").forEach(c => c.classList.toggle("picked", picked.has(c.dataset.id)));
+}
+$("reqList").addEventListener("change", e => {
+  const c = e.target.closest("[data-pick]"); if (!c) return;
+  const id = c.closest(".req").dataset.id; c.checked ? picked.add(id) : picked.delete(id); pickUI();
+});
+$("pickAll").onchange = () => { picked.clear(); if ($("pickAll").checked) reqs.forEach(r => picked.add(r.id)); drawRequests(); };
+$("bulk").addEventListener("click", async e => {
+  const b = e.target.closest("[data-bulk]"); if (!b || b.disabled) return;
+  const st = b.dataset.bulk, ids = [...picked], n = ids.length;
+  if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = st === "Sold" ? `Tap again: ${n} sold` : `Tap again: cancel ${n}`; return; }
+  $("bulk").querySelectorAll("button,input").forEach(x => x.disabled = true);
+  let done = 0, last = null; const probs = [], failed = [];
+  for (const id of ids){
+    $("pickN").textContent = `Working… ${done + 1} of ${n}`;
+    try {
+      const j = await call({ action: "requestUpdate", id, status: st }); last = j;
+      if (j.problems && j.problems.length) probs.push(`#${id}: ` + j.problems.join("; "));
+      reqs = reqs.filter(x => x.id !== id); picked.delete(id); done++;
+    } catch (err){ failed.push(`#${id}`); }
+  }
+  $("pickAll").disabled = false;
+  badge(); drawRequests(); inv = [];
+  if (last && last.today) showToday(last.today);
+  const what = st === "Sold" ? "marked sold" : "cancelled";
+  toast(failed.length ? `${done} ${what}; not saved: ${failed.join(", ")} (still selected)`
+      : probs.length ? `${done} ${what}, but ${probs.join(" · ")}`
+      : `${done} request${done === 1 ? "" : "s"} ${what}` + (st === "Sold" ? " — inventory updated" : " — cards released"), !!(failed.length || probs.length));
+});
 $("reqList").addEventListener("click", async e => {
   const sd = e.target.closest("[data-send]");
   if (sd){
