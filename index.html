@@ -86,7 +86,8 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 .sheet li,.hits div{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .hits div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .teams{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px;scrollbar-width:none;position:sticky;top:0;z-index:4;background:var(--bg)}.teams::-webkit-scrollbar{display:none}
-.teams a{flex:none;padding:7px 12px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}.teams a span{color:var(--mute);font-weight:400;margin-left:2px}
+.teams button{flex:none;padding:7px 12px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font:inherit;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}.teams button span{color:var(--mute);font-weight:400;margin-left:2px}
+.teams button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.teams button[aria-pressed=true] span{color:inherit;opacity:.75}
 .list li.tgroup{display:block;background:none;border:0;box-shadow:none;padding:16px 4px 6px;font:700 18px Fredoka,Nunito,sans-serif;color:var(--ink);scroll-margin-top:60px}
 .hits a.hit{color:inherit;font-weight:600;text-decoration:none;flex:1;min-width:60%}.hits a.hit:hover{text-decoration:underline}
 .sheet li:last-child,.hits div:last-child{border:0}
@@ -376,6 +377,13 @@ const count = items => qtyCol < 0 ? items.length : items.reduce((a, it) => a + (
 const text = it => it.filter(Boolean).join(" · ");
 const numCol = i => i === qtyCol || /^(year|card ?#|no\.?|number|#)$/i.test(cols[i]);
 // Simple list: player in bold, then year · set · #number, notes underneath, quantity on the right.
+const teamPick = new Set();   // teams picked on a bin page (empty = all teams)
+document.addEventListener("click", e => {
+  const b = e.target.closest(".teams [data-team]"); if (!b) return;
+  const t = b.dataset.team;
+  if (!t) teamPick.clear(); else teamPick.has(t) ? teamPick.delete(t) : teamPick.add(t);
+  render();
+});
 function listView(items, binName, collect){
   if (collect) window.__deck = [];
   const find = re => cols.findIndex(c => re.test(c.trim()));
@@ -389,12 +397,16 @@ function listView(items, binName, collect){
   const byName = (a, b) => (P >= 0 ? (a[P] || "").localeCompare(b[P] || "") : 0);
   const sorted = items.slice().sort((a, b) => grouped ? (!teamOf(a) - !teamOf(b)) || teamOf(a).localeCompare(teamOf(b)) || byName(a, b) : byName(a, b));
   const slug = t => "team-" + (t || "other").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  let lastTeam = null, chips = "";
+  let lastTeam = null, chips = "", shown = sorted;
   if (grouped){
+    if (teamPick.bin !== binName){ teamPick.clear(); teamPick.bin = binName; }     // new bin: show every team again
     const teams = []; for (const it of sorted){ const t = teamOf(it) || "Other"; const g = teams.find(x => x.t === t); g ? g.n++ : teams.push({ t, n: 1 }); }
-    if (teams.length > 1) chips = `<nav class="teams" aria-label="Jump to a team">${teams.map(g => `<a href="#${slug(g.t)}">${esc(g.t)} <span>${g.n}</span></a>`).join("")}</nav>`;
+    for (const t of teamPick) if (!teams.some(g => g.t === t)) teams.push({ t, n: 0 });
+    if (teams.length > 1 || teamPick.size) chips = `<nav class="teams" aria-label="Show only these teams (pick one or more)"><button type="button" data-team="" aria-pressed="${!teamPick.size}">All teams</button>${teams.map(g => `<button type="button" data-team="${esc(g.t)}" aria-pressed="${teamPick.has(g.t)}">${esc(g.t)} <span>${g.n}</span></button>`).join("")}</nav>`;
+    if (teamPick.size) shown = sorted.filter(it => teamPick.has(teamOf(it) || "Other"));
   }
-  return chips + `<ul class="sheet list">` + sorted.map(it => {
+  if (!shown.length) return chips + `<div class="msg">No cards for ${teamPick.size > 1 ? "those teams" : "that team"}.</div>`;
+  return chips + `<ul class="sheet list">` + shown.map(it => {
     let head = "";
     if (grouped){ const t = teamOf(it) || "Other"; if (t !== lastTeam){ lastTeam = t; head = `<li class="tgroup" id="${slug(t)}">${esc(t)}</li>`; } }
     const title = P >= 0 && it[P] ? it[P] : (it.find((v, i) => v && !used.has(i)) || it.find(Boolean) || "");
