@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.2 (December 11, 2026) -->
+<!-- Card Bin Inventory v5.3 (December 12, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -41,7 +41,7 @@ h1 em{font-style:normal;background:var(--yel);color:#10162e;border-radius:6px;pa
 .req .lines{white-space:pre-line;font-size:14px;line-height:1.5;margin:8px 0;padding:10px 12px;background:var(--bg);border-radius:10px}
 .req .tot{display:flex;justify-content:space-between;font-weight:700;margin:6px 0 10px}
 .req .acts{display:flex;gap:8px}.req .acts .btn{flex:1}
-.req header .nm{display:flex;align-items:center;gap:10px}.req header input[type=checkbox],.bulk input{width:24px;height:24px;accent-color:var(--ink);flex:none;margin:0}
+.req header .nm{display:flex;align-items:center;gap:10px}.req header input[type=checkbox],.bulk input{min-height:0;padding:0;width:24px;height:24px;accent-color:var(--ink);flex:none;margin:0}
 .req.picked{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
 .bulk{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
 .bulk label{display:flex;align-items:center;gap:8px;font-weight:600;flex:1;min-width:150px}.bulk .btn{min-height:40px;padding:0 14px}
@@ -108,6 +108,18 @@ input.filled{border-color:var(--blue)}
 .res .q{font-weight:600;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:10px;font-weight:600;color:#fff;background:var(--ok);z-index:20;max-width:90vw;text-align:center}
 .toast.err{background:var(--red)}
+.bhelp{font-size:15px;color:var(--mute);margin:4px 0 12px}.bhelp code,.bpair code{font-size:13px}
+.bset{display:grid;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.bpick{display:flex;gap:8px}.bpick .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:15px;color:var(--ink);margin:0}
+.bpair{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;color:var(--ink);margin:0}.bpair span{flex:1}.bpair small{display:block;font-weight:400;color:var(--mute);margin-top:2px}.bpair input{width:22px;height:22px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--blue)}
+.bbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);padding:10px 0;margin-top:10px}.bbar span{flex-basis:100%;font-weight:600;font-size:15px}.bbar .btn{flex:1;min-height:42px}
+.brow{display:grid;grid-template-columns:84px 1fr;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;position:relative}
+.brow .pics{display:flex;flex-direction:column;gap:4px}.brow .pics img{width:84px;height:117px;object-fit:contain;background:#0001;border-radius:6px}.brow .pics img.bk{height:58px}
+.brow .bf{display:grid;grid-template-columns:1fr 1fr;gap:6px}.brow .bf input{min-height:38px;padding:6px 9px;font-size:15px}.brow .bf .w{grid-column:1/-1}
+.brow .bst{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;min-height:22px}
+.brow .bx{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:99px;border:0;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.brow.saved{opacity:.6}.brow.saved input{pointer-events:none}.brow .fn{color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.berr{color:var(--red);font-weight:600}.bok{color:var(--ok);font-weight:600}
 .ov{position:fixed;inset:0;background:rgb(5 10 30/.6);display:grid;place-items:end center;padding:16px;z-index:9}
 .dlg{background:var(--card);border-radius:16px;padding:20px;width:min(480px,100%);margin-bottom:env(safe-area-inset-bottom)}
 .dlg h2{margin:0 0 6px;font-size:20px}.dlg p{font-size:14px;color:var(--mute);margin:0 0 10px}
@@ -123,7 +135,7 @@ input.filled{border-color:var(--blue)}
 <body>
 <header class="top">
   <div class="r"><h1>Card Scanner <em>AI</em></h1><button id="setBtn" type="button">Settings</button></div>
-  <div class="tabs" role="tablist"><button role="tab" id="tabAdd" aria-selected="true">Add</button><button role="tab" id="tabSold" aria-selected="false">Sold</button><button role="tab" id="tabReq" aria-selected="false">Requests <span class="badge hide" id="reqBadge"></span></button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tabAdd" aria-selected="true">Add</button><button role="tab" id="tabSold" aria-selected="false">Sold</button><button role="tab" id="tabReq" aria-selected="false">Requests <span class="badge hide" id="reqBadge"></span></button><button role="tab" id="tabBatch" aria-selected="false">Batch</button></div>
 </header>
 
 <main id="addView">
@@ -167,6 +179,27 @@ input.filled{border-color:var(--blue)}
     <button class="btn" type="button" data-bulk="Cancelled" disabled>Cancel</button>
   </div>
   <div id="reqList"></div>
+</main>
+
+<main id="batchView" class="hide">
+  <p class="bhelp">Add a whole stack of scanned cards at once. Pick the scanner's pictures; fronts and backs are paired by name (<code>_b</code> = back, Epson FastFoto style). The AI reads each card, you check the list, then save them all.</p>
+  <div class="bset">
+    <div><label for="bBin">Bin for these cards</label><input id="bBin" list="binList" placeholder="A1 - $3"></div>
+    <div class="bpick">
+      <label class="btn" for="bFiles">📁 Choose pictures</label>
+      <label class="btn" for="bFolder">🗂 Choose folder</label>
+    </div>
+    <input id="bFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hide">
+    <input id="bFolder" type="file" webkitdirectory multiple class="hide">
+    <label class="bpair"><input type="checkbox" id="bOrder"><span>Pair in order instead (every 2 pictures = front, back)<small>Use this for scanners that don't add <code>_b</code> to the backs.</small></span></label>
+  </div>
+  <div class="bbar hide" id="bBar">
+    <span id="bSum"></span>
+    <button class="btn" type="button" id="bRead">🤖 Read all with AI</button>
+    <button class="btn ok" type="button" id="bSave" disabled>Save all</button>
+    <button class="btn" type="button" id="bClear">Clear saved</button>
+  </div>
+  <div id="bList"></div>
 </main>
 
 <main id="soldView" class="hide">
@@ -246,13 +279,13 @@ async function call(body){
 
 /* ---------------- tabs ---------------- */
 function tab(which){
-  const views = { add: "addView", sold: "soldView", req: "reqView" }, tabs = { add: "tabAdd", sold: "tabSold", req: "tabReq" };
+  const views = { add: "addView", sold: "soldView", req: "reqView", batch: "batchView" }, tabs = { add: "tabAdd", sold: "tabSold", req: "tabReq", batch: "tabBatch" };
   for (const k in views){ $(tabs[k]).setAttribute("aria-selected", k === which); $(views[k]).classList.toggle("hide", k !== which); }
   $("saveBar").classList.toggle("hide", which !== "add");
   if (which === "sold"){ loadInventory(); loadToday(); }
   if (which === "req") loadRequests();
 }
-$("tabAdd").onclick = () => tab("add"); $("tabSold").onclick = () => tab("sold"); $("tabReq").onclick = () => tab("req");
+$("tabAdd").onclick = () => tab("add"); $("tabSold").onclick = () => tab("sold"); $("tabReq").onclick = () => tab("req"); $("tabBatch").onclick = () => tab("batch");
 
 /* ---------------- buyer requests ---------------- */
 let reqs = [];
@@ -537,6 +570,132 @@ async function save(){
   } finally { saving = false; $("saveBtn").disabled = false; $("saveBtn").textContent = "Add to sheet"; }
 }
 $("saveBtn").onclick = save;
+
+
+/* ---------------- batch: a stack of scanned cards at once ----------------
+   Fronts and backs are paired by file name: Epson FastFoto saves backs as NAME_b.jpg and
+   (optionally) an enhanced front as NAME_a.jpg, which is used when present. Or pair in order. */
+let batch = [], bSeq = 0, bBusy = false;
+const BMAX = 200, BF = ["Player", "Year", "Set", "Card #", "Price", "Qty", "Notes"];
+function scaled(file, max, q){
+  return new Promise((ok, bad) => { const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+      const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", q)); };
+    im.onerror = () => { URL.revokeObjectURL(url); bad(new Error("Can't open " + file.name)); }; im.src = url; });
+}
+function groupFiles(list, inOrder){
+  const files = [...list].filter(f => /\.(jpe?g|png|webp)$/i.test(f.name) || /^image\/(jpeg|png|webp)$/.test(f.type))
+    .sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, undefined, { numeric: true }));
+  const skipped = list.length - files.length;
+  if (inOrder){ const out = []; for (let i = 0; i < files.length; i += 2) out.push({ name: files[i].name, front: files[i], back: files[i + 1] || null }); return { cards: out, skipped }; }
+  const m = new Map();
+  for (const f of files){
+    const n = f.name.replace(/\.[^.]+$/, ""), k = (f.webkitRelativePath || "").replace(/[^/]*$/, ""), hit = n.match(/^(.*)_([ab])$/i);
+    const base = k + (hit ? hit[1] : n), side = hit ? hit[2].toLowerCase() : "";
+    const g = m.get(base) || { name: hit ? hit[1] : n }; g[side || "o"] = f; m.set(base, g);
+  }
+  return { cards: [...m.values()].filter(g => g.a || g.o).map(g => ({ name: g.name, front: g.a || g.o, back: g.b || null })), skipped };
+}
+function addFiles(list){
+  if (bBusy) return toast("Wait for the current run to finish", true);
+  const { cards, skipped } = groupFiles(list, $("bOrder").checked);
+  const room = BMAX - batch.length, take = cards.slice(0, Math.max(0, room));
+  for (const c of take) batch.push({ id: ++bSeq, ...c, prev: URL.createObjectURL(c.front), prevB: c.back ? URL.createObjectURL(c.back) : "", f: { Qty: "1" }, st: "new" });
+  drawBatch();
+  const extra = cards.length - take.length;
+  toast(`${take.length} card${take.length === 1 ? "" : "s"} added to the list` + (extra > 0 ? ` (${extra} left out: ${BMAX} at a time)` : "") + (skipped ? ` · ${skipped} non-picture file${skipped === 1 ? "" : "s"} skipped` : ""), extra > 0);
+}
+$("bFiles").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+$("bFolder").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+$("bBin").value = store.get("bin") || "";
+$("bBin").addEventListener("focus", () => { const v = $("bBin").value; if (v){ $("bBin").dataset.was = v; $("bBin").value = ""; } });
+$("bBin").addEventListener("blur", () => { if (!$("bBin").value && $("bBin").dataset.was) $("bBin").value = $("bBin").dataset.was; });
+function rowHTML(r){
+  const st = r.st === "new" ? `<span>Not read yet</span>`
+    : r.st === "reading" ? `<span class="spin"></span> <span>Reading…</span>`
+    : r.st === "saving" ? `<span class="spin"></span> <span>Saving…</span>`
+    : r.st === "saved" ? `<span class="bok">✓ ${r.merged ? `Already there — qty now ${esc(r.merged)}` : "Added"}</span>`
+    : r.st === "error" ? `<span class="berr">${esc(r.err)}</span>`
+    : `${r.conf ? `<span class="conf ${esc(r.conf)}">${esc(r.conf)}</span>` : ""}<span>Ready to save</span>`;
+  const inp = (k, ph, w, mode) => `<input data-k="${esc(k)}" aria-label="${esc(k)}" placeholder="${esc(ph)}"${w ? ` class="w"` : ""}${mode ? ` inputmode="${mode}"` : ""} value="${esc(r.f[k] || "")}">`;
+  return `<div class="pics"><img alt="Front" src="${esc(r.prev)}">${r.prevB ? `<img class="bk" alt="Back" src="${esc(r.prevB)}">` : ""}</div>
+    <div class="bf">${inp("Player", "Player", 1)}${inp("Year", "Year", 0, "numeric")}${inp("Card #", "Card #")}${inp("Set", "Set", 1)}${inp("Price", "Price $", 0, "decimal")}${inp("Qty", "Qty", 0, "numeric")}${inp("Notes", "Notes (RC, /99…)", 1)}<div class="fn w">${esc(r.name)}${r.back ? " + back" : ""}</div></div>
+    <div class="bst">${st}</div>${r.st === "saved" || r.st === "saving" || r.st === "reading" ? "" : `<button type="button" class="bx" aria-label="Remove this card">×</button>`}`;
+}
+function drawRow(r){ const el = document.querySelector(`.brow[data-id="${r.id}"]`); if (!el) return drawBatch(); el.className = "brow" + (r.st === "saved" ? " saved" : ""); el.innerHTML = rowHTML(r); bSummary(); }
+function drawBatch(){
+  $("bList").innerHTML = batch.map(r => `<div class="brow${r.st === "saved" ? " saved" : ""}" data-id="${r.id}">${rowHTML(r)}</div>`).join("");
+  bSummary();
+}
+function bSummary(){
+  const n = s => batch.filter(r => r.st === s).length, toRead = batch.filter(r => r.st === "new" || (r.st === "error" && r.stage === "read")).length;
+  const toSave = batch.filter(r => r.st === "ready" || (r.st === "error" && r.stage === "save")).length;
+  $("bBar").classList.toggle("hide", !batch.length);
+  $("bSum").textContent = `${batch.length} card${batch.length === 1 ? "" : "s"} · ${n("ready")} ready · ${n("saved")} saved` + (n("error") ? ` · ${n("error")} need a look` : "");
+  if (!bBusy){
+    const rb = $("bRead"); rb.disabled = !toRead; delete rb.dataset.sure; rb.textContent = toRead ? `🤖 Read ${toRead} with AI` : "🤖 All read";
+    const sb = $("bSave"); sb.disabled = !toSave; sb.textContent = toSave ? `Save ${toSave}` : "Save all";
+  }
+  $("bClear").disabled = bBusy || !n("saved");
+}
+$("bList").addEventListener("input", e => {
+  const i = e.target.closest("[data-k]"); if (!i) return; const r = batch.find(x => x.id === +i.closest(".brow").dataset.id); if (!r) return;
+  r.f[i.dataset.k] = i.value;
+  if (r.st === "new" || r.st === "error"){ r.st = "ready"; r.conf = ""; const b = i.closest(".brow").querySelector(".bst"); b.innerHTML = "<span>Ready to save</span>"; bSummary(); }
+});
+$("bList").addEventListener("click", e => {
+  if (!e.target.closest(".bx")) return; const el = e.target.closest(".brow"), r = batch.find(x => x.id === +el.dataset.id);
+  if (r){ URL.revokeObjectURL(r.prev); if (r.prevB) URL.revokeObjectURL(r.prevB); batch = batch.filter(x => x !== r); el.remove(); bSummary(); }
+});
+$("bClear").onclick = () => { batch.filter(r => r.st === "saved").forEach(r => { URL.revokeObjectURL(r.prev); if (r.prevB) URL.revokeObjectURL(r.prevB); }); batch = batch.filter(r => r.st !== "saved"); drawBatch(); };
+async function bReadOne(r){
+  r.st = "reading"; drawRow(r);
+  try {
+    const imgs = [await scaled(r.front, 1200, 0.85)]; if (r.back) imgs.push(await scaled(r.back, 1200, 0.85));
+    const j = await call({ action: "identify", images: imgs });
+    for (const k of ["Year", "Set", "Player", "Card #", "Notes"]) if (!r.f[k]) r.f[k] = (j.card && j.card[k]) || "";
+    r.conf = j.confidence || ""; r.st = "ready";
+  } catch (e){ r.st = "error"; r.stage = "read"; r.err = "Couldn't read: " + e.message + " — type it in, or read again"; }
+  drawRow(r);
+}
+$("bRead").onclick = async () => {
+  const b = $("bRead"), todo = batch.filter(r => r.st === "new" || (r.st === "error" && r.stage === "read"));
+  if (!todo.length || bBusy) return;
+  if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = `Tap again: ${todo.length} AI read${todo.length === 1 ? "" : "s"}`; return; }
+  bBusy = true; b.disabled = true; $("bSave").disabled = true; $("bClear").disabled = true;
+  let i = 0, done = 0;
+  const work = async () => { while (i < todo.length){ const r = todo[i++]; await bReadOne(r); b.textContent = `Reading… ${++done} of ${todo.length}`; } };
+  await Promise.all([work(), work(), work()]);            // 3 at a time
+  bBusy = false; bSummary();
+  const bad = todo.filter(r => r.st === "error").length;
+  toast(bad ? `Read ${todo.length - bad}; ${bad} couldn't be read` : `All ${todo.length} read — check them, then save`, !!bad);
+};
+$("bSave").onclick = async () => {
+  if (bBusy) return;
+  const bin = $("bBin").value.trim(); if (!bin){ toast("Pick a bin for these cards first", true); $("bBin").focus(); return; }
+  const todo = batch.filter(r => r.st === "ready" || (r.st === "error" && r.stage === "save"));
+  bBusy = true; $("bSave").disabled = true; $("bRead").disabled = true; $("bClear").disabled = true;
+  let done = 0, bad = 0;
+  for (const r of todo){
+    $("bSave").textContent = `Saving… ${done + bad + 1} of ${todo.length}`;
+    const card = { Bin: bin }; for (const k of BF) card[k] = String(r.f[k] || "").trim();
+    if (!card.Player && !card["Card #"] && !card.Notes){ r.st = "error"; r.stage = "save"; r.err = "Needs at least a player or card #"; bad++; drawRow(r); continue; }
+    card.Qty = String(Math.max(1, parseInt(card.Qty) || 1)); card.Price = cleanPrice(card.Price);
+    r.st = "saving"; drawRow(r);
+    try {
+      const ph = [await scaled(r.front, 1600, 0.9)]; if (r.back) ph.push(await scaled(r.back, 1600, 0.9));
+      const j = await call({ card, photos: ph });
+      r.st = "saved"; r.merged = j.merged ? String(j.qty) : ""; done++;
+    } catch (e){ r.st = "error"; r.stage = "save"; r.err = "Not saved: " + e.message + " — tap Save to retry"; bad++; }
+    drawRow(r);
+  }
+  store.set("bin", bin); inv = [];
+  bBusy = false; bSummary();
+  const left = batch.filter(r => r.st === "error" || r.st === "new").length;
+  toast(left ? `Saved ${done} to ${bin}; ${left} still need a look` : `All ${done} saved to ${bin}`, !!left);
+};
+window.addEventListener("beforeunload", e => { if (batch.some(r => r.st === "ready" || r.st === "reading" || r.st === "saving")){ e.preventDefault(); e.returnValue = ""; } });
 
 /* ---------------- inventory (read-only sheet) ---------------- */
 function parseCSV(t){
