@@ -163,6 +163,7 @@ input.filled{border-color:var(--blue)}
     <div><label for="Card #">Card #</label><input id="Card #" name="Card #" placeholder="US285" autocapitalize="characters"></div>
     <div class="full"><label for="Player">Player</label><input id="Player" name="Player" placeholder="Shohei Ohtani" autocapitalize="words"></div>
     <div class="full"><label for="Set">Set</label><input id="Set" name="Set" placeholder="Topps Update" autocapitalize="words"></div>
+    <div class="full"><label for="Team">Team</label><input id="Team" name="Team" placeholder="Montreal Canadiens" autocapitalize="words"></div>
     <div><label for="Qty">Qty</label><div class="qty"><button class="btn" type="button" data-q="-1" aria-label="One less">−</button><input id="Qty" name="Qty" inputmode="numeric" value="1"><button class="btn" type="button" data-q="1" aria-label="One more">+</button></div></div>
     <div><label for="Price">Price $ <span style="font-weight:400">(optional)</span></label><input id="Price" name="Price" inputmode="decimal" placeholder="For $20+ bins"></div>
     <div class="full ebay"><span id="ebayInfo"></span><a id="soldLink" class="btn" target="_blank" rel="noopener" href="https://www.ebay.com/">eBay sold ↗</a></div>
@@ -241,7 +242,7 @@ input.filled{border-color:var(--blue)}
 const $ = s => document.getElementById(s);
 const store = { get(k, d=""){ try { return localStorage.getItem("csai_"+k) ?? d; } catch { return d; } },
                 set(k, v){ try { localStorage.setItem("csai_"+k, v); } catch {} } };
-const FIELDS = ["Bin","Year","Set","Player","Card #","Qty","Price","Notes"];
+const FIELDS = ["Bin","Year","Set","Player","Team","Card #","Qty","Price","Notes"];
 const KEYS = ["Bin","Year","Set","Player","Card #"];
 const photos = [null, null, null, null];        // front, back, extra, extra — front & back are used to identify
 let run = 0, countT = null, inv = [], selling = null;
@@ -434,7 +435,7 @@ async function identify(){
   try {
     const j = await call({ action: "identify", images: imgs });
     if (me !== run) return;
-    for (const k of ["Year","Set","Player","Card #","Notes"]){
+    for (const k of ["Year","Set","Player","Team","Card #","Notes"]){
       const v = (j.card && j.card[k]) || "";
       if (v || k !== "Notes"){ $(k).value = v; $(k).classList.toggle("filled", !!v); }
     }
@@ -563,7 +564,7 @@ async function save(){
     line.textContent = `${card.Bin} · ${[card.Year, card.Set, card.Player, card["Card #"] && "#" + card["Card #"]].filter(Boolean).join(" ")} ×${card.Qty}`;
     $("recent").prepend(line); $("recentWrap").classList.remove("hide");
     store.set("bin", card.Bin);
-    for (const k of ["Year","Set","Player","Card #","Price","Notes"]){ $(k).value = ""; $(k).classList.remove("filled"); }
+    for (const k of ["Year","Set","Player","Team","Card #","Price","Notes"]){ $(k).value = ""; $(k).classList.remove("filled"); }
     $("Qty").value = 1; resetPhotos(); inv = []; $("ebayInfo").textContent = ""; updateSoldLink();
   } catch (e){
     toast("Not saved: " + e.message, true);
@@ -576,7 +577,7 @@ $("saveBtn").onclick = save;
    Fronts and backs are paired by file name: Epson FastFoto saves backs as NAME_b.jpg and
    (optionally) an enhanced front as NAME_a.jpg, which is used when present. Or pair in order. */
 let batch = [], bSeq = 0, bBusy = false;
-const BMAX = 200, BF = ["Player", "Year", "Set", "Card #", "Price", "Qty", "Notes"];
+const BMAX = 200, BF = ["Player", "Team", "Year", "Set", "Card #", "Price", "Qty", "Notes"];
 function scaled(file, max, q){
   return new Promise((ok, bad) => { const url = URL.createObjectURL(file), im = new Image();
     im.onload = () => { const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
@@ -620,7 +621,7 @@ function rowHTML(r){
     : `${r.conf ? `<span class="conf ${esc(r.conf)}">${esc(r.conf)}</span>` : ""}<span>Ready to save</span>`;
   const inp = (k, ph, w, mode) => `<input data-k="${esc(k)}" aria-label="${esc(k)}" placeholder="${esc(ph)}"${w ? ` class="w"` : ""}${mode ? ` inputmode="${mode}"` : ""} value="${esc(r.f[k] || "")}">`;
   return `<div class="pics"><img alt="Front" src="${esc(r.prev)}">${r.prevB ? `<img class="bk" alt="Back" src="${esc(r.prevB)}">` : ""}</div>
-    <div class="bf">${inp("Player", "Player", 1)}${inp("Year", "Year", 0, "numeric")}${inp("Card #", "Card #")}${inp("Set", "Set", 1)}${inp("Price", "Price $", 0, "decimal")}${inp("Qty", "Qty", 0, "numeric")}${inp("Notes", "Notes (RC, /99…)", 1)}<div class="fn w">${esc(r.name)}${r.back ? " + back" : ""}</div></div>
+    <div class="bf">${inp("Player", "Player", 1)}${inp("Team", "Team", 1)}${inp("Year", "Year", 0, "numeric")}${inp("Card #", "Card #")}${inp("Set", "Set", 1)}${inp("Price", "Price $", 0, "decimal")}${inp("Qty", "Qty", 0, "numeric")}${inp("Notes", "Notes (RC, /99…)", 1)}<div class="fn w">${esc(r.name)}${r.back ? " + back" : ""}</div></div>
     <div class="bst">${st}</div>${r.st === "saved" || r.st === "saving" || r.st === "reading" ? "" : `<button type="button" class="bx" aria-label="Remove this card">×</button>`}`;
 }
 function drawRow(r){ const el = document.querySelector(`.brow[data-id="${r.id}"]`); if (!el) return drawBatch(); el.className = "brow" + (r.st === "saved" ? " saved" : ""); el.innerHTML = rowHTML(r); bSummary(); }
@@ -654,7 +655,7 @@ async function bReadOne(r){
   try {
     const imgs = [await scaled(r.front, 1200, 0.85)]; if (r.back) imgs.push(await scaled(r.back, 1200, 0.85));
     const j = await call({ action: "identify", images: imgs });
-    for (const k of ["Year", "Set", "Player", "Card #", "Notes"]) if (!r.f[k]) r.f[k] = (j.card && j.card[k]) || "";
+    for (const k of ["Year", "Set", "Player", "Team", "Card #", "Notes"]) if (!r.f[k]) r.f[k] = (j.card && j.card[k]) || "";
     r.conf = j.confidence || ""; r.st = "ready";
   } catch (e){ r.st = "error"; r.stage = "read"; r.err = "Couldn't read: " + e.message + " — type it in, or read again"; }
   drawRow(r);

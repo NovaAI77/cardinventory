@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.2 (December 11, 2026) -->
+<!-- Card Bin Inventory v5.3 (December 12, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -85,6 +85,9 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 .sheet,.hits{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px 18px;margin:0 0 20px;list-style:none}
 .sheet li,.hits div{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .hits div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.teams{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px;scrollbar-width:none;position:sticky;top:0;z-index:4;background:var(--bg)}.teams::-webkit-scrollbar{display:none}
+.teams a{flex:none;padding:7px 12px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}.teams a span{color:var(--mute);font-weight:400;margin-left:2px}
+.list li.tgroup{display:block;background:none;border:0;box-shadow:none;padding:16px 4px 6px;font:700 18px Fredoka,Nunito,sans-serif;color:var(--ink);scroll-margin-top:60px}
 .hits a.hit{color:inherit;font-weight:600;text-decoration:none;flex:1;min-width:60%}.hits a.hit:hover{text-decoration:underline}
 .sheet li:last-child,.hits div:last-child{border:0}
 .msg{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
@@ -378,10 +381,22 @@ function listView(items, binName, collect){
   const find = re => cols.findIndex(c => re.test(c.trim()));
   const P = find(/^(player|name|card name|subject)$/i), Y = find(/^year$/i), S = find(/^(set|brand|product)$/i),
         N = find(/^(card ?#|no\.?|number|#)$/i), T = find(/^(notes?|details?)$/i);
-  const PR = find(/^(price|asking|ask|\$)$/i);
-  const used = new Set([P, Y, S, N, T, PR, qtyCol]);
-  const sorted = items.slice().sort((a, b) => (P >= 0 ? (a[P] || "").localeCompare(b[P] || "") : 0));
-  return `<ul class="sheet list">` + sorted.map(it => {
+  const PR = find(/^(price|asking|ask|\$)$/i), TM = find(/^team$/i);
+  const used = new Set([P, Y, S, N, T, PR, qtyCol, TM]);
+  // Bin pages with a Team column: cards grouped by team (A–Z, "Other" last), with team buttons on top.
+  const teamOf = it => (TM >= 0 && String(it[TM] || "").trim()) || "";
+  const grouped = collect && TM >= 0 && items.some(teamOf);
+  const byName = (a, b) => (P >= 0 ? (a[P] || "").localeCompare(b[P] || "") : 0);
+  const sorted = items.slice().sort((a, b) => grouped ? (!teamOf(a) - !teamOf(b)) || teamOf(a).localeCompare(teamOf(b)) || byName(a, b) : byName(a, b));
+  const slug = t => "team-" + (t || "other").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  let lastTeam = null, chips = "";
+  if (grouped){
+    const teams = []; for (const it of sorted){ const t = teamOf(it) || "Other"; const g = teams.find(x => x.t === t); g ? g.n++ : teams.push({ t, n: 1 }); }
+    if (teams.length > 1) chips = `<nav class="teams" aria-label="Jump to a team">${teams.map(g => `<a href="#${slug(g.t)}">${esc(g.t)} <span>${g.n}</span></a>`).join("")}</nav>`;
+  }
+  return chips + `<ul class="sheet list">` + sorted.map(it => {
+    let head = "";
+    if (grouped){ const t = teamOf(it) || "Other"; if (t !== lastTeam){ lastTeam = t; head = `<li class="tgroup" id="${slug(t)}">${esc(t)}</li>`; } }
     const title = P >= 0 && it[P] ? it[P] : (it.find((v, i) => v && !used.has(i)) || it.find(Boolean) || "");
     const meta = [S >= 0 && it[S], N >= 0 && it[N] && "#" + it[N], Y >= 0 && it[Y]].filter(Boolean);
     const q = qtyCol >= 0 ? parseInt(it[qtyCol]) || 1 : 1;
@@ -398,13 +413,13 @@ function listView(items, binName, collect){
     const addBtn = eb ? view : REQUEST_URL && !free ? `<span class="held">On hold</span>` : k ? `<button type="button" class="add${inCart ? " in" : ""}" data-k="${esc(k)}"${inCart >= free ? " disabled" : ""}>${inCart ? (free > 1 ? `In cart ${inCart}/${free}` : "In cart ✓") : "Add"}</button>` : "";
     const note = T >= 0 ? String(it[T] || "").trim() : "";
     // Everything except player + year lives behind ⓘ Info: set, number, price, stock, other columns, AI notes.
-    const det = [["Set", S >= 0 && it[S]], ["Card #", N >= 0 && it[N]], ["Year", Y >= 0 && it[Y]], ["Bin", binName], ["Price", price || (flat != null ? "$" + flat : "")], ["In stock", q]]
+    const det = [["Team", TM >= 0 && it[TM]], ["Set", S >= 0 && it[S]], ["Card #", N >= 0 && it[N]], ["Year", Y >= 0 && it[Y]], ["Bin", binName], ["Price", price || (flat != null ? "$" + flat : "")], ["In stock", q]]
       .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count)$/i.test(c)))
       .filter(([, v]) => v !== false && v !== null && v !== undefined && String(v).trim() !== "");
     const info = `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-det="${esc(JSON.stringify(det))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>`;
     const yr = Y >= 0 && it[Y] ? it[Y] : "";
     const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free && !eb, link: eb ? lk : "" }) - 1 : -1;
-    return `<li data-ix="${ix}" data-card="${it.__i ?? ""}"${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${yr ? `<span> · ${esc(yr)}</span>` : ""}${info}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
+    return head + `<li data-ix="${ix}" data-card="${it.__i ?? ""}"${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${yr ? `<span> · ${esc(yr)}</span>` : ""}${info}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
 function table(items){
