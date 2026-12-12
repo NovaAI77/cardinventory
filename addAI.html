@@ -119,7 +119,7 @@ input.filled{border-color:var(--blue)}
 .brow .bst{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;min-height:22px}
 .brow .bx{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:99px;border:0;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
 .brow.saved{opacity:.6}.brow.saved input{pointer-events:none}.brow .fn{color:var(--mute);font-size:12px;overflow-wrap:anywhere}
-.berr{color:var(--red);font-weight:600}.bok{color:var(--ok);font-weight:600}
+.berr{color:var(--red);font-weight:600}.bdup{color:#b26a00;font-weight:600}.bnd{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:0}.brow.dup{border-style:dashed}.bok{color:var(--ok);font-weight:600}
 .ov{position:fixed;inset:0;background:rgb(5 10 30/.6);display:grid;place-items:end center;padding:16px;z-index:9}
 .dlg{background:var(--card);border-radius:16px;padding:20px;width:min(480px,100%);margin-bottom:env(safe-area-inset-bottom)}
 .dlg h2{margin:0 0 6px;font-size:20px}.dlg p{font-size:14px;color:var(--mute);margin:0 0 10px}
@@ -612,19 +612,49 @@ $("bFolder").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("bBin").value = store.get("bin") || "";
 $("bBin").addEventListener("focus", () => { const v = $("bBin").value; if (v){ $("bBin").dataset.was = v; $("bBin").value = ""; } });
 $("bBin").addEventListener("blur", () => { if (!$("bBin").value && $("bBin").dataset.was) $("bBin").value = $("bBin").dataset.was; });
-function rowHTML(r){
-  const st = r.st === "new" ? `<span>Not read yet</span>`
+/* Duplicates: cards that match on player, year, set, card # (ignoring case, spaces and #) and on parallel words or
+   serial numbers in the notes (so a base card and its /99 aren't merged) count as one card with a higher Qty. */
+const norm = v => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const TAGS = /\/\s*\d+|\b(auto(graph)?|patch|jersey|relic|refractor|parallel|prizm|gold|silver|red|blue|green|orange|purple|black|pink|exclusives?|high gloss|clear cut|ssp|sp|variation|short print)\b/gi;
+function cardKey(f){
+  const num = norm(f["Card #"]).replace(/^0+/, "");
+  if (!norm(f.Player) && !num) return "";
+  const tags = (String(f.Notes || "").match(TAGS) || []).map(t => t.toLowerCase().replace(/\s+/g, "")).sort().join(",");
+  return [norm(f.Player), norm(f.Year), norm(f.Set), num, tags].join("|");
+}
+function updateDupes(){
+  const first = new Map();
+  for (const r of batch){
+    r.dupOf = 0;
+    if (r.st !== "ready" && !(r.st === "error" && r.stage === "save")) continue;
+    const k = cardKey(r.f); if (!k || r.notDup) continue;
+    if (first.has(k)) r.dupOf = first.get(k); else first.set(k, r.id);
+  }
+  batch.forEach(drawStatus); bSummary();
+}
+const nameOf = id => (batch.find(x => x.id === id) || {}).name || "another card";
+function statusHTML(r){
+  if (r.dupOf) return `<span class="bdup">Duplicate of ${esc(nameOf(r.dupOf))} — adds +${Math.max(1, parseInt(r.f.Qty) || 1)} to its Qty</span><button type="button" class="bnd">Not a duplicate</button>`;
+  const extra = batch.filter(x => x.dupOf === r.id).length;
+  return statusText(r) + (extra && r.st !== "saved" ? `<span class="bdup">+${extra} duplicate${extra === 1 ? "" : "s"}</span>` : "");
+}
+function drawStatus(r){ const row = document.querySelector(`.brow[data-id="${r.id}"]`); if (!row) return; row.classList.toggle("dup", !!r.dupOf); const el = row.querySelector(".bst"); if (el) el.innerHTML = statusHTML(r); }
+function statusText(r){
+  return r.st === "new" ? `<span>Not read yet</span>`
     : r.st === "reading" ? `<span class="spin"></span> <span>Reading…</span>`
     : r.st === "saving" ? `<span class="spin"></span> <span>Saving…</span>`
-    : r.st === "saved" ? `<span class="bok">✓ ${r.merged ? `Already there — qty now ${esc(r.merged)}` : "Added"}</span>`
+    : r.st === "saved" ? `<span class="bok">✓ ${r.counted ? `Counted with ${esc(r.counted)}` : r.merged ? `Already there — qty now ${esc(r.merged)}` : "Added"}</span>`
     : r.st === "error" ? `<span class="berr">${esc(r.err)}</span>`
     : `${r.conf ? `<span class="conf ${esc(r.conf)}">${esc(r.conf)}</span>` : ""}<span>Ready to save</span>`;
+}
+function rowHTML(r){
+  const st = statusHTML(r);
   const inp = (k, ph, w, mode) => `<input data-k="${esc(k)}" aria-label="${esc(k)}" placeholder="${esc(ph)}"${w ? ` class="w"` : ""}${mode ? ` inputmode="${mode}"` : ""} value="${esc(r.f[k] || "")}">`;
   return `<div class="pics"><img alt="Front" src="${esc(r.prev)}">${r.prevB ? `<img class="bk" alt="Back" src="${esc(r.prevB)}">` : ""}</div>
     <div class="bf">${inp("Player", "Player", 1)}${inp("Team", "Team", 1)}${inp("Year", "Year", 0, "numeric")}${inp("Card #", "Card #")}${inp("Set", "Set", 1)}${inp("Price", "Price $", 0, "decimal")}${inp("Qty", "Qty", 0, "numeric")}${inp("Notes", "Notes (RC, /99…)", 1)}<div class="fn w">${esc(r.name)}${r.back ? " + back" : ""}</div></div>
     <div class="bst">${st}</div>${r.st === "saved" || r.st === "saving" || r.st === "reading" ? "" : `<button type="button" class="bx" aria-label="Remove this card">×</button>`}`;
 }
-function drawRow(r){ const el = document.querySelector(`.brow[data-id="${r.id}"]`); if (!el) return drawBatch(); el.className = "brow" + (r.st === "saved" ? " saved" : ""); el.innerHTML = rowHTML(r); bSummary(); }
+function drawRow(r){ const el = document.querySelector(`.brow[data-id="${r.id}"]`); if (!el) return drawBatch(); el.className = "brow" + (r.st === "saved" ? " saved" : "") + (r.dupOf ? " dup" : ""); el.innerHTML = rowHTML(r); bSummary(); }
 function drawBatch(){
   $("bList").innerHTML = batch.map(r => `<div class="brow${r.st === "saved" ? " saved" : ""}" data-id="${r.id}">${rowHTML(r)}</div>`).join("");
   bSummary();
@@ -633,7 +663,8 @@ function bSummary(){
   const n = s => batch.filter(r => r.st === s).length, toRead = batch.filter(r => r.st === "new" || (r.st === "error" && r.stage === "read")).length;
   const toSave = batch.filter(r => r.st === "ready" || (r.st === "error" && r.stage === "save")).length;
   $("bBar").classList.toggle("hide", !batch.length);
-  $("bSum").textContent = `${batch.length} card${batch.length === 1 ? "" : "s"} · ${n("ready")} ready · ${n("saved")} saved` + (n("error") ? ` · ${n("error")} need a look` : "");
+  const dups = batch.filter(r => r.dupOf).length;
+  $("bSum").textContent = `${batch.length} card${batch.length === 1 ? "" : "s"} · ${n("ready") - dups} ready` + (dups ? ` · ${dups} duplicate${dups === 1 ? "" : "s"} (+qty)` : "") + ` · ${n("saved")} saved` + (n("error") ? ` · ${n("error")} need a look` : "");
   if (!bBusy){
     const rb = $("bRead"); rb.disabled = !toRead; delete rb.dataset.sure; rb.textContent = toRead ? `🤖 Read ${toRead} with AI` : "🤖 All read";
     const sb = $("bSave"); sb.disabled = !toSave; sb.textContent = toSave ? `Save ${toSave}` : "Save all";
@@ -643,11 +674,14 @@ function bSummary(){
 $("bList").addEventListener("input", e => {
   const i = e.target.closest("[data-k]"); if (!i) return; const r = batch.find(x => x.id === +i.closest(".brow").dataset.id); if (!r) return;
   r.f[i.dataset.k] = i.value;
-  if (r.st === "new" || r.st === "error"){ r.st = "ready"; r.conf = ""; const b = i.closest(".brow").querySelector(".bst"); b.innerHTML = "<span>Ready to save</span>"; bSummary(); }
+  if (r.st === "new" || r.st === "error"){ r.st = "ready"; r.conf = ""; }
+  updateDupes();
 });
 $("bList").addEventListener("click", e => {
+  const nd = e.target.closest(".bnd");
+  if (nd){ const r = batch.find(x => x.id === +nd.closest(".brow").dataset.id); if (r){ r.notDup = true; updateDupes(); } return; }
   if (!e.target.closest(".bx")) return; const el = e.target.closest(".brow"), r = batch.find(x => x.id === +el.dataset.id);
-  if (r){ URL.revokeObjectURL(r.prev); if (r.prevB) URL.revokeObjectURL(r.prevB); batch = batch.filter(x => x !== r); el.remove(); bSummary(); }
+  if (r){ URL.revokeObjectURL(r.prev); if (r.prevB) URL.revokeObjectURL(r.prevB); batch = batch.filter(x => x !== r); el.remove(); updateDupes(); }
 });
 $("bClear").onclick = () => { batch.filter(r => r.st === "saved").forEach(r => { URL.revokeObjectURL(r.prev); if (r.prevB) URL.revokeObjectURL(r.prevB); }); batch = batch.filter(r => r.st !== "saved"); drawBatch(); };
 async function bReadOne(r){
@@ -658,7 +692,7 @@ async function bReadOne(r){
     for (const k of ["Year", "Set", "Player", "Team", "Card #", "Notes"]) if (!r.f[k]) r.f[k] = (j.card && j.card[k]) || "";
     r.conf = j.confidence || ""; r.st = "ready";
   } catch (e){ r.st = "error"; r.stage = "read"; r.err = "Couldn't read: " + e.message + " — type it in, or read again"; }
-  drawRow(r);
+  drawRow(r); updateDupes();
 }
 $("bRead").onclick = async () => {
   const b = $("bRead"), todo = batch.filter(r => r.st === "new" || (r.st === "error" && r.stage === "read"));
@@ -675,26 +709,35 @@ $("bRead").onclick = async () => {
 $("bSave").onclick = async () => {
   if (bBusy) return;
   const bin = $("bBin").value.trim(); if (!bin){ toast("Pick a bin for these cards first", true); $("bBin").focus(); return; }
-  const todo = batch.filter(r => r.st === "ready" || (r.st === "error" && r.stage === "save"));
+  updateDupes();
+  const todo = batch.filter(r => (r.st === "ready" || (r.st === "error" && r.stage === "save")) && !r.dupOf);
   bBusy = true; $("bSave").disabled = true; $("bRead").disabled = true; $("bClear").disabled = true;
+  $("bSave").textContent = "Checking for cards already in the bin…";
+  let have = []; try { have = (await fetchSheet()).filter(x => norm(x.Bin) === norm(bin)); } catch {}
+  batch.filter(x => x.st === "saved" && x.savedCard && norm(x.savedCard.Bin) === norm(bin)).forEach(x => have.push(x.savedCard));
   let done = 0, bad = 0;
   for (const r of todo){
     $("bSave").textContent = `Saving… ${done + bad + 1} of ${todo.length}`;
     const card = { Bin: bin }; for (const k of BF) card[k] = String(r.f[k] || "").trim();
     if (!card.Player && !card["Card #"] && !card.Notes){ r.st = "error"; r.stage = "save"; r.err = "Needs at least a player or card #"; bad++; drawRow(r); continue; }
-    card.Qty = String(Math.max(1, parseInt(card.Qty) || 1)); card.Price = cleanPrice(card.Price);
+    const dups = batch.filter(x => x.dupOf === r.id);
+    card.Qty = String(Math.max(1, parseInt(card.Qty) || 1) + dups.reduce((a, d) => a + Math.max(1, parseInt(d.f.Qty) || 1), 0)); card.Price = cleanPrice(card.Price);
+    const k = cardKey(card), ex = k && have.find(x => cardKey(x) === k);
+    if (ex) for (const f of ["Year", "Set", "Player", "Card #"]) card[f] = String(ex[f] || "");   // spelled like the card already in the bin, so its Qty goes up
     r.st = "saving"; drawRow(r);
     try {
       const ph = [await scaled(r.front, 1600, 0.9)]; if (r.back) ph.push(await scaled(r.back, 1600, 0.9));
       const j = await call({ card, photos: ph });
-      r.st = "saved"; r.merged = j.merged ? String(j.qty) : ""; done++;
+      r.st = "saved"; r.merged = j.merged ? String(j.qty) : ""; r.savedCard = card; done++; have.push(card);
+      dups.forEach(d => { d.st = "saved"; d.counted = r.name; d.dupOf = 0; drawRow(d); });
     } catch (e){ r.st = "error"; r.stage = "save"; r.err = "Not saved: " + e.message + " — tap Save to retry"; bad++; }
     drawRow(r);
   }
   store.set("bin", bin); inv = [];
   bBusy = false; bSummary();
   const left = batch.filter(r => r.st === "error" || r.st === "new").length;
-  toast(left ? `Saved ${done} to ${bin}; ${left} still need a look` : `All ${done} saved to ${bin}`, !!left);
+  const merged = todo.reduce((a, r) => a + batch.filter(x => x.counted === r.name && x.st === "saved").length, 0);
+  toast((left ? `Saved ${done} to ${bin}; ${left} still need a look` : `All ${done} saved to ${bin}`) + (merged ? ` (${merged} duplicate${merged === 1 ? "" : "s"} added to the quantity)` : ""), !!left);
 };
 window.addEventListener("beforeunload", e => { if (batch.some(r => r.st === "ready" || r.st === "reading" || r.st === "saving")){ e.preventDefault(); e.returnValue = ""; } });
 
