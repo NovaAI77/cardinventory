@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.4 (December 13, 2026) -->
+<!-- Card Bin Inventory v5.5 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -233,6 +233,10 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 .gact{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}.gact .info{margin:0}
 .bitem.flash{background:color-mix(in srgb,var(--yel) 35%,transparent)}
 .bmore{display:block;margin:16px auto;font:600 15px Fredoka,Nunito,sans-serif;padding:10px 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.vid{display:inline-flex;align-items:center;gap:2px;margin-left:8px;padding:2px 10px;min-height:28px;border-radius:99px;background:#c8102e;color:#fff;font:600 13px Fredoka,Nunito,sans-serif;text-decoration:none;vertical-align:middle;white-space:nowrap}.vid:hover{background:#a50d26}.vid span{color:inherit!important}
+.btable .tact .vid{margin:0 8px 0 0}.btable .tact .vid span{display:none}.gact > span{display:inline-flex;gap:6px;align-items:center}.gact .vid{margin:0}
+.svid{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;padding:12px 16px;border-radius:12px;background:#c8102e;color:#fff;font:600 17px Fredoka,Nunito,sans-serif;text-decoration:none}..vid:hover{background:#a50d26}.vid span{color:inherit!important}.svid small{font:400 13px Nunito,sans-serif;opacity:.85}
+.sv{font-style:normal;color:#c8102e;font-size:12px}
 .plink{color:inherit;text-decoration:none}.plink:hover{color:var(--blue2);text-decoration:underline}
 .blink{color:var(--blue2);text-decoration:none;font-weight:600}.blink:hover{text-decoration:underline}
 .bwrap{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:auto}
@@ -478,7 +482,8 @@ function toBins(csv){
   if (bi >= 0){
     const pi = low.findIndex(h => h === "photo" || h === "image"), hi = low.indexOf("held");
     const li = low.findIndex(h => /^(link|url|ebay|ebay link|ebay url|listing)$/.test(h));     // eBay (or other) listing link
-    const keep = head.map((h, i) => i).filter(i => i !== bi && i !== pi && i !== hi && i !== li && head[i]);
+    const vi = low.findIndex(h => /^(video|highlight|highlight video|video link)$/.test(h));    // highlight video (from the card's QR code)
+    const keep = head.map((h, i) => i).filter(i => i !== bi && i !== pi && i !== hi && i !== li && i !== vi && head[i]);
     cols = keep.map(i => head[i]);
     qtyCol = keep.findIndex(i => /^(qty|quantity|count|#\s*of)/.test(low[i]));
     const map = new Map();
@@ -490,6 +495,7 @@ function toBins(csv){
       const ph = pi >= 0 ? r[pi] || "" : "";
       item.photos = ph.split(/\s+/).filter(u => /^https:\/\/(drive\.google\.com|i\.ebayimg\.com)\//.test(u)).slice(0, 4);
       const lk = li >= 0 ? (r[li] || "").trim() : ""; item.link = /^https:\/\/[^\s"'<>]+$/i.test(lk) ? lk : "";
+      const vd = vi >= 0 ? (r[vi] || "").trim() : ""; item.video = /^https?:\/\/[^\s"'<>]+$/i.test(vd) ? vd.replace(/^http:/i, "https:") : "";
       item.photo = item.photos[0] || "";
       item.held = hi >= 0 ? parseInt(r[hi]) || 0 : 0;
       if (!map.has(name)) map.set(name, { name, items: [] });
@@ -548,8 +554,9 @@ function cardData(it, binName, collect, C, big){
     .filter(([, v]) => v !== false && v !== null && v !== undefined && String(v).trim() !== "");
   const info = `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-det="${esc(JSON.stringify(det))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>`;
   const yr = Y >= 0 && it[Y] ? it[Y] : "";
+  const vid = it.video ? `<a class="vid" href="${esc(it.video)}" target="_blank" rel="noopener" aria-label="Watch the ${esc(title)} highlight video" title="Watch the highlight video">▶<span> Highlight</span></a>` : "";
   const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free && !eb, link: eb ? lk : "" }) - 1 : -1;
-  return { title, meta, yr, q, price, each, pic, addBtn, info, ix, bin: binName,
+  return { title, meta, yr, q, price, each, pic, addBtn, info, vid, video: it.video || "", ix, bin: binName,
     team: TM >= 0 ? String(it[TM] || "").trim() : "", set: S >= 0 ? it[S] || "" : "", num: N >= 0 ? it[N] || "" : "",
     added: AD >= 0 ? String(it[AD] || "").trim() : "", photo: it.photo || "", card: it.__i };
 }
@@ -575,7 +582,7 @@ function listView(items, binName, collect){
     let head = "";
     if (grouped){ const t = teamOf(it) || "Other"; if (t !== lastTeam){ lastTeam = t; head = `<li class="tgroup" id="${slug(t)}">${esc(t)}</li>`; } }
     const d = cardData(it, binName, collect, C);
-    return head + `<li class="bitem${it.photo ? " hasPic" : ""}" data-ix="${d.ix}" data-card="${it.__i ?? ""}">${d.pic}<div class="txt"><b>${C.P >= 0 && it[C.P] ? plink(d.title) : esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.info}</div><span class="end">${d.price ? `<strong>${esc(d.price)}</strong>` : ""}${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`;
+    return head + `<li class="bitem${it.photo ? " hasPic" : ""}" data-ix="${d.ix}" data-card="${it.__i ?? ""}">${d.pic}<div class="txt"><b>${C.P >= 0 && it[C.P] ? plink(d.title) : esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.info}${d.vid}</div><span class="end">${d.price ? `<strong>${esc(d.price)}</strong>` : ""}${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
 /* ---------------- browse view: filters + sortable table / photo grid ----------------
@@ -583,7 +590,7 @@ function listView(items, binName, collect){
 const WIDE = matchMedia("(min-width: 1000px)");
 const BV = { key: null, teams: new Set(), bins: new Set(), year: "", min: "", max: "", photo: false, sort: "player", dir: 1, limit: 60,
   mode: (() => { try { return localStorage.getItem("bv_mode") || "table"; } catch { return "table"; } })() };
-function bvReset(key){ Object.assign(BV, { key, year: "", min: "", max: "", photo: false, sort: "player", dir: 1, limit: 60 }); BV.teams.clear(); BV.bins.clear(); }
+function bvReset(key){ Object.assign(BV, { key, year: "", min: "", max: "", photo: false, video: false, sort: "player", dir: 1, limit: 60 }); BV.teams.clear(); BV.bins.clear(); }
 const SORTS = { player: "Player A–Z", priceUp: "Price: low to high", priceDown: "Price: high to low", year: "Year: newest first", added: "Newest added", team: "Team" };
 function browse(entries, ctx){
   if (BV.key !== ctx.key) bvReset(ctx.key);
@@ -594,7 +601,7 @@ function browse(entries, ctx){
   const lo = parseFloat(BV.min), hi = parseFloat(BV.max);
   const shown = all.filter(({ e, d }) =>
     (!BV.teams.size || BV.teams.has(d.team || "Other")) && (!BV.bins.size || BV.bins.has(e.bin)) &&
-    (!BV.year || d.yr === BV.year) && (!BV.photo || d.photo) &&
+    (!BV.year || d.yr === BV.year) && (!BV.photo || d.photo) && (!BV.video || d.video) &&
     (isNaN(lo) || (d.each != null && d.each >= lo)) && (isNaN(hi) || (d.each != null && d.each <= hi)));
   // sort
   const by = { player: x => x.d.title.toLowerCase(), team: x => (x.d.team || "~").toLowerCase(), set: x => String(x.d.set).toLowerCase(),
@@ -608,12 +615,12 @@ function browse(entries, ctx){
   const tally = key => { const m = new Map(); for (const x of all){ const v = key(x); if (v) m.set(v, (m.get(v) || 0) + x.d.q); } return [...m].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })); };
   const teams = tally(x => x.d.team || (C.TM >= 0 ? "Other" : "")), years = tally(x => x.d.yr).reverse(), binsT = ctx.showBin ? tally(x => x.e.bin) : [];
   const checks = (list, f, set) => list.map(([v, n]) => `<label class="bchk"><input type="checkbox" data-f="${f}" value="${esc(v)}"${set.has(v) ? " checked" : ""}><span>${esc(v)}</span><em>${n}</em></label>`).join("");
-  const anyF = BV.teams.size || BV.bins.size || BV.year || BV.min || BV.max || BV.photo;
+  const anyF = BV.teams.size || BV.bins.size || BV.year || BV.min || BV.max || BV.photo || BV.video;
   const side = `<details class="bfilt"${wide ? " open" : ""}><summary>Filters${anyF ? " (on)" : ""}</summary><div class="bside">
     ${teams.length > 1 ? `<div class="bsec"><h4>Teams</h4><div class="blist">${checks(teams, "team", BV.teams)}</div></div>` : ""}
     <div class="bsec"><h4>Price</h4><div class="brange"><input data-f="min" inputmode="decimal" placeholder="$ min" value="${esc(BV.min)}"><span>–</span><input data-f="max" inputmode="decimal" placeholder="$ max" value="${esc(BV.max)}"></div></div>
     ${years.length > 1 ? `<div class="bsec"><h4>Year</h4><select data-f="year"><option value="">Any year</option>${years.map(([y, n]) => `<option${BV.year === y ? " selected" : ""} value="${esc(y)}">${esc(y)} (${n})</option>`).join("")}</select></div>` : ""}
-    <div class="bsec"><label class="bchk"><input type="checkbox" data-f="photo"${BV.photo ? " checked" : ""}><span>Has a photo</span></label></div>
+    <div class="bsec"><label class="bchk"><input type="checkbox" data-f="photo"${BV.photo ? " checked" : ""}><span>Has a photo</span></label>${all.some(x => x.d.video) ? `<label class="bchk"><input type="checkbox" data-f="video"${BV.video ? " checked" : ""}><span>▶ Has a highlight video</span></label>` : ""}</div>
     ${binsT.length > 1 ? `<div class="bsec"><h4>Bins</h4><div class="blist">${checks(binsT, "bin", BV.bins)}</div></div>` : ""}
     ${anyF ? `<button type="button" class="bclear" data-f="clear">Clear filters</button>` : ""}
   </div></details>`;
@@ -629,10 +636,10 @@ function browse(entries, ctx){
   let body;
   if (!rows.length) body = `<div class="msg">No cards match. ${anyF ? `<button type="button" class="bclear" data-f="clear">Clear filters</button>` : ""}</div>`;
   else if (mode === "table") body = `<div class="bwrap"><table class="btable"><thead><tr><th class="tp"></th>${th("player", "Player")}${C.TM >= 0 ? th("team", "Team") : ""}${th("year", "Year", "n")}${th("set", "Set")}${th("num", "#", "n")}${ctx.showBin ? th("bin", "Bin") : ""}${th("price", "Price", "n")}${th("qty", "Qty", "n")}<th></th></tr></thead><tbody>` +
-    rows.map(({ e, d }) => `<tr class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><td class="tp">${d.pic}</td><td><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b></td>${C.TM >= 0 ? `<td>${d.team ? `<span class="tchip">${esc(d.team)}</span>` : ""}</td>` : ""}<td class="n">${esc(d.yr)}</td><td>${esc(d.set)}</td><td class="n">${esc(d.num)}</td>${ctx.showBin ? `<td>${binA(e.bin)}</td>` : ""}<td class="n"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong></td><td class="n">${d.q > 1 ? `×${d.q}` : "1"}</td><td class="tact">${d.info}${d.addBtn}</td></tr>`).join("") + `</tbody></table></div>`;
+    rows.map(({ e, d }) => `<tr class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><td class="tp">${d.pic}</td><td><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b></td>${C.TM >= 0 ? `<td>${d.team ? `<span class="tchip">${esc(d.team)}</span>` : ""}</td>` : ""}<td class="n">${esc(d.yr)}</td><td>${esc(d.set)}</td><td class="n">${esc(d.num)}</td>${ctx.showBin ? `<td>${binA(e.bin)}</td>` : ""}<td class="n"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong></td><td class="n">${d.q > 1 ? `×${d.q}` : "1"}</td><td class="tact">${d.vid}${d.info}${d.addBtn}</td></tr>`).join("") + `</tbody></table></div>`;
   else body = `<div class="bgrid">` + rows.map(({ e, d }) => `<div class="gcard bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><div class="gimg">${d.pic || `<div class="gnone">${esc(d.title.split(" ").map(w => w[0] || "").join("").slice(0, 3))}</div>`}</div>
       <div class="gb"><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b><span>${esc([d.yr, d.team].filter(Boolean).join(" · "))}</span>${ctx.showBin ? `<span>${binA(e.bin)}</span>` : ""}
-      <div class="gend"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}</div><div class="gact">${d.info}${d.addBtn}</div></div></div>`).join("") + `</div>`;
+      <div class="gend"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}</div><div class="gact"><span>${d.info}${d.vid}</span>${d.addBtn}</div></div></div>`).join("") + `</div>`;
   const more = shown.length > page.length ? `<button type="button" class="bmore" data-f="more">Show more (${shown.length - page.length} left)</button>` : "";
   return `<div class="browse">${side}<div class="bmain">${tool}${body}${more}</div></div>`;
 }
@@ -653,6 +660,7 @@ $("#out").addEventListener("change", e => {
   if (f === "team" || f === "bin"){ const set = f === "team" ? BV.teams : BV.bins; el.checked ? set.add(el.value) : set.delete(el.value); bvChanged(`.browse [data-f="${f}"][value="${CSS.escape(el.value)}"]`); }
   else if (f === "year"){ BV.year = el.value; bvChanged(); }
   else if (f === "photo"){ BV.photo = el.checked; bvChanged(); }
+  else if (f === "video"){ BV.video = el.checked; bvChanged(); }
   else if (f === "sort"){ BV.sort = el.value; BV.dir = 1; bvChanged(); }
 });
 $("#out").addEventListener("click", e => {
@@ -697,13 +705,14 @@ function showcase(entries, name){
         <div class="seyebrow">⭐ Showcase${list.length > 1 ? ` · card ${SC.sel + 1} of ${list.length}` : ""}</div>
         <h2>${esc([d.yr, d.set].filter(Boolean).join(" "))}${d.num ? ` <span>#${esc(d.num)}</span>` : ""}</h2>
         <div class="sbuy"><strong>${esc(priceTxt)}</strong>${d.addBtn}</div>
+        ${d.video ? `<a class="svid" href="${esc(d.video)}" target="_blank" rel="noopener">▶ Watch the highlight <small>${/nhl\.com/i.test(d.video) ? "on NHL.com" : ""}</small></a>` : ""}
         <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === "Bin" ? `<a class="blink" href="?bin=${encodeURIComponent(v)}">${esc(v)}</a>` : esc(v)}</dd>`).join("")}</dl>
         ${note.length ? `<div class="snotes"><div class="ai">🤖 These are AI notes</div><ul>${note.map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("")}</ul></div>` : ""}
       </div>
       ${list.length > 1 ? `<h3 class="shead">All ${esc(name)} cards <span>${list.length}</span></h3>
       <ul class="slist">${list.map(({ e: e2, d: d2 }, i) => `<li><button type="button" data-sel="${i}" aria-current="${i === SC.sel}">
         <span class="sth">${d2.photo ? `<img alt="" loading="lazy" src="${esc(d2.photo)}">` : `<i>${initials}</i>`}</span>
-        <span class="stx"><b>${esc([d2.yr, d2.set].filter(Boolean).join(" ") || d2.title)}${d2.num ? ` #${esc(d2.num)}` : ""}</b><small>${esc(e2.bin)}${d2.q > 1 ? ` · ×${d2.q}` : ""}</small></span>
+        <span class="stx"><b>${esc([d2.yr, d2.set].filter(Boolean).join(" ") || d2.title)}${d2.num ? ` #${esc(d2.num)}` : ""}${d2.video ? ` <i class="sv" title="Has a highlight video">▶</i>` : ""}</b><small>${esc(e2.bin)}${d2.q > 1 ? ` · ×${d2.q}` : ""}</small></span>
         <strong>${esc(d2.price || (d2.each != null ? money(d2.each) : ""))}</strong></button></li>`).join("")}</ul>` : ""}
     </div>
   </div>`;

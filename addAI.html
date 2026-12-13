@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.3 (December 12, 2026) -->
+<!-- Card Bin Inventory v5.5 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -109,6 +109,7 @@ input.filled{border-color:var(--blue)}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:10px;font-weight:600;color:#fff;background:var(--ok);z-index:20;max-width:90vw;text-align:center}
 .toast.err{background:var(--red)}
 .bpr2{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}.bnote{color:var(--mute);font-size:13px;margin-top:-6px}
+.opt{font-weight:400;color:var(--mute);font-size:13px}
 .bhelp{font-size:15px;color:var(--mute);margin:4px 0 12px}.bhelp code,.bpair code{font-size:13px}
 .bset{display:grid;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px}
 .bpick{display:flex;gap:8px}.bpick .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:15px;color:var(--ink);margin:0}
@@ -169,6 +170,7 @@ input.filled{border-color:var(--blue)}
     <div><label for="Price">Price $ <span style="font-weight:400">(optional)</span></label><input id="Price" name="Price" inputmode="decimal" placeholder="For $20+ bins"></div>
     <div class="full ebay"><span id="ebayInfo"></span><a id="soldLink" class="btn" target="_blank" rel="noopener" href="https://www.ebay.com/">eBay sold ↗</a></div>
     <div class="full"><label for="Notes">Notes</label><input id="Notes" name="Notes" placeholder="RC, /99, PSA 9…"></div>
+    <div class="full"><label for="Video">Highlight video <span class="opt">(read from the card's QR code)</span></label><input id="Video" name="Video" inputmode="url" placeholder="Filled in automatically on Sizzle Reel cards"></div>
   </form>
   <div class="recent hide" id="recentWrap"><h2>Added this session</h2><div id="recent"></div></div>
 </main>
@@ -245,10 +247,10 @@ input.filled{border-color:var(--blue)}
 const $ = s => document.getElementById(s);
 const store = { get(k, d=""){ try { return localStorage.getItem("csai_"+k) ?? d; } catch { return d; } },
                 set(k, v){ try { localStorage.setItem("csai_"+k, v); } catch {} } };
-const FIELDS = ["Bin","Year","Set","Player","Team","Card #","Qty","Price","Notes"];
+const FIELDS = ["Bin","Year","Set","Player","Team","Card #","Qty","Price","Notes","Video"];
 const KEYS = ["Bin","Year","Set","Player","Card #"];
 const photos = [null, null, null, null];        // front, back, extra, extra — front & back are used to identify
-let run = 0, countT = null, inv = [], selling = null;
+let run = 0, countT = null, inv = [], selling = null, photoSet = 0;   // photoSet changes when the photos are cleared
 
 function toast(msg, err){ const t = $("toast"); t.textContent = msg; t.className = "toast" + (err ? " err" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hide"), 2800); }
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -518,9 +520,40 @@ function clearShot(i){
     if (await loadShot(i, f) && i < 2) identify();   // only front/back are sent to the AI
   });
 });
+/* Highlight videos: cards like Upper Deck Sizzle Reel have a QR code that links to a clip (nhl.com/video/…).
+   Read it from the photo and fill in the Video box. Uses the phone's built-in reader when there is one, otherwise jsqr.min.js. */
+const VIDEO_RE = /^https?:\/\/([a-z0-9-]+\.)*(nhl\.com\/([a-z-]+\/)?video\/|youtube\.com\/|youtu\.be\/|vimeo\.com\/)\S+$/i;
+let qrLib = null;
+const loadQR = () => qrLib ??= new Promise((ok, bad) => {
+  if (window.jsQR) return ok(window.jsQR);
+  const sc = document.createElement("script"); sc.src = "jsqr.min.js";
+  sc.onload = () => window.jsQR ? ok(window.jsQR) : bad(new Error("QR reader missing"));
+  sc.onerror = () => { qrLib = null; bad(new Error("QR reader missing")); };
+  document.head.appendChild(sc);
+});
+async function findVideo(file){
+  try {
+    const bmp = await createImageBitmap(file);
+    if ("BarcodeDetector" in window){
+      try { for (const x of await new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp)) if (VIDEO_RE.test(x.rawValue.trim())) return x.rawValue.trim(); } catch {}
+    }
+    const jsQR = await loadQR();
+    for (const max of [1600, 1000, 2600]){
+      const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bmp, 0, 0, c.width, c.height);
+      const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "attemptBoth" });
+      if (r && VIDEO_RE.test(r.data.trim())) return r.data.trim();
+      if (k === 1) break;
+    }
+  } catch {}
+  return "";
+}
 async function loadShot(i, f){
   try {
     photos[i] = await shrink(f);
+    const want = photoSet;
+    findVideo(f).then(v => { if (v && want === photoSet && !$("Video").value.trim()){ $("Video").value = v; $("Video").classList.add("filled"); toast("▶ Highlight video found on the card"); } });
     const s = $("shot" + i); s.classList.add("has"); const im = s.querySelector("img"); im.src = photos[i].url; im.classList.remove("hide");
     s.querySelector("b").textContent = SHOT_RETAKE[i];
     return true;
@@ -536,7 +569,7 @@ $("camAll").addEventListener("change", async e => {
   if (front) identify();
 });
 function resetPhotos(){
-  run++; stopCount();
+  run++; photoSet++; stopCount();
   [0, 1, 2, 3].forEach(clearShot);
   $("status").innerHTML = "";
 }
@@ -567,7 +600,7 @@ async function save(){
     line.textContent = `${card.Bin} · ${[card.Year, card.Set, card.Player, card["Card #"] && "#" + card["Card #"]].filter(Boolean).join(" ")} ×${card.Qty}`;
     $("recent").prepend(line); $("recentWrap").classList.remove("hide");
     store.set("bin", card.Bin);
-    for (const k of ["Year","Set","Player","Team","Card #","Price","Notes"]){ $(k).value = ""; $(k).classList.remove("filled"); }
+    for (const k of ["Year","Set","Player","Team","Card #","Price","Notes","Video"]){ $(k).value = ""; $(k).classList.remove("filled"); }
     $("Qty").value = 1; resetPhotos(); inv = []; $("ebayInfo").textContent = ""; updateSoldLink();
   } catch (e){
     toast("Not saved: " + e.message, true);
@@ -580,7 +613,7 @@ $("saveBtn").onclick = save;
    Fronts and backs are paired by file name: Epson FastFoto saves backs as NAME_b.jpg and
    (optionally) an enhanced front as NAME_a.jpg, which is used when present. Or pair in order. */
 let batch = [], bSeq = 0, bBusy = false;
-const BMAX = 200, BF = ["Player", "Team", "Year", "Set", "Card #", "Price", "Qty", "Notes"];
+const BMAX = 200, BF = ["Player", "Team", "Year", "Set", "Card #", "Price", "Qty", "Notes", "Video"];
 function scaled(file, max, q){
   return new Promise((ok, bad) => { const url = URL.createObjectURL(file), im = new Image();
     im.onload = () => { const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
@@ -605,8 +638,9 @@ function addFiles(list){
   if (bBusy) return toast("Wait for the current run to finish", true);
   const { cards, skipped } = groupFiles(list, $("bOrder").checked);
   const room = BMAX - batch.length, take = cards.slice(0, Math.max(0, room));
-  for (const c of take) batch.push({ id: ++bSeq, ...c, prev: URL.createObjectURL(c.front), prevB: c.back ? URL.createObjectURL(c.back) : "", f: { Qty: "1" }, st: "new" });
-  drawBatch();
+  const added = take.map(c => ({ id: ++bSeq, ...c, prev: URL.createObjectURL(c.front), prevB: c.back ? URL.createObjectURL(c.back) : "", f: { Qty: "1" }, st: "new" }));
+  batch.push(...added);
+  drawBatch(); bVideos(added);
   const extra = cards.length - take.length;
   toast(`${take.length} card${take.length === 1 ? "" : "s"} added to the list` + (extra > 0 ? ` (${extra} left out: ${BMAX} at a time)` : "") + (skipped ? ` · ${skipped} non-picture file${skipped === 1 ? "" : "s"} skipped` : ""), extra > 0);
 }
@@ -655,11 +689,20 @@ function statusText(r){
     : r.st === "error" ? `<span class="berr">${esc(r.err)}</span>`
     : `${r.conf ? `<span class="conf ${esc(r.conf)}">${esc(r.conf)}</span>` : ""}<span>Ready to save</span>`;
 }
+/* Look for highlight-video QR codes on the new cards, one at a time (backs first). */
+let bvQueue = Promise.resolve();
+function bVideos(rows){
+  for (const r of rows) bvQueue = bvQueue.then(async () => {
+    if (!batch.includes(r) || r.f.Video) return;
+    const v = (r.back && await findVideo(r.back)) || await findVideo(r.front);
+    if (v && batch.includes(r) && !r.f.Video){ r.f.Video = v; if (r.st !== "saving" && r.st !== "saved") drawRow(r); }
+  });
+}
 function rowHTML(r){
   const st = statusHTML(r);
   const inp = (k, ph, w, mode) => `<input data-k="${esc(k)}" aria-label="${esc(k)}" placeholder="${esc(ph)}"${w ? ` class="w"` : ""}${mode ? ` inputmode="${mode}"` : ""} value="${esc(r.f[k] || "")}">`;
   return `<div class="pics"><img alt="Front" src="${esc(r.prev)}">${r.prevB ? `<img class="bk" alt="Back" src="${esc(r.prevB)}">` : ""}</div>
-    <div class="bf">${inp("Player", "Player", 1)}${inp("Team", "Team", 1)}${inp("Year", "Year", 0, "numeric")}${inp("Card #", "Card #")}${inp("Set", "Set", 1)}${inp("Price", allPrice() ? `$${allPrice()} (all)` : "Price $", 0, "decimal")}${inp("Qty", "Qty", 0, "numeric")}${inp("Notes", "Notes (RC, /99…)", 1)}<div class="fn w">${esc(r.name)}${r.back ? " + back" : ""}</div></div>
+    <div class="bf">${inp("Player", "Player", 1)}${inp("Team", "Team", 1)}${inp("Year", "Year", 0, "numeric")}${inp("Card #", "Card #")}${inp("Set", "Set", 1)}${inp("Price", allPrice() ? `$${allPrice()} (all)` : "Price $", 0, "decimal")}${inp("Qty", "Qty", 0, "numeric")}${inp("Notes", "Notes (RC, /99…)", 1)}${r.f.Video ? inp("Video", "Video link", 1) : ""}<div class="fn w">${esc(r.name)}${r.back ? " + back" : ""}${r.f.Video ? " · ▶ highlight video" : ""}</div></div>
     <div class="bst">${st}</div>${r.st === "saved" || r.st === "saving" || r.st === "reading" ? "" : `<button type="button" class="bx" aria-label="Remove this card">×</button>`}`;
 }
 function drawRow(r){ const el = document.querySelector(`.brow[data-id="${r.id}"]`); if (!el) return drawBatch(); el.className = "brow" + (r.st === "saved" ? " saved" : "") + (r.dupOf ? " dup" : ""); el.innerHTML = rowHTML(r); bSummary(); }
