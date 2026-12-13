@@ -204,6 +204,7 @@ input.filled{border-color:var(--blue)}
       <input id="fFront" type="file" accept="image/jpeg,image/png,image/webp" class="hide">
       <input id="fBack" type="file" accept="image/jpeg,image/png,image/webp" class="hide">
       <div class="fstate" id="fState">No scans picked yet. The backs scan is optional.</div>
+      <label class="bpair"><input type="checkbox" id="fAI"><span>🤖 Let AI find and match the cards<small>More accurate, especially with toploaders, tight spacing or a light background. Uses 1 AI read per pair of scans.</small></span></label>
       <button class="btn ok" type="button" id="fGo" disabled>✂️ Cut out the cards</button>
     </details>
     <label class="bpair"><input type="checkbox" id="bOrder"><span>Pair in order instead (every 2 pictures = front, back)<small>Use this for scanners that don't add <code>_b</code> to the backs.</small></span></label>
@@ -213,6 +214,7 @@ input.filled{border-color:var(--blue)}
     <button class="btn" type="button" id="bRead">🤖 Read all with AI</button>
     <button class="btn ok" type="button" id="bSave" disabled>Save all</button>
     <button class="btn" type="button" id="bClear">Clear saved</button>
+    <button class="btn" type="button" id="bWipe">Clear all</button>
   </div>
   <div id="bList"></div>
 </main>
@@ -777,6 +779,52 @@ function matchBacks(fronts, backs){
   const a = cost(false), b = cost(true);
   return (b.tot < a.tot ? b : a).pairs;
 }
+/* AI version: Claude finds each card on the scans and matches the backs (by what's printed on them and by position);
+   then each box is tightened to the card's real edges here, so the crops are clean. */
+async function scanOf(file){ const full = await createImageBitmap(file); return { full, W: full.width, H: full.height }; }
+function jpegOf(scan, max){
+  const k = Math.min(1, max / Math.max(scan.W, scan.H)), c = document.createElement("canvas");
+  c.width = Math.round(scan.W * k); c.height = Math.round(scan.H * k);
+  const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(scan.full, 0, 0, c.width, c.height);
+  return { data: c.toDataURL("image/jpeg", 0.85), w: c.width, h: c.height, k };
+}
+function bgOf(scan){
+  const k = Math.min(1, 300 / Math.max(scan.W, scan.H)), w = Math.round(scan.W * k), h = Math.round(scan.H * k), c = document.createElement("canvas");
+  c.width = w; c.height = h; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(scan.full, 0, 0, w, h);
+  const px = x.getImageData(0, 0, w, h).data, ring = [], m = Math.max(2, Math.round(Math.min(w, h) * 0.02));
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (xx < m || yy < m || xx >= w - m || yy >= h - m){ const i = (yy * w + xx) * 4; ring.push([px[i], px[i + 1], px[i + 2]]); }
+  return [0, 1, 2].map(ch => { const a = ring.map(p => p[ch]).sort((p, q) => p - q); return a[a.length >> 1]; });
+}
+function refine(scan, b, bg){
+  // On a light background (lid closed) white card borders blend in, so trust the AI's box as is.
+  if (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2] > 150){ const p = Math.min(b.sw, b.sh) * 0.01; return { sx: Math.max(0, b.sx - p), sy: Math.max(0, b.sy - p), sw: Math.min(scan.W, b.sw + 2 * p), sh: Math.min(scan.H, b.sh + 2 * p) }; }
+  const ex = 0.06, x0 = Math.max(0, b.sx - b.sw * ex), y0 = Math.max(0, b.sy - b.sh * ex);
+  const x1 = Math.min(scan.W, b.sx + b.sw * (1 + ex)), y1 = Math.min(scan.H, b.sy + b.sh * (1 + ex));
+  const rw = x1 - x0, rh = y1 - y0, k = Math.min(1, 500 / Math.max(rw, rh)), cw = Math.max(1, Math.round(rw * k)), ch = Math.max(1, Math.round(rh * k));
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(scan.full, x0, y0, rw, rh, 0, 0, cw, ch);
+  const px = x.getImageData(0, 0, cw, ch).data, col = new Float32Array(cw), row = new Float32Array(ch);
+  for (let yy = 0; yy < ch; yy++) for (let xx = 0; xx < cw; xx++){ const i = (yy * cw + xx) * 4;
+    if (Math.max(Math.abs(px[i] - bg[0]), Math.abs(px[i + 1] - bg[1]), Math.abs(px[i + 2] - bg[2])) > 42){ col[xx]++; row[yy]++; } }
+  // the run of "card" columns/rows that contains the middle (so a neighbour's edge isn't included)
+  const run = (arr, n, len) => { const mid = len >> 1; if (arr[mid] / n < 0.25) return null; let a = mid, z = mid;
+    while (a > 0 && arr[a - 1] / n >= 0.25) a--; while (z < len - 1 && arr[z + 1] / n >= 0.25) z++; return [a, z]; };
+  const cx = run(col, ch, cw), cy = run(row, cw, ch);
+  const pad = (bx) => { const p = Math.min(bx.sw, bx.sh) * 0.006; return { sx: Math.max(0, bx.sx - p), sy: Math.max(0, bx.sy - p), sw: Math.min(scan.W, bx.sw + 2 * p), sh: Math.min(scan.H, bx.sh + 2 * p) }; };
+  if (!cx || !cy) return pad(b);
+  const nb = { sx: x0 + cx[0] / k, sy: y0 + cy[0] / k, sw: (cx[1] - cx[0] + 1) / k, sh: (cy[1] - cy[0] + 1) / k };
+  // trust the tightened box only if it's close to what the AI saw
+  if (nb.sw < b.sw * 0.85 || nb.sh < b.sh * 0.85 || nb.sw > b.sw * 1.15 || nb.sh > b.sh * 1.15) return pad(b);
+  return pad(nb);
+}
+async function aiCut(frontFile, backFile){
+  const F = await scanOf(frontFile), Bk = backFile ? await scanOf(backFile) : null;
+  const a = jpegOf(F, 1568), b = Bk ? jpegOf(Bk, 1568) : null;
+  const j = await call({ action: "cutcards", fronts: a.data, fw: a.w, fh: a.h, backs: b ? b.data : "", bw: b ? b.w : 0, bh: b ? b.h : 0 });
+  const toFull = (q, kk) => ({ sx: q[0] / kk, sy: q[1] / kk, sw: (q[2] - q[0]) / kk, sh: (q[3] - q[1]) / kk });
+  const bgF = bgOf(F), bgB = Bk ? bgOf(Bk) : null;
+  return { F, Bk, cards: (j.cards || []).map(c => ({ f: refine(F, toFull(c.front, a.k), bgF), b: c.back && Bk ? refine(Bk, toFull(c.back, b.k), bgB) : null, label: c.label || "" })) };
+}
 const fPick = { front: null, back: null };
 function fShow(){
   $("fState").textContent = fPick.front ? `Fronts: ${fPick.front.name}` + (fPick.back ? ` · Backs: ${fPick.back.name}` : " · no backs scan (optional)") : "No scans picked yet. The backs scan is optional.";
@@ -784,21 +832,36 @@ function fShow(){
 }
 $("fFront").onchange = e => { fPick.front = e.target.files[0] || null; e.target.value = ""; fShow(); };
 $("fBack").onchange = e => { fPick.back = e.target.files[0] || null; e.target.value = ""; fShow(); };
+$("fAI").checked = store.get("flatAI", "1") === "1";
+$("fAI").onchange = () => store.set("flatAI", $("fAI").checked ? "1" : "0");
 $("fGo").onclick = async () => {
   if (!fPick.front || bBusy) return;
-  const go = $("fGo"); go.disabled = true; go.textContent = "Finding cards…";
+  const go = $("fGo"); go.disabled = true;
+  const base = fPick.front.name.replace(/\.[^.]+$/, ""), room = BMAX - batch.length;
   try {
-    const F = await findCards(fPick.front), Bk = fPick.back ? await findCards(fPick.back) : null;
-    if (!F.boxes.length){ toast("Couldn't find cards on that scan. Use a dark background and leave space between cards.", true); return; }
-    const pairs = Bk ? matchBacks(F.boxes, Bk.boxes) : F.boxes.map(() => -1);
-    const room = BMAX - batch.length, rows = [], base = fPick.front.name.replace(/\.[^.]+$/, "");
-    for (let i = 0; i < Math.min(F.boxes.length, room); i++){
-      const front = await cropBlob(F.full, F.boxes[i]), back = pairs[i] >= 0 ? await cropBlob(Bk.full, Bk.boxes[pairs[i]]) : null;
-      rows.push({ id: ++bSeq, name: `${base} · card ${i + 1}`, front, back, prev: URL.createObjectURL(front), prevB: back ? URL.createObjectURL(back) : "", f: { Qty: "1" }, st: "new" });
+    let list = null, usedAI = false, why = "";
+    if ($("fAI").checked){
+      go.textContent = "🤖 AI is finding the cards…";
+      try { const r = await aiCut(fPick.front, fPick.back); if (r.cards.length){ list = r; usedAI = true; } else why = "AI found no cards"; }
+      catch (err){ why = err.message; }
+    }
+    if (!list){
+      go.textContent = "Finding cards…";
+      const F = await findCards(fPick.front), Bk = fPick.back ? await findCards(fPick.back) : null;
+      const pairs = Bk ? matchBacks(F.boxes, Bk.boxes) : F.boxes.map(() => -1);
+      list = { F, Bk, cards: F.boxes.map((f, i) => ({ f, b: pairs[i] >= 0 ? Bk.boxes[pairs[i]] : null, label: "" })) };
+    }
+    if (!list.cards.length){ toast("Couldn't find cards on that scan. Use a dark background and leave space between cards.", true); return; }
+    go.textContent = "Cutting out…";
+    const rows = [];
+    for (const [i, c] of list.cards.slice(0, room).entries()){
+      const front = await cropBlob(list.F.full, c.f), back = c.b ? await cropBlob(list.Bk.full, c.b) : null;
+      rows.push({ id: ++bSeq, name: `${base} · card ${i + 1}${c.label ? " (" + c.label + ")" : ""}`, front, back, prev: URL.createObjectURL(front), prevB: back ? URL.createObjectURL(back) : "", f: { Qty: "1" }, st: "new" });
     }
     batch.push(...rows); drawBatch(); bVideos(rows);
-    const nb = pairs.filter(p => p >= 0).length;
-    toast(`Cut out ${rows.length} card${rows.length === 1 ? "" : "s"}` + (Bk ? ` · ${nb} back${nb === 1 ? "" : "s"} matched` + (Bk.boxes.length !== F.boxes.length ? ` (found ${Bk.boxes.length} on the backs scan — check the pairs)` : "") : "") + ". Check them, then Read all with AI.", !!Bk && nb < rows.length);
+    const nb = rows.filter(r => r.back).length;
+    toast((usedAI ? "🤖 " : "") + `Cut out ${rows.length} card${rows.length === 1 ? "" : "s"}` + (list.Bk ? ` · ${nb} back${nb === 1 ? "" : "s"} matched` : "") +
+      (why ? ` (AI didn't work: ${why} — used the quick finder)` : "") + ". Check them, then Read all with AI.", !!why || (!!list.Bk && nb < rows.length));
     fPick.front = fPick.back = null;
   } catch (err){ toast("Couldn't open that scan: " + err.message, true); }
   finally { go.textContent = "✂️ Cut out the cards"; fShow(); }
@@ -834,7 +897,7 @@ function bSummary(){
     const rb = $("bRead"); rb.disabled = !toRead; delete rb.dataset.sure; rb.textContent = toRead ? `🤖 Read ${toRead} with AI` : "🤖 All read";
     const sb = $("bSave"); sb.disabled = !toSave; sb.textContent = toSave ? `Save ${toSave}` : "Save all";
   }
-  $("bClear").disabled = bBusy || !n("saved");
+  $("bClear").disabled = bBusy || !n("saved"); $("bWipe").disabled = bBusy || !batch.length;
 }
 $("bList").addEventListener("input", e => {
   const i = e.target.closest("[data-k]"); if (!i) return; const r = batch.find(x => x.id === +i.closest(".brow").dataset.id); if (!r) return;
@@ -848,6 +911,15 @@ $("bList").addEventListener("click", e => {
   if (!e.target.closest(".bx")) return; const el = e.target.closest(".brow"), r = batch.find(x => x.id === +el.dataset.id);
   if (r){ URL.revokeObjectURL(r.prev); if (r.prevB) URL.revokeObjectURL(r.prevB); batch = batch.filter(x => x !== r); el.remove(); updateDupes(); }
 });
+$("bWipe").onclick = () => {
+  const b = $("bWipe"), unsaved = batch.filter(r => r.st !== "saved").length;
+  if (bBusy || !batch.length) return;
+  if (unsaved && !b.dataset.sure){ b.dataset.sure = 1; b.textContent = `Tap again: remove ${batch.length}`; setTimeout(() => { delete b.dataset.sure; b.textContent = "Clear all"; }, 4000); return; }
+  delete b.dataset.sure; b.textContent = "Clear all";
+  batch.forEach(r => { URL.revokeObjectURL(r.prev); if (r.prevB) URL.revokeObjectURL(r.prevB); });
+  batch = []; fPick.front = fPick.back = null; fShow(); drawBatch();
+  toast("Cleared — pick new pictures or scans");
+};
 $("bClear").onclick = () => { batch.filter(r => r.st === "saved").forEach(r => { URL.revokeObjectURL(r.prev); if (r.prevB) URL.revokeObjectURL(r.prevB); }); batch = batch.filter(r => r.st !== "saved"); drawBatch(); };
 async function bReadOne(r){
   r.st = "reading"; drawRow(r);
