@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v6.2 (December 13, 2026) -->
+<!-- Card Bin Inventory v6.3 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -137,6 +137,9 @@ input.filled{border-color:var(--blue)}
 .eph .x,.eph .mv{position:absolute;top:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgb(0 0 0/.65);color:#fff;font-size:14px;line-height:24px;padding:0;cursor:pointer}.eph .x{right:3px}.eph .mv{left:3px}
 .eph .addp{width:78px;height:106px;border-radius:8px;border:2px dashed var(--line);background:none;color:var(--mute);font:600 13px inherit;cursor:pointer}
 .emsg{min-height:1em}
+.eph .rot{position:absolute;bottom:22px;right:3px;width:28px;height:28px;border-radius:50%;border:0;background:rgb(0 0 0/.65);color:#fff;font-size:17px;line-height:28px;padding:0;cursor:pointer}.eph .ep:not(.cover) .rot{bottom:3px}
+.eph .ep.busy::after{content:"";position:absolute;inset:0;background:rgb(255 255 255/.5)}
+.edel{width:100%;margin-top:14px;background:none;border-color:transparent;color:var(--red);font-weight:700}.edel.sure{background:var(--red);border-color:var(--red);color:#fff}
 .ebay{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .ebay .btn{display:inline-flex;align-items:center;text-decoration:none;min-height:40px;font-size:14px}
 .ebay b{color:var(--ink)}
@@ -265,7 +268,7 @@ input.filled{border-color:var(--blue)}
 <div class="ov hide" id="editOv"><div class="dlg edlg">
   <h2>Edit card</h2>
   <p>Changes save straight to your sheet. The site shows them within a few minutes.</p>
-  <label>Photos <span class="opt">(tap a photo to replace it · first one is the cover · up to 4)</span></label>
+  <label>Photos <span class="opt">(tap to replace · ↻ rotate · ★ cover · ✕ remove · up to 4)</span></label>
   <div class="eph" id="ePh"></div>
   <input id="ePick" type="file" accept="image/*" multiple class="hide">
   <div class="two">
@@ -282,6 +285,7 @@ input.filled{border-color:var(--blue)}
   </div>
   <p id="eMsg" class="emsg"></p>
   <div class="row"><button class="btn" type="button" id="eCancel">Cancel</button><button class="btn pri" type="button" id="eSave">Save changes</button></div>
+  <button class="btn edel" type="button" id="eDel">🗑 Delete this card</button>
 </div></div>
 <div id="toast" class="toast hide"></div>
 
@@ -1090,7 +1094,7 @@ let editing = null, ePhotos = [], eSlot = -1;          // ePhotos: [{ keep: url 
 const EF = { Player: "ePlayer", Year: "eYear", Set: "eSet", "Card #": "eNum", Bin: "eBin", Team: "eTeam", Price: "ePrice", Qty: "eQty", Notes: "eNotes", Video: "eVideo" };
 function drawEPh(){
   $("ePh").innerHTML = ePhotos.map((p, i) => `<div class="ep${i ? "" : " cover"}" data-ei="${i}" role="button" tabindex="0" aria-label="Replace photo ${i + 1}"><img alt="" src="${esc(p.url || p.keep)}">
-    ${i ? `<button type="button" class="mv" data-first="${i}" aria-label="Make this the cover photo" title="Make cover">★</button>` : ""}<button type="button" class="x" data-rmp="${i}" aria-label="Remove photo ${i + 1}">✕</button>${i ? "" : `<span class="tag">COVER</span>`}</div>`).join("")
+    ${i ? `<button type="button" class="mv" data-first="${i}" aria-label="Make this the cover photo" title="Make cover">★</button>` : ""}<button type="button" class="x" data-rmp="${i}" aria-label="Remove photo ${i + 1}">✕</button><button type="button" class="rot" data-rot="${i}" aria-label="Rotate photo ${i + 1}" title="Rotate">↻</button>${i ? "" : `<span class="tag">COVER</span>`}</div>`).join("")
     + (ePhotos.length < 4 ? `<button type="button" class="addp" data-addp>＋ Add<br>photo</button>` : "");
 }
 $("sellEdit").onclick = () => {
@@ -1100,8 +1104,38 @@ $("sellEdit").onclick = () => {
   $("eMsg").textContent = ""; drawEPh(); $("editOv").classList.remove("hide");
 };
 $("eCancel").onclick = () => $("editOv").classList.add("hide");
+// Rotate 90° clockwise. Photos already saved come from the script first (phones can't edit a Drive image directly).
+const turn = src => new Promise((ok, bad) => { const im = new Image(); im.onload = () => {
+  const c = document.createElement("canvas"); c.width = im.naturalHeight; c.height = im.naturalWidth;
+  const x = c.getContext("2d"); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(im, 0, 0); ok(c.toDataURL("image/jpeg", 0.9)); };
+  im.onerror = bad; im.src = src; });
+let rotating = false;
+async function rotatePhoto(i, tile){
+  const p = ePhotos[i]; if (!p || rotating) return;
+  rotating = true; tile?.classList.add("busy"); $("eMsg").textContent = p.keep ? "Getting the photo…" : "";
+  try {
+    const src = p.data || (await call({ action: "photoData", url: p.keep })).data;
+    const data = await turn(src);
+    ePhotos[i] = { data, url: data }; $("eMsg").textContent = "Rotated. It's saved when you tap Save changes."; drawEPh();
+  } catch (err){ $("eMsg").textContent = "Couldn't rotate: " + err.message; tile?.classList.remove("busy"); }
+  finally { rotating = false; }
+}
+let delArm = 0;
+$("eDel").onclick = async () => {
+  if (!editing) return;
+  const b = $("eDel");
+  if (Date.now() - delArm > 4000){ delArm = Date.now(); b.classList.add("sure"); b.textContent = "Tap again to delete for good"; setTimeout(() => { if (Date.now() - delArm >= 4000){ b.classList.remove("sure"); b.textContent = "🗑 Delete this card"; } }, 4100); return; }
+  delArm = 0; b.disabled = true; b.textContent = "Deleting…";
+  try {
+    await call({ action: "deleteCard", match: Object.fromEntries(KEYS.map(k => [k, editing[k] || ""])) });
+    inv.splice(inv.indexOf(editing), 1); editing = null;
+    $("editOv").classList.add("hide"); renderRes(); toast("Card deleted");
+  } catch (err){ $("eMsg").textContent = "Not deleted: " + err.message; }
+  finally { b.disabled = false; b.classList.remove("sure"); b.textContent = "🗑 Delete this card"; }
+};
 $("ePh").addEventListener("click", e => {
   const rm = e.target.closest("[data-rmp]"); if (rm){ ePhotos.splice(+rm.dataset.rmp, 1); return drawEPh(); }
+  const ro = e.target.closest("[data-rot]"); if (ro){ rotatePhoto(+ro.dataset.rot, ro.closest(".ep")); return; }
   const mv = e.target.closest("[data-first]"); if (mv){ ePhotos.unshift(...ePhotos.splice(+mv.dataset.first, 1)); return drawEPh(); }
   if (e.target.closest("[data-addp]")){ eSlot = -1; $("ePick").multiple = true; return $("ePick").click(); }
   const ph = e.target.closest("[data-ei]"); if (ph){ eSlot = +ph.dataset.ei; $("ePick").multiple = false; $("ePick").click(); }
