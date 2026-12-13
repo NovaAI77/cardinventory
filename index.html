@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.7 (December 13, 2026) -->
+<!-- Card Bin Inventory v5.9 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -49,6 +49,7 @@ const SHOWS = "";   // e.g. "Find me Saturdays at the Laval card show, table 12.
 const SUBTITLE = "Every bin and what's in it (mostly hockey)";   // phone home subtitle
 const HOME_TITLE = "Bin Diving";
 const HOME_SUB = "Hockey singles from {min} and up.";
+const RINK_REPORT = "Rink Report";   // NHL stats page + stat boxes on player pages. Needs 🏒 Cards > Turn on hourly NHL stats in the sheet. "" turns it off.
 const STARS = ["Macklin Celebrini", "Cole Caufield", "Sidney Crosby", "Emmitt Finnie", "Lane Hutson", "Connor Bedard"];
 /* Your handle / shop name, shown as a logo on every page and on the QR labels. Leave empty for none.
    An underscore is drawn as two crossed hockey sticks (a "no" X). */
@@ -337,17 +338,53 @@ body{font-synthesis:none}
 .tpuck{display:inline-flex;vertical-align:middle;margin-right:22px}.tpuck .puck{filter:drop-shadow(0 8px 10px rgb(0 0 0/.55))}
 .bchk .puck{margin-right:-2px}
 @media(max-width:999px){.tpuck{display:none}}
-/* Theme: navy + one orange "buy" colour (Add, Cart, Checkout). Team pages swap in the team's colours. */
-:root{--cta:#ff6a13;--ctaText:#fff;--titleShadow:#ff6a13;--price:var(--ink)}
+/* Theme: slate neutrals. Add buttons and Cart in dark slate; team pages swap in the team's colours. */
+:root{--bg:light-dark(#f2f4f7,#10151c);--card:light-dark(#fff,#19202a);--ink:light-dark(#1e2733,#e8edf3);--mute:light-dark(#5f6b7a,#9aa6b5);--line:light-dark(#dde2ea,#2a3340);--blue:#2f3a4a;--blue2:light-dark(#2f3a4a,#b9c5d4);--cta:light-dark(#2f3a4a,#4a5a70);--ctaText:#fff;--titleShadow:#121a24;--price:var(--ink)}
+.topbar,.sitefoot{background:#2f3a4a!important} #tq{background:rgb(255 255 255/.12)!important}
 .add{background:var(--cta);border-color:var(--cta);color:var(--ctaText);font-size:15px;min-height:38px;padding:0 18px}
-.add:hover:not(:disabled){filter:brightness(1.08)}
+.add:hover:not(:disabled){filter:brightness(1.15)}
 .add.in{background:transparent;color:var(--cta)}
 a.add.view{background:var(--cta);color:var(--ctaText)}
-.tcart{background:#ff6a13!important;color:#fff!important}.tcart span{background:#fff!important;color:#ff6a13!important}
+.tcart{background:#fff!important;color:#2f3a4a!important}.tcart span{background:#2f3a4a!important;color:#fff!important}
 .btable strong,.gend strong,.list .end strong,.sbuy strong,.slist strong{color:var(--price)}
 #title{text-shadow:4px 4px 0 var(--titleShadow)!important}
-.brand span,.tlogo > span,.fbrand{color:#ff7a1a!important;text-shadow:3px 3px 0 #8a1c0a!important}
-.brand .xs,.tlogo .xs,.fbrand .xs{filter:drop-shadow(2px 2px 0 #8a1c0a)!important}
+.brand span,.tlogo > span,.fbrand{color:#e8edf3!important;text-shadow:3px 3px 0 #121a24!important}
+.brand .xs,.tlogo .xs,.fbrand .xs{color:#e8edf3!important;filter:drop-shadow(2px 2px 0 #121a24)!important}
+/* Header photo: slate tint, and a soft fade into the page at the bottom */
+.top{background-color:#2f3a4a!important}
+.top::before{background:linear-gradient(90deg,rgb(22 30 42/.8) 0%,rgb(22 30 42/.32) 48%,rgb(22 30 42/.12) 70%,rgb(22 30 42/.55) 100%),linear-gradient(0deg,rgb(22 30 42/.45),transparent 55%)!important}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 70%,transparent));pointer-events:none}
+.top>.wrap{z-index:1}
+@media(max-width:600px){.top::before{background:linear-gradient(180deg,rgb(22 30 42/.45),rgb(22 30 42/.8))!important}}
+/* Rink Report (NHL stats) */
+.pstat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 18px 14px;margin:0 0 18px}
+.psh{display:flex;justify-content:space-between;gap:10px;font-weight:700;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.05em}.psh a{color:var(--blue2);text-transform:none;letter-spacing:0;text-decoration:none}.psh a:hover{text-decoration:underline}
+.psn{display:flex;flex-wrap:wrap;gap:6px 28px;margin:6px 0 2px}.psn div{display:flex;flex-direction:column;line-height:1.15}.psn b{font:400 28px "Alfa Slab One",serif}.psn span{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.06em}
+.l5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}.l5>span{color:var(--mute);font-weight:700;margin-right:2px;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.l5 i{font-style:normal;border:1.5px solid var(--line);border-radius:8px;padding:2px 9px;display:flex;flex-direction:column;align-items:center;min-width:60px;font-weight:700}.l5 i small{font-weight:600;color:var(--mute);font-size:11px}.l5 i em{font-style:normal;font-weight:600;color:var(--mute)}
+.l5 i.hot{border-color:var(--cta);background:color-mix(in srgb,var(--cta) 10%,var(--card))}
+.pcar{margin-top:8px;font-size:13px;color:var(--mute)}
+.hcard{width:156px;align-items:flex-start;gap:3px;padding:10px}.hcard .puck{margin-bottom:2px}.hcard b{line-height:1.2}.hcard span{font-size:13px;color:var(--mute)}.hcard .hpts{color:var(--ink);font-weight:700}
+.rr{display:grid;gap:10px 32px}@media(min-width:1000px){.rr{grid-template-columns:minmax(0,1fr) 390px;align-items:start}}
+.rr h2{font:400 22px "Alfa Slab One",serif;margin:0 0 10px}.rr section{margin-bottom:26px;min-width:0}
+.news{display:grid;gap:10px}.news article{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 16px}.news time{font-size:12px;color:var(--mute);font-weight:700}.news h3{font:400 19px "Alfa Slab One",serif;margin:2px 0 4px}.news p{margin:0 0 4px}.news a{color:var(--blue2);font-weight:600;text-decoration:none}
+.ltw{overflow-x:auto}
+.lt{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+.lt th,.lt td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.lt tr:last-child td{border-bottom:0}
+.lt th:first-child,.lt td:first-child{text-align:left}.lt th{font-size:12px;color:var(--mute);letter-spacing:.05em;font-weight:700}
+.lt th button{all:unset;cursor:pointer}.lt th button:hover,.lt th button[aria-pressed=true]{color:var(--ink)}.lt th button[aria-pressed=true]::after{content:" ▼";font-size:9px}
+.lt td.pl>div{display:flex;align-items:center;gap:10px}.lt td.pl>div>span{display:flex;flex-direction:column;line-height:1.2}.lt td.pl small{color:var(--mute);font-size:12px}
+.lt .plink{font-weight:700}.lt a.tm,.gm a.tm{color:inherit;text-decoration:none}.lt a.tm:hover span,.gm a.tm:hover span{text-decoration:underline}
+.lt .tm{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.std{margin-bottom:14px;font-size:14px}.std th,.std td{padding:5px 8px}.std caption{text-align:left;font-weight:700;padding:2px 2px 6px;color:var(--mute);font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+.sday{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 8px}
+.gms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.gm{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center}
+.gm .tm{display:flex;align-items:center;gap:8px;font-weight:700}.gm .sc{font:400 20px "Alfa Slab One",serif;text-align:right}.gm .lose{opacity:.45}
+.gm .gs{grid-column:1/-1;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:6px;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}.gm .gs a{color:var(--blue2);text-decoration:none;font-weight:600}
+.gm.live{border-color:#c8102e}.gm.live .gs span{color:#c8102e;font-weight:700}
+.more{margin-top:10px;font:600 14px Barlow,sans-serif;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.rrnote{font-size:13px;color:var(--mute)}
 /* Cart docked on the right: drop the Set, # and Qty columns so Add always fits */
 body.docked .btable .c-set,body.docked .btable .c-num,body.docked .btable .c-qty{display:none}
 body.docked .btable td,body.docked .btable th button{padding-left:7px;padding-right:7px}
@@ -604,7 +641,7 @@ function cardData(it, binName, collect, C, big){
   const addBtn = eb ? view : REQUEST_URL && !free ? `<span class="held">On hold</span>` : k ? `<button type="button" class="add${inCart ? " in" : ""}" data-k="${esc(k)}"${inCart >= free ? " disabled" : ""}>${inCart ? (free > 1 ? `In cart ${inCart}/${free}` : "In cart ✓") : "Add"}</button>` : "";
   const note = T >= 0 ? String(it[T] || "").trim() : "";
   // Everything except player + year lives behind ⓘ Info: set, number, price, stock, other columns, AI notes.
-  const det = [["Team", TM >= 0 && it[TM]], ["Set", S >= 0 && it[S]], ["Card #", N >= 0 && it[N]], ["Year", Y >= 0 && it[Y]], ["Bin", binName], ["Price", price || (flat != null ? "$" + flat : "")], ["In stock", q], ["Added", AD >= 0 && it[AD]]]
+  const det = [["Team", TM >= 0 && it[TM]], ["This season", RINK_REPORT && P >= 0 && seasonLine(it[P])], ["Set", S >= 0 && it[S]], ["Card #", N >= 0 && it[N]], ["Year", Y >= 0 && it[Y]], ["Bin", binName], ["Price", price || (flat != null ? "$" + flat : "")], ["In stock", q], ["Added", AD >= 0 && it[AD]]]
     .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count)$/i.test(c)))
     .filter(([, v]) => v !== false && v !== null && v !== undefined && String(v).trim() !== "");
   const info = `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-det="${esc(JSON.stringify(det))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>`;
@@ -810,6 +847,124 @@ function freshStrip(){
   return `<section class="fresh"><div class="fhead"><h2>Just added</h2><a href="?all" data-fresh>See all cards →</a></div><div class="frow">${list.map(({ it, b, i }) => { const d = cardData(it, b.name, false, C, true);
     return `<a class="fcard" href="?bin=${encodeURIComponent(b.name)}&card=${i}"><div class="fimg">${d.photo ? `<img loading="lazy" alt="" src="${esc(d.photo.replace(/sz=w\d+/, "sz=w400"))}">` : `<span>${esc(d.title.split(" ").map(w => w[0] || "").join("").slice(0, 3))}</span>`}</div><b>${esc(d.title)}</b><span>${esc([d.yr, d.price || (d.each != null ? money(d.each) : "")].filter(Boolean).join(" · "))}</span></a>`; }).join("")}</div></section>`;
 }
+/* ---------------- Rink Report: NHL stats from the sheet's Stats, Standings, Scores and News tabs ----------------
+   Apps Script fills those tabs every hour (🏒 Cards > Turn on hourly NHL stats). Visitors never call the NHL directly. */
+const NHLD = { stats: new Map(), standings: [], scores: [], news: [], updated: "", loaded: false };
+const RR = { sort: "pts", all: false };
+const plainName = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+const tabURL = name => SHEET_CSV_URL.replace(/([?&])(gid|sheet)=[^&]*&?/g, "$1").replace(/[?&]$/, "") + "&sheet=" + encodeURIComponent(name);
+function tabRows(csv, need){
+  const rows = parseCSV(csv).filter(r => r.some(v => v.trim())); if (!rows.length) return [];
+  const h = rows[0].map(x => x.trim()); if (!need.every(n => h.includes(n))) return [];   // wrong tab (or not set up yet)
+  return rows.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, (r[i] ?? "").trim()])));
+}
+async function loadNHL(){
+  if (!RINK_REPORT || !SHEET_CSV_URL) { NHLD.loaded = true; return; }
+  const get = async (name, need) => { try { const r = await fetch(tabURL(name), { cache: "no-store" }); return r.ok ? tabRows(await r.text(), need) : []; } catch { return []; } };
+  const [st, sd, sc, nw] = await Promise.all([get("Stats", ["Player", "NHL ID", "PTS"]), get("Standings", ["Abbr", "PTS"]), get("Scores", ["Away", "Home", "State"]), get("News", ["Headline"])]);
+  st.forEach(r => { try { r.l5 = r["Last 5"] ? JSON.parse(r["Last 5"]) : []; } catch { r.l5 = []; } if (/^\d+$/.test(r["NHL ID"]) && r.Updated) NHLD.stats.set(plainName(r.Player), r); });
+  NHLD.standings = sd; NHLD.scores = sc;
+  NHLD.news = nw.filter(r => r.Headline).map((r, i) => ({ ...r, i, t: Date.parse(r.Date) || 0 })).sort((a, b) => b.t - a.t || b.i - a.i);
+  NHLD.updated = [...st.map(r => r.Updated), ...sd.map(r => r.Updated)].filter(Boolean).sort().at(-1) || "";
+  NHLD.loaded = true;
+  if (NHLD.stats.size || NHLD.standings.length || NHLD.news.length || params.has("stats")) render();
+}
+const nstat = name => NHLD.stats.get(plainName(name));
+const svp = v => String(v || "").replace(/^0(?=\.)/, "");
+const pm = v => v !== "" && +v > 0 ? "+" + v : v;
+const isCur = r => r.Active === "yes" && r.Season && r.GP !== "";
+const abbrTeam = a => (TEAM_ABBR.find(x => x[1] === a) || [a])[0];   // MTL → "Canadiens" (enough for pucks and colours)
+// One-line season summary (Info panel)
+function seasonLine(name){
+  const r = nstat(name); if (!r || !isCur(r)) return "";
+  return r.Pos === "G" ? `${r.W}-${r.L}-${r.OTL} · ${r.GAA} GAA · ${svp(r["SV%"])} SV% (${r.Season})` : `${r.G} G · ${r.A} A · ${r.PTS} PTS in ${r.GP} GP (${r.Season})`;
+}
+// Stat box on a player's page
+function statBox(name){
+  const r = nstat(name); if (!r) return "";
+  const g = r.Pos === "G", cur = isCur(r);
+  const season = g ? [["GP", r.GP], ["W", r.W], ["L", r.L], ["OTL", r.OTL], ["GAA", r.GAA], ["SV%", svp(r["SV%"])], ["SO", r.SO]]
+    : [["GP", r.GP], ["G", r.G], ["A", r.A], ["PTS", r.PTS], ["+/-", pm(r["+/-"])]];
+  const career = g ? [["GP", r["Career GP"]], ["W", r["Career W"]]] : [["GP", r["Career GP"]], ["G", r["Career G"]], ["A", r["Career A"]], ["PTS", r["Career PTS"]]];
+  const cells = (cur ? season : career).filter(([, v]) => v !== "" && v != null);
+  if (!cells.length) return "";
+  const l5 = cur && r.l5.length ? `<div class="l5"><span>Last ${r.l5.length}</span>${r.l5.map(x => `<i class="${(g ? x.dec === "W" : x.p > 0) ? "hot" : ""}" title="${esc(x.d)}"><small>${x.h === "H" ? "vs" : "@"} ${esc(x.o)}</small>${g ? esc(x.dec || "–") + (x.sv != null && x.sv !== "" ? ` <em>${svp(Number(x.sv).toFixed(3))}</em>` : "") : x.p ? [x.g && x.g + "G", x.a && x.a + "A"].filter(Boolean).join(" ") : "–"}</i>`).join("")}</div>` : "";
+  const car = cur && r["Career GP"] ? `<div class="pcar">Career: ${career.filter(([, v]) => v).map(([k, v]) => `${Number(v).toLocaleString()} ${k}`).join(" · ")}</div>` : "";
+  return `<section class="pstat"><div class="psh"><span>🏒 ${cur ? `${esc(r.Season)} season${r.Team ? " · " + esc(r.Team) : ""}` : "Career"}</span>${r.Link ? `<a href="${esc(r.Link)}" target="_blank" rel="noopener">NHL.com ↗</a>` : ""}</div>
+    <div class="psn">${cells.map(([k, v]) => `<div><b>${esc(v)}</b><span>${k}</span></div>`).join("")}</div>${l5}${car}</section>`;
+}
+// Cards in stock for a player: how many, and the lowest price
+function cardsFor(name){
+  const C = colIx(), low = String(name).trim().toLowerCase(); let n = 0, min = null;
+  if (C.P < 0) return { n, min };
+  bins.forEach(b => b.items.forEach(it => { if (String(it[C.P] || "").trim().toLowerCase() !== low) return;
+    n += qtyCol >= 0 ? parseInt(it[qtyCol]) || 1 : 1;
+    const v = C.PR >= 0 ? parseFloat(String(it[C.PR] || "").replace(/[^\d.]/g, "")) : NaN, p = isNaN(v) ? flatPrice(b.name) : v;
+    if (p != null && p > 0 && (min == null || p < min)) min = p; }));
+  return { n, min };
+}
+// Players with points in most of their last 5 games (goalies: wins), played in the last 8 days
+function hotList(n){
+  const cut = new Date(Date.now() - 8 * 864e5).toISOString().slice(0, 10);
+  return [...NHLD.stats.values()].filter(r => isCur(r) && r["Last game"] >= cut && +r["L5 PTS"] >= 3 && cardsFor(r.Player).n)
+    .sort((a, b) => +b["L5 PTS"] - +a["L5 PTS"] || +b.PTS - +a.PTS).slice(0, n);
+}
+const hotCard = r => { const c = cardsFor(r.Player);
+  return `<a class="fcard hcard" href="?player=${encodeURIComponent(r.Player)}">${teamPuck(abbrTeam(r.Team), 46)}<b>${esc(r.Player)}</b><span class="hpts">🔥 ${r["L5 PTS"]} ${r.Pos === "G" ? "wins" : "pts"} in last 5</span><span>${c.n} card${c.n === 1 ? "" : "s"}${c.min != null ? " · from " + money(c.min) : ""}</span></a>`; };
+function hotStrip(){
+  if (!RINK_REPORT || !WIDE.matches) return "";
+  const list = hotList(10); if (list.length < 2) return "";
+  return `<section class="fresh"><div class="fhead"><h2>🔥 Heating up</h2><a href="?stats">${esc(RINK_REPORT)} →</a></div><div class="frow">${list.map(hotCard).join("")}</div></section>`;
+}
+// Team abbreviation → that team's page, if you have cards for them
+function teamLinker(){
+  const C = colIx(), m = new Map();
+  if (C.TM >= 0) bins.forEach(b => b.items.forEach(it => { const t = String(it[C.TM] || "").trim(); if (t) { const a = teamAbbr(t); if (!m.has(a)) m.set(a, t); } }));
+  return (abbr, inner) => m.has(abbr) ? `<a class="tm" href="?team=${encodeURIComponent(m.get(abbr))}" title="My ${esc(m.get(abbr))} cards">${inner}</a>` : `<span class="tm">${inner}</span>`;
+}
+function rinkReport(){
+  if (!NHLD.loaded) return `<div class="msg">Loading stats…</div>`;
+  if (!NHLD.stats.size && !NHLD.standings.length && !NHLD.news.length) return `<div class="msg">Stats aren't available right now. <a href="?all">See all cards</a></div>`;
+  const tl = teamLinker();
+  // left: news, heating up, my players
+  const news = NHLD.news.slice(0, 4).map(r => `<article>${r.Date ? `<time>${esc(r.Date)}</time>` : ""}<h3>${esc(r.Headline)}</h3>${r.Text ? `<p>${esc(r.Text)}</p>` : ""}${/^https?:\/\//.test(r.Link) ? `<a href="${esc(r.Link)}" target="_blank" rel="noopener">Read more ↗</a>` : ""}</article>`).join("");
+  const hot = hotList(8);
+  const S = { pts: r => +r.PTS, g: r => +r.G, a: r => +r.A, l5: r => +r["L5 PTS"], gp: r => +r.GP, pm: r => +r["+/-"] };
+  const sk = [...NHLD.stats.values()].filter(r => isCur(r) && r.Pos !== "G").sort((a, b) => RR.sort === "name" ? a.Player.localeCompare(b.Player) : (S[RR.sort](b) - S[RR.sort](a)) || (+b.PTS - +a.PTS));
+  const gk = [...NHLD.stats.values()].filter(r => isCur(r) && r.Pos === "G").sort((a, b) => +b.W - +a.W);
+  const shown = RR.all ? sk : sk.slice(0, 25);
+  const th = (k, label) => `<th><button type="button" data-rs="${k}" aria-pressed="${RR.sort === k}">${label}</button></th>`;
+  const who = r => { const c = cardsFor(r.Player); return `<td class="pl"><div>${teamPuck(abbrTeam(r.Team), 30)}<span>${plink(r.Player)}<small>${c.n ? `${c.n} card${c.n === 1 ? "" : "s"}${c.min != null ? " · from " + money(c.min) : ""}` : ""}</small></span></div></td>`; };
+  const skT = sk.length ? `<section><h2>My players this season</h2><div class="ltw"><table class="lt"><thead><tr>${th("name", "PLAYER")}${th("gp", "GP")}${th("g", "G")}${th("a", "A")}${th("pts", "PTS")}${th("pm", "+/-")}${th("l5", "LAST 5")}</tr></thead><tbody>${shown.map(r => `<tr>${who(r)}<td>${esc(r.GP)}</td><td>${esc(r.G)}</td><td>${esc(r.A)}</td><td><b>${esc(r.PTS)}</b></td><td>${esc(pm(r["+/-"]))}</td><td>${r["L5 PTS"] !== "" ? esc(r["L5 PTS"]) + " pts" : ""}</td></tr>`).join("")}</tbody></table></div>${sk.length > 25 ? `<button type="button" class="more" data-rall>${RR.all ? "Show top 25" : `Show all ${sk.length} players`}</button>` : ""}</section>` : "";
+  const gkT = gk.length ? `<section><h2>My goalies</h2><div class="ltw"><table class="lt"><thead><tr><th>GOALIE</th><th>GP</th><th>W-L-OTL</th><th>GAA</th><th>SV%</th><th>SO</th></tr></thead><tbody>${gk.map(r => `<tr>${who(r)}<td>${esc(r.GP)}</td><td>${esc([r.W, r.L, r.OTL].join("-"))}</td><td>${esc(r.GAA)}</td><td>${esc(svp(r["SV%"]))}</td><td>${esc(r.SO)}</td></tr>`).join("")}</tbody></table></div></section>` : "";
+  // right: scores and standings
+  const today = new Date().toLocaleDateString("en-CA");
+  const days = [...new Set(NHLD.scores.map(g => g.Date))].sort();
+  const dayName = d => d === today ? "Today" : new Date(d + "T12:00").toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
+  const status = g => /^(OFF|FINAL)$/.test(g.State) ? "Final" + (/OT|SO/.test(g["Last period"]) ? "/" + g["Last period"] : "")
+    : /^(LIVE|CRIT)$/.test(g.State) ? (g.Clock === "INT" ? `Intermission ${g.Period}` : `Live · P${g.Period}${g.Clock ? " " + g.Clock : ""}`)
+    : /^(PPD|SUSP)$/.test(g.State) ? "Postponed" : g.Start ? new Date(g.Start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+  const side = (abbr, team, score, other, done) => `${tl(abbr, `${teamPuck(team || abbrTeam(abbr), 34)}<span>${esc(abbr)}</span>`)}<span class="sc${done && +score < +other ? " lose" : ""}">${score !== "" ? esc(score) : ""}</span>`;
+  const scores = days.map(d => `<h3 class="sday">${esc(dayName(d))}</h3><div class="gms">${NHLD.scores.filter(g => g.Date === d).map(g => { const done = /^(OFF|FINAL)$/.test(g.State);
+    return `<div class="gm${/^(LIVE|CRIT)$/.test(g.State) ? " live" : ""}">${side(g.Away, g["Away team"], g["Away score"], g["Home score"], done)}${side(g.Home, g["Home team"], g["Home score"], g["Away score"], done)}<div class="gs"><span>${esc(status(g))}</span>${g.Recap ? `<a href="${esc(g.Recap)}" target="_blank" rel="noopener">Recap ↗</a>` : g.Game ? `<a href="${esc(g.Game)}" target="_blank" rel="noopener">NHL.com ↗</a>` : ""}</div></div>`; }).join("")}</div>`).join("");
+  const divs = [...new Set(NHLD.standings.map(t => t.Conference + "|" + t.Division))].sort((a, b) => b.localeCompare(a) * -1);
+  const standings = divs.map(k => { const [conf, div] = k.split("|"); const ts = NHLD.standings.filter(t => t.Conference + "|" + t.Division === k).sort((a, b) => +a["Div rank"] - +b["Div rank"] || +b.PTS - +a.PTS);
+    return `<table class="lt std"><caption>${esc(div)}</caption><thead><tr><th>TEAM</th><th>GP</th><th>W</th><th>L</th><th>OTL</th><th>PTS</th><th>L10</th><th>STRK</th></tr></thead><tbody>${ts.map(t => `<tr><td class="pl">${tl(t.Abbr, `${teamPuck(t.Team, 30)}<span>${esc(t.Abbr)}</span>`)}</td><td>${esc(t.GP)}</td><td>${esc(t.W)}</td><td>${esc(t.L)}</td><td>${esc(t.OTL)}</td><td><b>${esc(t.PTS)}</b></td><td>${esc(t.L10)}</td><td>${esc(t.Streak)}</td></tr>`).join("")}</tbody></table>`; }).join("");
+  return `<div class="rr"><div>
+    ${news ? `<section><h2>News</h2><div class="news">${news}</div></section>` : ""}
+    ${hot.length ? `<section><h2>🔥 Heating up</h2><div class="frow">${hot.map(hotCard).join("")}</div></section>` : ""}
+    ${skT}${gkT}
+  </div><div>
+    ${scores ? `<section><h2>Scores</h2>${scores}<p class="rrnote">Scores refresh about once an hour.</p></section>` : ""}
+    ${standings ? `<section><h2>Standings</h2>${standings}</section>` : ""}
+  </div></div>
+  <p class="rrnote">Stats from NHL.com${NHLD.updated ? `, updated ${esc(NHLD.updated)}` : ""}. Not affiliated with the NHL.</p>`;
+}
+$("#out").addEventListener("click", e => {
+  const s = e.target.closest("[data-rs]"); if (s){ RR.sort = s.dataset.rs; render(); return; }
+  if (e.target.closest("[data-rall]")){ RR.all = !RR.all; render(); }
+});
+
 function render(){
   const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin"), ws = words(q);
   ["--cta", "--ctaText", "--titleShadow"].forEach(p => document.body.style.removeProperty(p));   // team pages set their own colours below
@@ -867,9 +1022,16 @@ function render(){
     $("#title").textContent = name; $("#sub").textContent = all.length ? [teams.join(" · "), `${n} card${n === 1 ? "" : "s"} in ${nb} bin${nb === 1 ? "" : "s"}`].filter(Boolean).join(" — ") : "";
     document.title = name + (BRAND ? " — " + BRAND : ""); stats(n);
     $("#q").placeholder = `Filter ${name}'s cards…`;
-    $("#out").innerHTML = !all.length ? `<div class="msg">No cards for “${esc(who)}” right now. <a href="?all">See all cards</a></div>`
+    $("#out").innerHTML = (all.length && RINK_REPORT ? statBox(name) : "") + (!all.length ? `<div class="msg">No cards for “${esc(who)}” right now. <a href="?all">See all cards</a></div>`
       : !entries.length ? `<div class="msg">Nothing matches.</div>`
-      : isStar(name) ? showcase(entries, name) : browse(entries, { key: "player:" + low, showBin: true });
+      : isStar(name) ? showcase(entries, name) : browse(entries, { key: "player:" + low, showBin: true }));
+    return;
+  }
+  if (params.has("stats") && RINK_REPORT){
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
+    $("#title").textContent = RINK_REPORT; $("#sub").textContent = "Stats for the players in my bins, plus scores and standings. Updated every hour from NHL.com.";
+    document.title = RINK_REPORT + (BRAND ? " — " + BRAND : "");
+    $("#out").innerHTML = rinkReport();
     return;
   }
   if (params.has("all")){
@@ -897,7 +1059,7 @@ function render(){
     const hits = bins.flatMap(b => b.items.map((it, i) => ({ b, it, i })).filter(h => matches(h.it, ws)).map(h => ({ b: h.b, i: h.i, l: text(h.it) })));
     html += `<p style="color:var(--mute)">${hits.length} match${hits.length === 1 ? "" : "es"}</p>` + (hits.length ? `<div class="hits">${hits.slice(0, 300).map(h => `<div><a class="hit" href="?bin=${encodeURIComponent(h.b.name)}&card=${h.i}">${esc(h.l)}</a><a href="?bin=${encodeURIComponent(h.b.name)}">${esc(h.b.name)}</a></div>`).join("")}</div>` : "");
   }
-  if (!ws.length) html += freshStrip();
+  if (!ws.length) html += freshStrip() + hotStrip();
   const pics = (window.__pics ??= artFor(bins.map(b => b.name)));
   html += bins.length ? `<div class="grid">${bins.map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
   $("#out").innerHTML = html;
@@ -1117,7 +1279,7 @@ panel.addEventListener("submit", async e => {
 
 /* ---------------- wide screens: top bar, docked cart, footer ---------------- */
 const topbar = document.createElement("nav"); topbar.className = "topbar"; topbar.setAttribute("aria-label", "Site");
-topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>
+topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>${RINK_REPORT ? `<a class="tl" href="?stats">${esc(RINK_REPORT)}</a>` : ""}
   <input id="tq" type="search" placeholder="Search all cards…" aria-label="Search"><kbd title="Press / to search">/</kbd>
   ${REQUEST_URL ? `<button type="button" class="tcart">🛒 Cart <span>0</span></button>` : ""}</div>`;
 document.body.prepend(topbar);
@@ -1148,7 +1310,7 @@ const sitefoot = document.createElement("footer"); sitefoot.className = "sitefoo
   sitefoot.innerHTML = `<div class="wrap fgrid">
     <div>${BRAND ? `<div class="fbrand">${brandWords()}</div>` : ""}${ABOUT ? `<p>${esc(ABOUT)}</p>` : ""}</div>
     <div><h4>Buying</h4><p>Add cards to your cart and send a request. ${PAYPAL_ME ? "Pay person-to-person with PayPal; secure checkout is coming soon." : "The seller will contact you to arrange payment."}</p>${mail ? `<p><a href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ""}</div>
-    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br><a href="?labels">QR labels</a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
+    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}<a href="?labels">QR labels</a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
   </div>`; }
 document.querySelector("main").after(sitefoot);
 WIDE.addEventListener("change", () => { render(); syncDock(); drawBar(); });
@@ -1161,6 +1323,7 @@ WIDE.addEventListener("change", () => { render(); syncDock(); drawBar(); });
     $("#foot").textContent = "Updated " + new Date().toLocaleString();
     if (REQUEST_URL){ registerAll(); reconcile(); }
     render();
+    loadNHL();
   } catch (e){
     $("#out").innerHTML = `<div class="msg">Couldn't load the inventory right now. Try again in a minute.</div>`;
   }
