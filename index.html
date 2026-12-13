@@ -43,6 +43,9 @@ const CONTACT_EMAIL = "vinnie@no-breakers.com";
 /* Footer text (leave "" to hide a line). */
 const ABOUT = "No breaks. No gimmicks. Real cards. Every card here is a real single you can see before you buy: no box breaks, no chasing hits, no hype. Just honest bins at fair prices.";
 const SHOWS = "";   // e.g. "Find me Saturdays at the Laval card show, table 12."
+/* Star players get a showcase page (big photo, the other photos, details, and all their cards on the right).
+   Write names exactly as in your sheet. Everyone else gets the normal list. */
+const STARS = ["Macklin Celebrini", "Cole Caufield", "Sidney Crosby"];
 /* Your handle / shop name, shown as a logo on every page and on the QR labels. Leave empty for none.
    An underscore is drawn as two crossed hockey sticks (a "no" X). */
 const BRAND = "No_Breakers";
@@ -230,6 +233,7 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 .gact{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}.gact .info{margin:0}
 .bitem.flash{background:color-mix(in srgb,var(--yel) 35%,transparent)}
 .bmore{display:block;margin:16px auto;font:600 15px Fredoka,Nunito,sans-serif;padding:10px 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.plink{color:inherit;text-decoration:none}.plink:hover{color:var(--blue2);text-decoration:underline}
 .blink{color:var(--blue2);text-decoration:none;font-weight:600}.blink:hover{text-decoration:underline}
 .bwrap{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:auto}
 .btable{width:100%;border-collapse:collapse;font-size:15px}
@@ -242,7 +246,6 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 .btable strong{font:600 16px Fredoka,sans-serif;color:var(--blue2);white-space:nowrap}
 .btable .tact{white-space:nowrap;text-align:right}.btable .tact .info{margin:0 8px 0 0}
 .tchip{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--blue2) 10%,transparent);white-space:nowrap}
-.hov{position:fixed;left:0;top:0;z-index:30;width:240px;height:336px;pointer-events:none;background:var(--card);border-radius:12px;box-shadow:0 14px 40px rgb(5 10 30/.4);padding:8px}.hov img{width:100%;height:100%;object-fit:contain}.hov[hidden]{display:none}
 /* Just added */
 .fresh{margin:0 0 22px}.fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.fhead h2{font:600 22px Fredoka,sans-serif;margin:0 0 10px}.fhead a{color:var(--blue2);font-weight:600;text-decoration:none;font-size:14px}
 .frow{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
@@ -253,6 +256,34 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 .sitefoot{background:#0e1530;color:#cfd6ec;margin-top:30px;font-size:15px}.sitefoot a{color:#fff}
 .fgrid{display:grid;gap:22px}.sitefoot h4{margin:0 0 6px;color:#fff;font:600 16px Fredoka,sans-serif}.sitefoot p{margin:0 0 8px;line-height:1.55}
 .fbrand{font:700 24px Fredoka,sans-serif;color:#fff;margin-bottom:6px}
+/* Showcase (star players) */
+.show{display:grid;gap:20px}
+.sstage{background:#0e1530;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.sbig{display:grid;place-items:center;min-height:min(70vh,520px)}
+.sbig .pic{border:0;padding:0;background:none;cursor:zoom-in;display:block;width:100%}
+.sbig img{display:block;margin:0 auto;max-width:100%;max-height:min(70vh,640px);object-fit:contain;border-radius:10px;box-shadow:0 18px 50px rgb(0 0 0/.45)}
+.snone{color:#5a6a9c;font:700 72px Fredoka,sans-serif;text-align:center;line-height:1}.snone small{display:block;font:600 15px Nunito,sans-serif;margin-top:8px}
+.sthumbs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sthumbs button{border:2px solid transparent;border-radius:8px;padding:2px;background:#1d2a5c;cursor:pointer;width:64px;height:88px}.sthumbs button[aria-pressed=true]{border-color:var(--yel)}
+.sthumbs img{width:100%;height:100%;object-fit:cover;border-radius:5px;display:block}
+.sdet{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+.seyebrow{font:600 13px Nunito,sans-serif;color:#b26a00;text-transform:uppercase;letter-spacing:.06em}
+.sdet h2{font:600 26px Fredoka,sans-serif;margin:4px 0 10px;line-height:1.15}.sdet h2 span{color:var(--mute)}
+.sbuy{display:flex;align-items:center;gap:14px;margin-bottom:12px}.sbuy strong{font:600 32px Fredoka,sans-serif;color:var(--blue2)}.sbuy .add{min-height:42px;padding:0 20px;font-size:16px}
+.sdet dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:15px}.sdet dt{color:var(--mute)}.sdet dd{margin:0;font-weight:600}
+.snotes{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.snotes .ai{display:inline-flex;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--yel) 40%,transparent);margin-bottom:8px}.snotes ul{margin:0;padding-left:20px}
+.shead{font:600 18px Fredoka,sans-serif;margin:18px 0 8px}.shead span{color:var(--mute);font-weight:400}
+.slist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.slist button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);cursor:pointer}
+.slist button:hover{border-color:var(--blue2)}.slist button[aria-current=true]{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.sth{width:42px;height:58px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--line) 60%,transparent);flex:none;display:grid;place-items:center}.sth img{width:100%;height:100%;object-fit:cover}.sth i{font:700 13px Fredoka,sans-serif;font-style:normal;color:var(--mute)}
+.stx{flex:1;min-width:0;display:flex;flex-direction:column}.stx b{font-weight:700;font-size:15px}.stx small{color:var(--mute);font-size:13px}
+.slist strong{font:600 17px Fredoka,sans-serif;color:var(--blue2);white-space:nowrap}
+@media(min-width:1000px){
+  .show{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);align-items:start}
+  .sstage{position:sticky;top:76px}
+  .sside{max-height:none}
+}
 /* Top bar: wide screens only */
 .topbar{display:none}
 @media(min-width:1000px){
@@ -281,7 +312,7 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
   body.docked .band,body.docked .sitefoot{padding-right:calc(340px + 2vw)}
   body.docked .browse{grid-template-columns:210px minmax(0,1fr);gap:16px}
 }
-@media print{.topbar,.sitefoot,.hov{display:none!important}}
+@media print{.topbar,.sitefoot{display:none!important}}
 </style>
 </head>
 <body>
@@ -481,6 +512,7 @@ document.addEventListener("click", e => {
   if (!t) teamPick.clear(); else teamPick.has(t) ? teamPick.delete(t) : teamPick.add(t);
   render();
 });
+const plink = (name, cls) => name ? `<a class="plink${cls ? " " + cls : ""}" href="?player=${encodeURIComponent(name)}">${esc(name)}</a>` : "";
 /* Column positions, found by header name. */
 function colIx(){
   const find = re => cols.findIndex(c => re.test(c.trim()));
@@ -543,7 +575,7 @@ function listView(items, binName, collect){
     let head = "";
     if (grouped){ const t = teamOf(it) || "Other"; if (t !== lastTeam){ lastTeam = t; head = `<li class="tgroup" id="${slug(t)}">${esc(t)}</li>`; } }
     const d = cardData(it, binName, collect, C);
-    return head + `<li class="bitem${it.photo ? " hasPic" : ""}" data-ix="${d.ix}" data-card="${it.__i ?? ""}">${d.pic}<div class="txt"><b>${esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.info}</div><span class="end">${d.price ? `<strong>${esc(d.price)}</strong>` : ""}${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`;
+    return head + `<li class="bitem${it.photo ? " hasPic" : ""}" data-ix="${d.ix}" data-card="${it.__i ?? ""}">${d.pic}<div class="txt"><b>${C.P >= 0 && it[C.P] ? plink(d.title) : esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.info}</div><span class="end">${d.price ? `<strong>${esc(d.price)}</strong>` : ""}${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
 /* ---------------- browse view: filters + sortable table / photo grid ----------------
@@ -597,9 +629,9 @@ function browse(entries, ctx){
   let body;
   if (!rows.length) body = `<div class="msg">No cards match. ${anyF ? `<button type="button" class="bclear" data-f="clear">Clear filters</button>` : ""}</div>`;
   else if (mode === "table") body = `<div class="bwrap"><table class="btable"><thead><tr><th class="tp"></th>${th("player", "Player")}${C.TM >= 0 ? th("team", "Team") : ""}${th("year", "Year", "n")}${th("set", "Set")}${th("num", "#", "n")}${ctx.showBin ? th("bin", "Bin") : ""}${th("price", "Price", "n")}${th("qty", "Qty", "n")}<th></th></tr></thead><tbody>` +
-    rows.map(({ e, d }) => `<tr class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"${d.photo ? ` data-hover="${esc(d.photo.replace(/sz=w\d+/, "sz=w600"))}"` : ""}><td class="tp">${d.pic}</td><td><b>${esc(d.title)}</b></td>${C.TM >= 0 ? `<td>${d.team ? `<span class="tchip">${esc(d.team)}</span>` : ""}</td>` : ""}<td class="n">${esc(d.yr)}</td><td>${esc(d.set)}</td><td class="n">${esc(d.num)}</td>${ctx.showBin ? `<td>${binA(e.bin)}</td>` : ""}<td class="n"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong></td><td class="n">${d.q > 1 ? `×${d.q}` : "1"}</td><td class="tact">${d.info}${d.addBtn}</td></tr>`).join("") + `</tbody></table></div>`;
+    rows.map(({ e, d }) => `<tr class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><td class="tp">${d.pic}</td><td><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b></td>${C.TM >= 0 ? `<td>${d.team ? `<span class="tchip">${esc(d.team)}</span>` : ""}</td>` : ""}<td class="n">${esc(d.yr)}</td><td>${esc(d.set)}</td><td class="n">${esc(d.num)}</td>${ctx.showBin ? `<td>${binA(e.bin)}</td>` : ""}<td class="n"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong></td><td class="n">${d.q > 1 ? `×${d.q}` : "1"}</td><td class="tact">${d.info}${d.addBtn}</td></tr>`).join("") + `</tbody></table></div>`;
   else body = `<div class="bgrid">` + rows.map(({ e, d }) => `<div class="gcard bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><div class="gimg">${d.pic || `<div class="gnone">${esc(d.title.split(" ").map(w => w[0] || "").join("").slice(0, 3))}</div>`}</div>
-      <div class="gb"><b>${esc(d.title)}</b><span>${esc([d.yr, d.team].filter(Boolean).join(" · "))}</span>${ctx.showBin ? `<span>${binA(e.bin)}</span>` : ""}
+      <div class="gb"><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b><span>${esc([d.yr, d.team].filter(Boolean).join(" · "))}</span>${ctx.showBin ? `<span>${binA(e.bin)}</span>` : ""}
       <div class="gend"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}</div><div class="gact">${d.info}${d.addBtn}</div></div></div>`).join("") + `</div>`;
   const more = shown.length > page.length ? `<button type="button" class="bmore" data-f="more">Show more (${shown.length - page.length} left)</button>` : "";
   return `<div class="browse">${side}<div class="bmain">${tool}${body}${more}</div></div>`;
@@ -636,21 +668,58 @@ $("#out").addEventListener("click", e => {
 /* Keep loading as you scroll down (big inventories) */
 const moreObs = "IntersectionObserver" in window ? new IntersectionObserver(es => { for (const x of es) if (x.isIntersecting) x.target.click(); }, { rootMargin: "400px" }) : null;
 new MutationObserver(() => { const b = document.querySelector(".bmore"); if (b && moreObs) moreObs.observe(b); }).observe($("#out"), { childList: true });
-/* Hover a table row: bigger photo pops up (mouse only) */
-const hov = document.createElement("div"); hov.className = "hov"; hov.hidden = true; hov.innerHTML = "<img alt=''>"; document.body.appendChild(hov);
-$("#out").addEventListener("mouseover", e => {
-  const r = e.target.closest("tr[data-hover]");
-  if (!r || !matchMedia("(hover: hover)").matches){ hov.hidden = true; return; }
-  const src = r.dataset.hover; if (hov.dataset.src !== src){ hov.dataset.src = src; hov.firstChild.src = src; }
-  hov.hidden = false;
+/* ---------------- showcase pages for star players ---------------- */
+const isStar = name => STARS.some(x => x.trim().toLowerCase() === String(name || "").trim().toLowerCase());
+const SC = { key: "", sel: 0, ph: 0 };
+const noteParts = t => String(t || "").split(/\n|;\s*|(?<=[.!?])\s+(?=[A-Z0-9"(])/).map(x => x.trim().replace(/^[-•*]\s*/, "")).filter(Boolean);
+function showcase(entries, name){
+  const C = colIx();
+  if (SC.key !== name){ SC.key = name; SC.sel = 0; SC.ph = 0; }
+  window.__deck = [];
+  // best first: priced high to low, then the rest
+  const list = entries.map(e => ({ e, d: cardData(e.it, e.bin, true, C) }))
+    .sort((a, b) => (b.d.each ?? -1) - (a.d.each ?? -1) || (parseInt(b.d.yr) || 0) - (parseInt(a.d.yr) || 0));
+  SC.sel = Math.min(SC.sel, list.length - 1);
+  const { e, d } = list[SC.sel], photos = e.it.photos || [];
+  SC.ph = Math.min(SC.ph, Math.max(0, photos.length - 1));
+  const big = photos[SC.ph] ? photos[SC.ph].replace(/sz=w\d+/, "sz=w1200") : "";
+  const note = C.T >= 0 ? noteParts(e.it[C.T]) : [];
+  const priceTxt = d.price || (d.each != null ? money(d.each) : "Ask");
+  const rows = [["Set", d.set], ["Year", d.yr], ["Card #", d.num], ["Team", d.team], ["Bin", d.bin], ["In stock", d.q]].filter(([, v]) => v !== "" && v != null);
+  const initials = esc(name.split(" ").map(w => w[0] || "").join("").slice(0, 3));
+  return `<div class="show">
+    <div class="sstage">
+      <div class="sbig">${big ? `<button type="button" class="pic" data-ix="${d.ix}" data-start="${SC.ph}" aria-label="Open larger photo"><img alt="${esc(d.title)}" src="${esc(big)}"></button>` : `<div class="snone">${initials}<small>No photo yet</small></div>`}</div>
+      ${photos.length > 1 ? `<div class="sthumbs">${photos.map((p, i) => `<button type="button" data-sp="${i}" aria-pressed="${i === SC.ph}" aria-label="Photo ${i + 1}"><img alt="" src="${esc(p)}"></button>`).join("")}</div>` : ""}
+    </div>
+    <div class="sside">
+      <div class="sdet">
+        <div class="seyebrow">⭐ Showcase${list.length > 1 ? ` · card ${SC.sel + 1} of ${list.length}` : ""}</div>
+        <h2>${esc([d.yr, d.set].filter(Boolean).join(" "))}${d.num ? ` <span>#${esc(d.num)}</span>` : ""}</h2>
+        <div class="sbuy"><strong>${esc(priceTxt)}</strong>${d.addBtn}</div>
+        <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === "Bin" ? `<a class="blink" href="?bin=${encodeURIComponent(v)}">${esc(v)}</a>` : esc(v)}</dd>`).join("")}</dl>
+        ${note.length ? `<div class="snotes"><div class="ai">🤖 These are AI notes</div><ul>${note.map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("")}</ul></div>` : ""}
+      </div>
+      ${list.length > 1 ? `<h3 class="shead">All ${esc(name)} cards <span>${list.length}</span></h3>
+      <ul class="slist">${list.map(({ e: e2, d: d2 }, i) => `<li><button type="button" data-sel="${i}" aria-current="${i === SC.sel}">
+        <span class="sth">${d2.photo ? `<img alt="" loading="lazy" src="${esc(d2.photo)}">` : `<i>${initials}</i>`}</span>
+        <span class="stx"><b>${esc([d2.yr, d2.set].filter(Boolean).join(" ") || d2.title)}${d2.num ? ` #${esc(d2.num)}` : ""}</b><small>${esc(e2.bin)}${d2.q > 1 ? ` · ×${d2.q}` : ""}</small></span>
+        <strong>${esc(d2.price || (d2.each != null ? money(d2.each) : ""))}</strong></button></li>`).join("")}</ul>` : ""}
+    </div>
+  </div>`;
+}
+$("#out").addEventListener("click", e => {
+  const s = e.target.closest(".slist [data-sel]");
+  if (s){ SC.sel = +s.dataset.sel; SC.ph = 0; render(); if (!WIDE.matches) document.querySelector(".show")?.scrollIntoView({ behavior: "smooth" }); return; }
+  const t = e.target.closest(".sthumbs [data-sp]");
+  if (t){ SC.ph = +t.dataset.sp; render(); }
 });
-$("#out").addEventListener("mousemove", e => {
-  if (hov.hidden) return;
-  const w = 240, h = 336, x = e.clientX + 24 + w > innerWidth ? e.clientX - w - 24 : e.clientX + 24, y = Math.min(innerHeight - h - 12, Math.max(12, e.clientY - h / 2));
-  hov.style.transform = `translate(${x}px, ${y}px)`;
+addEventListener("keydown", e => {
+  if (!document.querySelector(".show") || !zoom.hidden || /^(input|textarea|select)$/i.test(document.activeElement?.tagName || "")) return;
+  const n = document.querySelectorAll(".slist [data-sel]").length; if (n < 2) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowRight"){ e.preventDefault(); SC.sel = (SC.sel + 1) % n; SC.ph = 0; render(); }
+  else if (e.key === "ArrowUp" || e.key === "ArrowLeft"){ e.preventDefault(); SC.sel = (SC.sel - 1 + n) % n; SC.ph = 0; render(); }
 });
-$("#out").addEventListener("mouseleave", () => { hov.hidden = true; });
-$("#out").addEventListener("mouseout", e => { if (e.target.closest("tr[data-hover]") && !e.relatedTarget?.closest?.("tr[data-hover]")) hov.hidden = true; });
 function table(items){
   return `<div style="overflow-x:auto"><table class="cards stack"><thead><tr>${cols.map((c, i) => `<th${numCol(i) ? ' class="n"' : ""}>${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
     items.map(it => `<tr>${it.map((v, i) => `<td data-l="${esc(cols[i])}"${numCol(i) ? ' class="n"' : ""}>${esc(v)}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
@@ -701,6 +770,23 @@ function render(){
     return;
   }
   const total = bins.reduce((a, b) => a + count(b.items), 0); stats(total, bins.length);
+  if (params.get("player")){
+    const who = params.get("player").trim(), C = colIx(), low = who.toLowerCase();
+    const entries = C.P < 0 ? [] : bins.flatMap(b => b.items.map((it, i) => { it.__i = i; return { it, bin: b.name }; }))
+      .filter(x => String(x.it[C.P] || "").trim().toLowerCase() === low).filter(x => !ws.length || matches(x.it, ws));
+    const all = C.P < 0 ? [] : bins.flatMap(b => b.items.filter(it => String(it[C.P] || "").trim().toLowerCase() === low).map(it => ({ it, bin: b.name })));
+    const n = all.reduce((a, x) => a + (qtyCol >= 0 ? parseInt(x.it[qtyCol]) || 1 : 1), 0), nb = new Set(all.map(x => x.bin)).size;
+    const teams = C.TM >= 0 ? [...new Set(all.map(x => String(x.it[C.TM] || "").trim()).filter(Boolean))] : [];
+    const name = all.length ? all[0].it[C.P] : who;
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
+    $("#title").textContent = name; $("#sub").textContent = all.length ? [teams.join(" · "), `${n} card${n === 1 ? "" : "s"} in ${nb} bin${nb === 1 ? "" : "s"}`].filter(Boolean).join(" — ") : "";
+    document.title = name + (BRAND ? " — " + BRAND : ""); stats(n);
+    $("#q").placeholder = `Filter ${name}'s cards…`;
+    $("#out").innerHTML = !all.length ? `<div class="msg">No cards for “${esc(who)}” right now. <a href="?all">See all cards</a></div>`
+      : !entries.length ? `<div class="msg">Nothing matches.</div>`
+      : isStar(name) ? showcase(entries, name) : browse(entries, { key: "player:" + low, showBin: true });
+    return;
+  }
   if (params.has("all")){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#title").textContent = "All cards"; $("#sub").textContent = "Every card in every bin. Filter, sort and add to your cart.";
     document.title = "All cards" + (BRAND ? " — " + BRAND : "");
@@ -789,7 +875,7 @@ zoom.addEventListener("touchend", e => {
 $("#out").addEventListener("click", e => {
   const b = e.target.closest(".pic"); if (!b) return;
   seq = deck().flatMap((d, c) => d.photos.map((_, p) => ({ c, p })));
-  const start = seq.findIndex(s => s.c === +b.dataset.ix); if (start < 0) return;
+  const start = seq.findIndex(s => s.c === +b.dataset.ix && s.p === (+b.dataset.start || 0)); if (start < 0) return;
   zoom.hidden = false; showZoom(start);
 });
 /* Info: the card's notes (written by the AI scanner) as bullet points, with a disclaimer. */
