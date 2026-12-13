@@ -110,6 +110,7 @@ input.filled{border-color:var(--blue)}
 .toast.err{background:var(--red)}
 .bpr2{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}.bnote{color:var(--mute);font-size:13px;margin-top:-6px}
 .opt{font-weight:400;color:var(--mute);font-size:13px}
+.bflat{border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px}.bflat summary{cursor:pointer;font-weight:700}.bflat p{font-size:14px;color:var(--mute);margin:8px 0 10px}.bflat .bpick{margin-bottom:8px}.fstate{font-size:14px;margin-bottom:10px}.bflat #fGo{width:100%}
 .bhelp{font-size:15px;color:var(--mute);margin:4px 0 12px}.bhelp code,.bpair code{font-size:13px}
 .bset{display:grid;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px}
 .bpick{display:flex;gap:8px}.bpick .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:15px;color:var(--ink);margin:0}
@@ -197,6 +198,14 @@ input.filled{border-color:var(--blue)}
     </div>
     <input id="bFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hide">
     <input id="bFolder" type="file" webkitdirectory multiple class="hide">
+    <details class="bflat"><summary>📠 Scanned several cards at once on a flatbed?</summary>
+      <p>Lay the cards on the glass with a little space between them, on a <b>dark background</b> (leave the lid open, or put black paper over them). Scan the fronts. Then <b>flip each card over where it lies</b> and scan again for the backs. The app cuts out each card and pairs the backs for you.</p>
+      <div class="bpick"><label class="btn" for="fFront">① Fronts scan</label><label class="btn" for="fBack">② Backs scan</label></div>
+      <input id="fFront" type="file" accept="image/jpeg,image/png,image/webp" class="hide">
+      <input id="fBack" type="file" accept="image/jpeg,image/png,image/webp" class="hide">
+      <div class="fstate" id="fState">No scans picked yet. The backs scan is optional.</div>
+      <button class="btn ok" type="button" id="fGo" disabled>✂️ Cut out the cards</button>
+    </details>
     <label class="bpair"><input type="checkbox" id="bOrder"><span>Pair in order instead (every 2 pictures = front, back)<small>Use this for scanners that don't add <code>_b</code> to the backs.</small></span></label>
   </div>
   <div class="bbar hide" id="bBar">
@@ -689,6 +698,111 @@ function statusText(r){
     : r.st === "error" ? `<span class="berr">${esc(r.err)}</span>`
     : `${r.conf ? `<span class="conf ${esc(r.conf)}">${esc(r.conf)}</span>` : ""}<span>Ready to save</span>`;
 }
+/* ---------------- flatbed: cut several cards out of one scan ----------------
+   Works out the background colour from the scan's edges, marks everything that differs from it, groups
+   the marks into card-sized boxes and crops each box from the full-size scan. Backs are matched to fronts
+   by position (same spot, or mirrored left↔right if the whole group was flipped). */
+async function findCards(file){
+  const full = await createImageBitmap(file);
+  const W = full.width, H = full.height, k = Math.min(1, 900 / Math.max(W, H));
+  const w = Math.round(W * k), h = Math.round(H * k);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(full, 0, 0, w, h);
+  const px = x.getImageData(0, 0, w, h).data;
+  // background = median colour of a thin ring around the edge
+  const ring = [], m = Math.max(2, Math.round(Math.min(w, h) * 0.015));
+  for (let yy = 0; yy < h; yy += 2) for (let xx = 0; xx < w; xx += 2) if (xx < m || yy < m || xx >= w - m || yy >= h - m){ const i = (yy * w + xx) * 4; ring.push([px[i], px[i + 1], px[i + 2]]); }
+  const med = ch => { const a = ring.map(p => p[ch]).sort((p, q) => p - q); return a[a.length >> 1]; };
+  const bg = [med(0), med(1), med(2)];
+  // foreground blocks (4×4 px)
+  const B = 4, gw = Math.ceil(w / B), gh = Math.ceil(h / B), on = new Uint8Array(gw * gh);
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++){
+    let hit = 0, n = 0;
+    for (let yy = gy * B; yy < Math.min(h, gy * B + B); yy++) for (let xx = gx * B; xx < Math.min(w, gx * B + B); xx++){
+      const i = (yy * w + xx) * 4; n++;
+      if (Math.max(Math.abs(px[i] - bg[0]), Math.abs(px[i + 1] - bg[1]), Math.abs(px[i + 2] - bg[2])) > 42) hit++;
+    }
+    on[gy * gw + gx] = hit / n > 0.35 ? 1 : 0;
+  }
+  // connected groups → boxes
+  const seen = new Uint8Array(gw * gh); let boxes = [];
+  for (let s = 0; s < on.length; s++){
+    if (!on[s] || seen[s]) continue;
+    let x0 = gw, y0 = gh, x1 = 0, y1 = 0, cnt = 0; const st = [s]; seen[s] = 1;
+    while (st.length){ const p = st.pop(), py = (p / gw) | 0, pxx = p % gw; cnt++;
+      if (pxx < x0) x0 = pxx; if (pxx > x1) x1 = pxx; if (py < y0) y0 = py; if (py > y1) y1 = py;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]){
+        const nx = pxx + dx, ny = py + dy; if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+        const q = ny * gw + nx; if (on[q] && !seen[q]){ seen[q] = 1; st.push(q); } } }
+    boxes.push({ x0, y0, x1, y1, cnt });
+  }
+  // merge pieces of the same card (boxes that touch or nearly touch)
+  for (let changed = true; changed;){
+    changed = false;
+    for (let i = 0; i < boxes.length && !changed; i++) for (let j = i + 1; j < boxes.length && !changed; j++){
+      const a = boxes[i], b = boxes[j], g = 2;
+      if (a.x0 - g <= b.x1 && b.x0 - g <= a.x1 && a.y0 - g <= b.y1 && b.y0 - g <= a.y1){
+        boxes[i] = { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1), cnt: a.cnt + b.cnt };
+        boxes.splice(j, 1); changed = true; }
+    }
+  }
+  const area = gw * gh;
+  boxes = boxes.filter(b => { const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1, r = bw / bh;
+    return bw * bh > area * 0.012 && bw > gw * 0.05 && bh > gh * 0.05 && r > 0.42 && r < 2.4; });
+  // reading order: rows top to bottom, left to right within a row
+  boxes.sort((a, b) => a.y0 - b.y0);
+  const rows = []; for (const b of boxes){ const r = rows.find(r => Math.abs(r.cy - (b.y0 + b.y1) / 2) < (b.y1 - b.y0) / 2); r ? r.list.push(b) : rows.push({ cy: (b.y0 + b.y1) / 2, list: [b] }); }
+  boxes = rows.flatMap(r => r.list.sort((a, b) => a.x0 - b.x0));
+  // back to full-size pixels, with a hair of padding
+  const f = 1 / k, pad = B * f;
+  return { full, W, H, boxes: boxes.slice(0, 24).map(b => {
+    const sx = Math.max(0, b.x0 * B * f - pad), sy = Math.max(0, b.y0 * B * f - pad);
+    const ex = Math.min(W, (b.x1 + 1) * B * f + pad), ey = Math.min(H, (b.y1 + 1) * B * f + pad);
+    return { sx, sy, sw: ex - sx, sh: ey - sy, cx: (sx + ex) / 2 / W, cy: (sy + ey) / 2 / H };
+  }) };
+}
+function cropBlob(full, b){
+  const k = Math.min(1, 1800 / Math.max(b.sw, b.sh)), c = document.createElement("canvas");
+  c.width = Math.round(b.sw * k); c.height = Math.round(b.sh * k);
+  const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(full, b.sx, b.sy, b.sw, b.sh, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.92));
+}
+function matchBacks(fronts, backs){
+  // try "same spot" and "mirrored left↔right"; keep whichever fits better
+  const cost = mirror => { const used = new Set(), pairs = []; let tot = 0;
+    for (const f of fronts){ let best = -1, bd = Infinity;
+      backs.forEach((b, j) => { if (used.has(j)) return; const d = Math.hypot((mirror ? 1 - b.cx : b.cx) - f.cx, b.cy - f.cy); if (d < bd){ bd = d; best = j; } });
+      if (best >= 0 && bd < 0.2){ used.add(best); pairs.push(best); tot += bd; } else { pairs.push(-1); tot += 0.5; } }
+    return { pairs, tot }; };
+  const a = cost(false), b = cost(true);
+  return (b.tot < a.tot ? b : a).pairs;
+}
+const fPick = { front: null, back: null };
+function fShow(){
+  $("fState").textContent = fPick.front ? `Fronts: ${fPick.front.name}` + (fPick.back ? ` · Backs: ${fPick.back.name}` : " · no backs scan (optional)") : "No scans picked yet. The backs scan is optional.";
+  $("fGo").disabled = !fPick.front || bBusy;
+}
+$("fFront").onchange = e => { fPick.front = e.target.files[0] || null; e.target.value = ""; fShow(); };
+$("fBack").onchange = e => { fPick.back = e.target.files[0] || null; e.target.value = ""; fShow(); };
+$("fGo").onclick = async () => {
+  if (!fPick.front || bBusy) return;
+  const go = $("fGo"); go.disabled = true; go.textContent = "Finding cards…";
+  try {
+    const F = await findCards(fPick.front), Bk = fPick.back ? await findCards(fPick.back) : null;
+    if (!F.boxes.length){ toast("Couldn't find cards on that scan. Use a dark background and leave space between cards.", true); return; }
+    const pairs = Bk ? matchBacks(F.boxes, Bk.boxes) : F.boxes.map(() => -1);
+    const room = BMAX - batch.length, rows = [], base = fPick.front.name.replace(/\.[^.]+$/, "");
+    for (let i = 0; i < Math.min(F.boxes.length, room); i++){
+      const front = await cropBlob(F.full, F.boxes[i]), back = pairs[i] >= 0 ? await cropBlob(Bk.full, Bk.boxes[pairs[i]]) : null;
+      rows.push({ id: ++bSeq, name: `${base} · card ${i + 1}`, front, back, prev: URL.createObjectURL(front), prevB: back ? URL.createObjectURL(back) : "", f: { Qty: "1" }, st: "new" });
+    }
+    batch.push(...rows); drawBatch(); bVideos(rows);
+    const nb = pairs.filter(p => p >= 0).length;
+    toast(`Cut out ${rows.length} card${rows.length === 1 ? "" : "s"}` + (Bk ? ` · ${nb} back${nb === 1 ? "" : "s"} matched` + (Bk.boxes.length !== F.boxes.length ? ` (found ${Bk.boxes.length} on the backs scan — check the pairs)` : "") : "") + ". Check them, then Read all with AI.", !!Bk && nb < rows.length);
+    fPick.front = fPick.back = null;
+  } catch (err){ toast("Couldn't open that scan: " + err.message, true); }
+  finally { go.textContent = "✂️ Cut out the cards"; fShow(); }
+};
 /* Look for highlight-video QR codes on the new cards, one at a time (backs first). */
 let bvQueue = Promise.resolve();
 function bVideos(rows){
