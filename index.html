@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.5 (December 13, 2026) -->
+<!-- Card Bin Inventory v5.7 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,14 +9,14 @@
 <meta name="description" content="Hockey card bins. Every bin and what's in it. No breaks, no gimmicks, real cards.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="No_Breakers">
-<meta property="og:title" content="No_Breakers — hockey card bins">
-<meta property="og:description" content="Every bin and what's in it. No breaks, no gimmicks, real cards.">
+<meta property="og:title" content="Bin Diving — hockey singles | No_Breakers">
+<meta property="og:description" content="Hockey singles from the bins, every card listed. No breaks, no gimmicks, real cards.">
 <meta property="og:url" content="https://no-breakers.com/">
 <meta property="og:image" content="https://no-breakers.com/share.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&family=Faster+One&display=swap" rel="stylesheet">
 <script>
 /* =====================================================================
    SETUP — paste your Google Sheet's "Publish to web" CSV link below.
@@ -45,6 +45,10 @@ const ABOUT = "No breaks. No gimmicks. Real cards. Every card here is a real sin
 const SHOWS = "";   // e.g. "Find me Saturdays at the Laval card show, table 12."
 /* Star players get a showcase page (big photo, the other photos, details, and all their cards on the right).
    Write names exactly as in your sheet. Everyone else gets the normal list. */
+/* Home page heading on wide screens (the shop). {min} becomes your lowest price. Leave HOME_TITLE "" to use "Card inventory". */
+const SUBTITLE = "Every bin and what's in it (mostly hockey)";   // phone home subtitle
+const HOME_TITLE = "Bin Diving";
+const HOME_SUB = "Hockey singles from {min} and up.";
 const STARS = ["Macklin Celebrini", "Cole Caufield", "Sidney Crosby", "Emmitt Finnie", "Lane Hutson", "Connor Bedard"];
 /* Your handle / shop name, shown as a logo on every page and on the QR labels. Leave empty for none.
    An underscore is drawn as two crossed hockey sticks (a "no" X). */
@@ -59,8 +63,8 @@ const MISC_LIST = ["Baseball", "Wrestling", "Cartoons", "Non-sport", "& more"];
 :root{color-scheme:light dark;--bg:light-dark(#f3f5fb,#0b1022);--card:light-dark(#fff,#141b36);--ink:light-dark(#0e1530,#eef1fb);--mute:light-dark(#5a6382,#9aa3c4);--line:light-dark(#dfe3ef,#26305a);--blue:#1f43c9;--blue2:light-dark(#1f43c9,#3d5fe6);--yel:#ffd23f}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,.bn{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-spacing:.01em;line-height:1.05;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,.bn{font-family:Alfa Slab One,Barlow,system-ui,sans-serif;font-weight:600;letter-spacing:.01em;line-height:1.05;margin:0;text-wrap:balance}
 .band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}.wrap{max-width:1000px;margin:0 auto}
 .top{color:#fff;position:relative;overflow:hidden;background:url("header.jpg") center 58%/cover no-repeat,#0f1d4a url("data:image/png;base64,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") center 45%/cover no-repeat;text-shadow:0 2px 0 rgb(10 20 51/.55)}
 .top::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(10 18 45/.82) 0%,rgb(10 18 45/.35) 48%,rgb(10 18 45/.15) 70%,rgb(10 18 45/.6) 100%),linear-gradient(0deg,rgb(10 18 45/.55),transparent 55%);pointer-events:none}
@@ -73,14 +77,14 @@ h1,.bn{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-sp
 .brand{display:flex;width:fit-content;align-items:center;gap:10px;color:#fff;text-decoration:none;margin-bottom:12px}
 .brand svg,.brand img.badge{width:64px;height:64px;flex:none;filter:drop-shadow(0 2px 4px rgb(0 0 0/.45))}
 .lab .lablogo{display:block;width:150px;height:auto;margin:8px auto 0}
-.brand span,.lab .who{font:700 22px Fredoka,Nunito,sans-serif;letter-spacing:.01em;white-space:nowrap}
+.brand span,.lab .who{font:700 22px Alfa Slab One,Barlow,sans-serif;letter-spacing:.01em;white-space:nowrap}
 .stick{display:inline-block;position:relative;width:.7em;height:.12em;margin:0 .06em;vertical-align:-.04em;background:var(--yel);border-radius:.06em;transform:rotate(-8deg)}
 .stick::after{content:"";position:absolute;right:-.12em;bottom:0;width:.3em;height:.12em;background:var(--yel);border-radius:.06em;transform-origin:left bottom;transform:rotate(28deg)}
 .lab .who{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;margin-top:6px;color:#0e1530}
 .lab .who svg{width:22px;height:22px}.lab .stick{background:#0e1530}.lab .stick::after{background:#0e1530}
 .xs{display:inline-block;width:.95em;height:.95em;vertical-align:-.14em;margin:0 .06em;color:var(--yel);--xtape:#0e1530}
 .brand .xs{width:.95em;height:.95em;filter:drop-shadow(0 1px 2px rgb(0 0 0/.45))}.lab .who .xs{width:.95em;height:.95em;color:#0e1530;--xtape:#f2b632}
-.stats{display:flex;gap:28px}.stat b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:28px}.stat span{font-size:14px;opacity:.85}
+.stats{display:flex;gap:28px}.stat b{display:block;font-family:Alfa Slab One,sans-serif;font-weight:600;font-size:28px}.stat span{font-size:14px;opacity:.85}
 .sub{margin:8px 0 0;opacity:.9}
 input{font:inherit;font-size:16px;color:inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);width:100%}
 input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
@@ -106,7 +110,7 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 .teams{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px;scrollbar-width:none;position:sticky;top:0;z-index:4;background:var(--bg)}.teams::-webkit-scrollbar{display:none}
 .teams button{flex:none;padding:7px 12px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font:inherit;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}.teams button span{color:var(--mute);font-weight:400;margin-left:2px}
 .teams button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.teams button[aria-pressed=true] span{color:inherit;opacity:.75}
-.list li.tgroup{display:block;background:none;border:0;box-shadow:none;padding:16px 4px 6px;font:700 18px Fredoka,Nunito,sans-serif;color:var(--ink);scroll-margin-top:60px}
+.list li.tgroup{display:block;background:none;border:0;box-shadow:none;padding:16px 4px 6px;font:700 18px Alfa Slab One,Barlow,sans-serif;color:var(--ink);scroll-margin-top:60px}
 .hits a.hit{color:inherit;font-weight:600;text-decoration:none;flex:1;min-width:60%}.hits a.hit:hover{text-decoration:underline}
 .sheet li:last-child,.hits div:last-child{border:0}
 .msg{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
@@ -115,46 +119,46 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 .lab{background:#fff;color:#0e1530;border:2px solid #0e1530;border-radius:10px;padding:14px;text-align:center;break-inside:avoid}
 .lab img{width:170px;height:170px;image-rendering:pixelated}.lab .bn{font-size:24px;margin-top:6px}
 .lab.wide{grid-column:span 2}.lab .labrow{display:flex;align-items:center;justify-content:center;gap:16px}
-.lab .lablist{list-style:none;margin:0;padding:0;text-align:left;font:600 19px Fredoka,Nunito,sans-serif;line-height:1.45}
+.lab .lablist{list-style:none;margin:0;padding:0;text-align:left;font:600 19px Alfa Slab One,Barlow,sans-serif;line-height:1.45}
 .lab .lablist li::before{content:"•";margin-right:8px;color:#0e1530}
 .foot{font-size:13px;margin-top:24px}
-.add{font:600 14px Fredoka,Nunito,sans-serif;min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--blue2);background:transparent;color:var(--blue2);cursor:pointer;white-space:nowrap}
+.add{font:600 14px Alfa Slab One,Barlow,sans-serif;min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--blue2);background:transparent;color:var(--blue2);cursor:pointer;white-space:nowrap}
 .add.in{background:var(--blue2);color:#fff}
 a.add{display:inline-flex;align-items:center;text-decoration:none}.add.view{background:var(--blue2);color:#fff}
-.held{font:600 13px Fredoka,Nunito,sans-serif;padding:4px 12px;border-radius:99px;background:#fff1bf;color:#6b5200;white-space:nowrap}
+.held{font:600 13px Alfa Slab One,Barlow,sans-serif;padding:4px 12px;border-radius:99px;background:#fff1bf;color:#6b5200;white-space:nowrap}
 .add:disabled{opacity:.45;cursor:default}
 .cartbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:14px;background:#0f1d4a;color:#fff;border-radius:99px;padding:8px 8px 8px 18px;box-shadow:0 8px 24px rgb(5 10 30/.35);max-width:calc(100vw - 24px)}
-.cartbar b{font-family:Fredoka,sans-serif;font-weight:600;white-space:nowrap}
-.cartbar button{font:600 15px Fredoka,sans-serif;min-height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--yel);color:#10162e;cursor:pointer;white-space:nowrap}
+.cartbar b{font-family:Alfa Slab One,sans-serif;font-weight:600;white-space:nowrap}
+.cartbar button{font:600 15px Alfa Slab One,sans-serif;min-height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--yel);color:#10162e;cursor:pointer;white-space:nowrap}
 body.hasCart main{padding-bottom:90px}
 .cov{position:fixed;inset:0;z-index:18;background:rgb(5 10 30/.6);display:flex;justify-content:flex-end}
 .cov[hidden]{display:none}
 .cpanel{background:var(--bg);width:min(460px,100%);height:100%;overflow:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
-.cpanel h2{font:600 26px Fredoka,sans-serif;margin:0;display:flex;justify-content:space-between;align-items:center}
+.cpanel h2{font:600 26px Alfa Slab One,sans-serif;margin:0;display:flex;justify-content:space-between;align-items:center}
 .cpanel h2 button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:24px;cursor:pointer}
 .citems{list-style:none;margin:0;padding:0 14px;background:var(--card);border:1.5px solid var(--line);border-radius:14px}
 .citems li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .citems li:last-child{border:0}
 .citems .t b{display:block}.citems .t span{font-size:14px;color:var(--mute)}
-.citems .pr{font:600 17px Fredoka,sans-serif;text-align:right;white-space:nowrap}
+.citems .pr{font:600 17px Alfa Slab One,sans-serif;text-align:right;white-space:nowrap}
 .citems .ctl{grid-column:1/-1;display:flex;align-items:center;gap:8px}
 .citems .ctl button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
 .citems .ctl .rm{width:auto;padding:0 10px;font-size:14px;margin-left:auto;color:var(--mute)}
-.ctotal{display:flex;justify-content:space-between;align-items:baseline;font:600 20px Fredoka,sans-serif}
-.ctotal small{display:block;font:400 13px Nunito,sans-serif;color:var(--mute)}
+.ctotal{display:flex;justify-content:space-between;align-items:baseline;font:600 20px Alfa Slab One,sans-serif}
+.ctotal small{display:block;font:400 13px Barlow,sans-serif;color:var(--mute)}
 .cform{display:grid;gap:10px}
 .cform label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
 .cform textarea{font:inherit;font-size:16px;width:100%;min-height:70px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;resize:vertical}
 .cform .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.send{font:600 18px Fredoka,sans-serif;min-height:52px;border-radius:12px;border:0;background:var(--yel);color:#10162e;cursor:pointer}
+.send{font:600 18px Alfa Slab One,sans-serif;min-height:52px;border-radius:12px;border:0;background:var(--yel);color:#10162e;cursor:pointer}
 .send:disabled{opacity:.6}
 .fine{font-size:13px;color:var(--mute);margin:0}
 .soon{border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.45;background:var(--card)}.soon p{margin:8px 0 0}.soon a{color:var(--blue2);font-weight:700}
-.soonbtn{width:100%;min-height:46px;border:0;border-radius:12px;background:#d9deea;color:#5a6382;font:700 16px Fredoka,Nunito,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:not-allowed}.soonbtn span{font:600 12px Nunito,sans-serif;background:#f2b632;color:#0e1530;border-radius:99px;padding:2px 8px}
+.soonbtn{width:100%;min-height:46px;border:0;border-radius:12px;background:#d9deea;color:#5a6382;font:700 16px Alfa Slab One,Barlow,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:not-allowed}.soonbtn span{font:600 12px Barlow,sans-serif;background:#f2b632;color:#0e1530;border-radius:99px;padding:2px 8px}
 .cerr{color:var(--red,#d7263d);font-weight:600;margin:0}
-.paypal{display:inline-block;margin:14px 0 6px;padding:14px 26px;border-radius:99px;background:#ffc439;color:#111;font:600 18px Fredoka,Nunito,sans-serif;text-decoration:none}
+.paypal{display:inline-block;margin:14px 0 6px;padding:14px 26px;border-radius:99px;background:#ffc439;color:#111;font:600 18px Alfa Slab One,Barlow,sans-serif;text-decoration:none}
 .paypal:hover{filter:brightness(.96)}
-.done{text-align:center;padding:30px 10px}.done > b{display:block;font:600 28px Fredoka,sans-serif;margin-bottom:8px}
+.done{text-align:center;padding:30px 10px}.done > b{display:block;font:600 28px Alfa Slab One,sans-serif;margin-bottom:8px}
 .list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0}
 .list li{padding:9px 0}
 .list .txt{flex:1}
@@ -165,20 +169,20 @@ body.hasCart main{padding-bottom:90px}
 .zoom img{max-width:100%;max-height:calc(100vh - 190px);object-fit:contain;border-radius:8px;background:#222}
 .zoom p{color:rgb(255 255 255/.7);margin:0;font-size:13px;text-align:center}
 .zcap{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(520px,100%);color:#fff;cursor:default}
-.zcap b{display:block;font:600 18px Fredoka,Nunito,sans-serif}.zcap span{font-size:14px;opacity:.8}
+.zcap b{display:block;font:600 18px Alfa Slab One,Barlow,sans-serif}.zcap span{font-size:14px;opacity:.8}
 .zend{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
-.zend strong{font:600 20px Fredoka,sans-serif;color:var(--yel)}
+.zend strong{font:600 20px Alfa Slab One,sans-serif;color:var(--yel)}
 .zcap .add{border-color:#fff;color:#fff}.zcap .add.in{background:#fff;color:#0f1d4a}
 .binnav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 6px}
-.binnav a{display:block;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:inherit;text-decoration:none;font:600 17px Fredoka,Nunito,sans-serif}
+.binnav a{display:block;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:inherit;text-decoration:none;font:600 17px Alfa Slab One,Barlow,sans-serif}
 .binnav a:last-child{text-align:right}.binnav a:hover{border-color:var(--blue2)}
-.binnav small{display:block;font:400 12px Nunito,sans-serif;color:var(--mute)}
-.info{display:inline-flex;align-items:center;margin-left:8px;padding:2px 10px;min-height:28px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--blue2);font:600 13px Fredoka,Nunito,sans-serif;cursor:pointer;vertical-align:middle}
+.binnav small{display:block;font:400 12px Barlow,sans-serif;color:var(--mute)}
+.info{display:inline-flex;align-items:center;margin-left:8px;padding:2px 10px;min-height:28px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--blue2);font:600 13px Alfa Slab One,Barlow,sans-serif;cursor:pointer;vertical-align:middle}
 .info:hover{border-color:var(--blue2)}
 .ibox{position:fixed;inset:0;z-index:19;background:rgb(5 10 30/.55);display:grid;place-items:center;padding:16px}
 .ibox[hidden]{display:none}
 .icard{background:var(--card);color:var(--ink);border-radius:16px;padding:20px 20px 16px;width:min(440px,100%);max-height:85vh;overflow:auto;box-shadow:0 12px 40px rgb(5 10 30/.35);position:relative}
-.icard h3{font:600 22px Fredoka,Nunito,sans-serif;margin:0 36px 2px 0;line-height:1.15}
+.icard h3{font:600 22px Alfa Slab One,Barlow,sans-serif;margin:0 36px 2px 0;line-height:1.15}
 .icard .det{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 14px;font-size:15px}.icard dt{color:var(--mute)}.icard dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .icard .notes{border-top:1px solid var(--line);padding-top:12px}
 .icard .ai{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--yel) 40%,transparent);color:var(--ink);margin-bottom:10px}
@@ -191,12 +195,12 @@ body.hasCart main{padding-bottom:90px}
 .zoom .nav[hidden]{display:none}
 .zoom .dots{display:flex;gap:8px}.zoom .dots i{width:9px;height:9px;border-radius:50%;background:rgb(255 255 255/.35)}.zoom .dots i.on{background:#fff}
 .list .pic{position:relative}
-.npic{position:absolute;right:3px;bottom:3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:rgb(10 18 45/.8);color:#fff;font:600 11px/18px Fredoka,sans-serif}
+.npic{position:absolute;right:3px;bottom:3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:rgb(10 18 45/.8);color:#fff;font:600 11px/18px Alfa Slab One,sans-serif}
 .zoom .close{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgb(255 255 255/.15);color:#fff;font-size:24px;cursor:pointer}
 .list b{font-weight:600}
 .list span{color:var(--mute)}
 .list .end{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
-.list strong{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;color:var(--blue2);white-space:nowrap}
+.list strong{font-family:Alfa Slab One,sans-serif;font-weight:600;font-size:18px;color:var(--blue2);white-space:nowrap}
 .list em{font-style:normal;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--yel) 45%,transparent);border-radius:99px;padding:2px 10px}
 table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:20px}
 .cards th,.cards td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
@@ -208,84 +212,84 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 /* ---------- browse view (All cards page; bin pages on wide screens) ---------- */
 .browse{display:block}
 .bfilt{background:var(--card);border:1.5px solid var(--line);border-radius:14px;margin-bottom:14px}
-.bfilt summary{cursor:pointer;padding:12px 16px;font:600 16px Fredoka,Nunito,sans-serif;list-style:none}.bfilt summary::-webkit-details-marker{display:none}
+.bfilt summary{cursor:pointer;padding:12px 16px;font:600 16px Alfa Slab One,Barlow,sans-serif;list-style:none}.bfilt summary::-webkit-details-marker{display:none}
 .bfilt summary::after{content:"▾";float:right;color:var(--mute)}.bfilt[open] summary::after{content:"▴"}
 .bside{padding:4px 16px 14px;display:grid;gap:16px}
-.bsec h4{margin:0 0 6px;font:600 13px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.bsec h4{margin:0 0 6px;font:600 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .blist{display:grid;gap:2px;max-height:280px;overflow:auto;padding-right:4px}
 .bchk{display:flex;align-items:center;gap:9px;padding:4px 2px;margin:0;cursor:pointer;font-size:15px;font-weight:400;color:var(--ink)}.bchk input{width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:var(--blue2);flex:none}
 .bchk span{flex:1;min-width:0}.bchk em{font-style:normal;color:var(--mute);font-size:13px}
 .brange{display:flex;align-items:center;gap:8px}.brange input{width:100%;min-width:0}
 .bside select,.brange input,.bsort select{font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .bside select{width:100%}
-.bclear{justify-self:start;font:600 14px Fredoka,Nunito,sans-serif;border:0;background:none;color:var(--blue2);cursor:pointer;padding:4px 0;text-decoration:underline}
+.bclear{justify-self:start;font:600 14px Alfa Slab One,Barlow,sans-serif;border:0;background:none;color:var(--blue2);cursor:pointer;padding:4px 0;text-decoration:underline}
 .btool{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}.btool > span{flex:1;color:var(--mute)}.btool b{color:var(--ink)}
 .bsort{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
-.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--card);color:var(--ink);font:600 14px Nunito,sans-serif;padding:8px 12px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--card);color:var(--ink);font:600 14px Barlow,sans-serif;padding:8px 12px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));gap:12px}
 .gcard{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:background .4s,border-color .2s}.gcard:hover{border-color:var(--blue2)}
 .gimg{aspect-ratio:5/6;background:color-mix(in srgb,var(--line) 55%,transparent);display:grid;place-items:center}
 .gimg .pic{width:100%;height:100%;border:0;padding:8px;background:none;cursor:zoom-in;position:relative}.gimg .pic img{width:100%;height:100%;object-fit:contain;display:block}
 .gimg .npic{position:absolute;right:8px;bottom:8px}
-.gnone{font:700 34px Fredoka,sans-serif;color:var(--mute);opacity:.6}
+.gnone{font:700 34px Alfa Slab One,sans-serif;color:var(--mute);opacity:.6}
 .gb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}.gb b{font-weight:700;line-height:1.25}.gb > span{color:var(--mute);font-size:14px}
-.gend{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px}.gend strong{font:600 18px Fredoka,sans-serif;color:var(--blue2)}.gend em{font-style:normal;font-weight:600;font-size:13px;background:color-mix(in srgb,var(--yel) 45%,transparent);border-radius:99px;padding:1px 8px}
+.gend{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px}.gend strong{font:600 18px Alfa Slab One,sans-serif;color:var(--blue2)}.gend em{font-style:normal;font-weight:600;font-size:13px;background:color-mix(in srgb,var(--yel) 45%,transparent);border-radius:99px;padding:1px 8px}
 .gact{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}.gact .info{margin:0}
 .bitem.flash{background:color-mix(in srgb,var(--yel) 35%,transparent)}
-.bmore{display:block;margin:16px auto;font:600 15px Fredoka,Nunito,sans-serif;padding:10px 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.vid{display:inline-flex;align-items:center;gap:2px;margin-left:8px;padding:2px 10px;min-height:28px;border-radius:99px;background:#c8102e;color:#fff;font:600 13px Fredoka,Nunito,sans-serif;text-decoration:none;vertical-align:middle;white-space:nowrap}.vid:hover{background:#a50d26}.vid span{color:inherit!important}
+.bmore{display:block;margin:16px auto;font:600 15px Alfa Slab One,Barlow,sans-serif;padding:10px 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.vid{display:inline-flex;align-items:center;gap:2px;margin-left:8px;padding:2px 10px;min-height:28px;border-radius:99px;background:#c8102e;color:#fff;font:600 13px Alfa Slab One,Barlow,sans-serif;text-decoration:none;vertical-align:middle;white-space:nowrap}.vid:hover{background:#a50d26}.vid span{color:inherit!important}
 .btable .tact .vid{margin:0 8px 0 0}.btable .tact .vid span{display:none}.gact > span{display:inline-flex;gap:6px;align-items:center}.gact .vid{margin:0}
-.svid{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;padding:12px 16px;border-radius:12px;background:#c8102e;color:#fff;font:600 17px Fredoka,Nunito,sans-serif;text-decoration:none}..vid:hover{background:#a50d26}.vid span{color:inherit!important}.svid small{font:400 13px Nunito,sans-serif;opacity:.85}
+.svid{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;padding:12px 16px;border-radius:12px;background:#c8102e;color:#fff;font:600 17px Alfa Slab One,Barlow,sans-serif;text-decoration:none}..vid:hover{background:#a50d26}.vid span{color:inherit!important}.svid small{font:400 13px Barlow,sans-serif;opacity:.85}
 .sv{font-style:normal;color:#c8102e;font-size:12px}
 .plink{color:inherit;text-decoration:none}.plink:hover{color:var(--blue2);text-decoration:underline}
 .blink{color:var(--blue2);text-decoration:none;font-weight:600}.blink:hover{text-decoration:underline}
 .bwrap{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:auto}
 .btable{width:100%;border-collapse:collapse;font-size:15px}
 .btable th{position:sticky;top:0;background:var(--card);text-align:left;border-bottom:1.5px solid var(--line);padding:0;z-index:1}
-.btable th button{all:unset;cursor:pointer;display:block;padding:10px 10px;font:600 13px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);white-space:nowrap}.btable th button.on{color:var(--ink)}.btable th button:hover{color:var(--blue2)}
+.btable th button{all:unset;cursor:pointer;display:block;padding:10px 10px;font:600 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);white-space:nowrap}.btable th button.on{color:var(--ink)}.btable th button:hover{color:var(--blue2)}
 .btable td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.btable tr:last-child td{border-bottom:0}
 .btable tbody tr{transition:background .4s}.btable tbody tr:hover{background:color-mix(in srgb,var(--blue2) 6%,transparent)}
 .btable .n{text-align:center;white-space:nowrap}.btable th.n button{text-align:center}
 .btable td.tp{width:44px;padding-right:0}.btable .tp .pic{display:block;width:40px;height:56px;border:0;padding:0;border-radius:4px;overflow:hidden;background:var(--line);cursor:zoom-in;position:relative}.btable .tp .pic img{width:100%;height:100%;object-fit:cover}.btable .tp .npic{display:none}
-.btable strong{font:600 16px Fredoka,sans-serif;color:var(--blue2);white-space:nowrap}
+.btable strong{font:600 16px Alfa Slab One,sans-serif;color:var(--blue2);white-space:nowrap}
 .btable .tact{white-space:nowrap;text-align:right}.btable .tact .info{margin:0 8px 0 0}
 .tchip{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--tbg,color-mix(in srgb,var(--blue2) 10%,transparent));color:var(--tfg,inherit);white-space:nowrap;text-decoration:none}a.tchip:hover{filter:brightness(1.12);text-decoration:underline}
 .tl2{color:inherit;text-decoration:none}.tl2:hover{color:var(--blue2);text-decoration:underline}
 .list li.tgroup a{color:inherit;text-decoration:none}.list li.tgroup a span{color:var(--mute);font-weight:400}.list li.tgroup a:hover{color:var(--blue2)}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--teambar,transparent)}
 /* Just added */
-.fresh{margin:0 0 22px}.fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.fhead h2{font:600 22px Fredoka,sans-serif;margin:0 0 10px}.fhead a{color:var(--blue2);font-weight:600;text-decoration:none;font-size:14px}
+.fresh{margin:0 0 22px}.fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.fhead h2{font:600 22px Alfa Slab One,sans-serif;margin:0 0 10px}.fhead a{color:var(--blue2);font-weight:600;text-decoration:none;font-size:14px}
 .frow{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .fcard{flex:none;width:132px;scroll-snap-align:start;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.fcard:hover{border-color:var(--blue2)}
-.fimg{aspect-ratio:5/7;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--line) 55%,transparent);display:grid;place-items:center;margin-bottom:4px}.fimg img{width:100%;height:100%;object-fit:contain}.fimg span{font:700 26px Fredoka,sans-serif;color:var(--mute)}
+.fimg{aspect-ratio:5/7;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--line) 55%,transparent);display:grid;place-items:center;margin-bottom:4px}.fimg img{width:100%;height:100%;object-fit:contain}.fimg span{font:700 26px Alfa Slab One,sans-serif;color:var(--mute)}
 .fcard b{font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.fcard > span{font-size:13px;color:var(--mute)}
 /* Footer */
 .sitefoot{background:#0e1530;color:#cfd6ec;margin-top:30px;font-size:15px}.sitefoot a{color:#fff}
-.fgrid{display:grid;gap:22px}.sitefoot h4{margin:0 0 6px;color:#fff;font:600 16px Fredoka,sans-serif}.sitefoot p{margin:0 0 8px;line-height:1.55}
-.fbrand{font:700 24px Fredoka,sans-serif;color:#fff;margin-bottom:6px}
+.fgrid{display:grid;gap:22px}.sitefoot h4{margin:0 0 6px;color:#fff;font:600 16px Alfa Slab One,sans-serif}.sitefoot p{margin:0 0 8px;line-height:1.55}
+.fbrand{font:700 24px Alfa Slab One,sans-serif;color:#fff;margin-bottom:6px}
 /* Showcase (star players) */
 .show{display:grid;gap:20px}
 .sstage{background:#0e1530;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .sbig{display:grid;place-items:center;min-height:min(70vh,520px)}
 .sbig .pic{border:0;padding:0;background:none;cursor:zoom-in;display:block;width:100%}
 .sbig img{display:block;margin:0 auto;max-width:100%;max-height:min(70vh,640px);object-fit:contain;border-radius:10px;box-shadow:0 18px 50px rgb(0 0 0/.45)}
-.snone{color:#5a6a9c;font:700 72px Fredoka,sans-serif;text-align:center;line-height:1}.snone small{display:block;font:600 15px Nunito,sans-serif;margin-top:8px}
+.snone{color:#5a6a9c;font:700 72px Alfa Slab One,sans-serif;text-align:center;line-height:1}.snone small{display:block;font:600 15px Barlow,sans-serif;margin-top:8px}
 .sthumbs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .sthumbs button{border:2px solid transparent;border-radius:8px;padding:2px;background:#1d2a5c;cursor:pointer;width:64px;height:88px}.sthumbs button[aria-pressed=true]{border-color:var(--yel)}
 .sthumbs img{width:100%;height:100%;object-fit:cover;border-radius:5px;display:block}
 .sdet{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px}
-.seyebrow{font:600 13px Nunito,sans-serif;color:#b26a00;text-transform:uppercase;letter-spacing:.06em}
-.sdet h2{font:600 26px Fredoka,sans-serif;margin:4px 0 10px;line-height:1.15}.sdet h2 span{color:var(--mute)}
-.sbuy{display:flex;align-items:center;gap:14px;margin-bottom:12px}.sbuy strong{font:600 32px Fredoka,sans-serif;color:var(--blue2)}.sbuy .add{min-height:42px;padding:0 20px;font-size:16px}
+.seyebrow{font:600 13px Barlow,sans-serif;color:#b26a00;text-transform:uppercase;letter-spacing:.06em}
+.sdet h2{font:600 26px Alfa Slab One,sans-serif;margin:4px 0 10px;line-height:1.15}.sdet h2 span{color:var(--mute)}
+.sbuy{display:flex;align-items:center;gap:14px;margin-bottom:12px}.sbuy strong{font:600 32px Alfa Slab One,sans-serif;color:var(--blue2)}.sbuy .add{min-height:42px;padding:0 20px;font-size:16px}
 .sdet dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:15px}.sdet dt{color:var(--mute)}.sdet dd{margin:0;font-weight:600}
 .snotes{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.snotes .ai{display:inline-flex;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--yel) 40%,transparent);margin-bottom:8px}.snotes ul{margin:0;padding-left:20px}
-.shead{font:600 18px Fredoka,sans-serif;margin:18px 0 8px}.shead span{color:var(--mute);font-weight:400}
+.shead{font:600 18px Alfa Slab One,sans-serif;margin:18px 0 8px}.shead span{color:var(--mute);font-weight:400}
 .slist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .slist button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);cursor:pointer}
 .slist button:hover{border-color:var(--blue2)}.slist button[aria-current=true]{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
-.sth{width:42px;height:58px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--line) 60%,transparent);flex:none;display:grid;place-items:center}.sth img{width:100%;height:100%;object-fit:cover}.sth i{font:700 13px Fredoka,sans-serif;font-style:normal;color:var(--mute)}
+.sth{width:42px;height:58px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--line) 60%,transparent);flex:none;display:grid;place-items:center}.sth img{width:100%;height:100%;object-fit:cover}.sth i{font:700 13px Alfa Slab One,sans-serif;font-style:normal;color:var(--mute)}
 .stx{flex:1;min-width:0;display:flex;flex-direction:column}.stx b{font-weight:700;font-size:15px}.stx small{color:var(--mute);font-size:13px}
-.slist strong{font:600 17px Fredoka,sans-serif;color:var(--blue2);white-space:nowrap}
+.slist strong{font:600 17px Alfa Slab One,sans-serif;color:var(--blue2);white-space:nowrap}
 @media(min-width:1000px){
   .show{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);align-items:start}
   .sstage{position:sticky;top:76px}
@@ -297,11 +301,11 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
   .wrap{max-width:1380px}
   .topbar{display:block;position:sticky;top:0;z-index:16;background:#0e1530;color:#fff;box-shadow:0 2px 12px rgb(5 10 30/.25)}
   .tin{max-width:1380px;margin:0 auto;padding:8px max(2vw,16px);display:flex;align-items:center;gap:18px}
-  .tlogo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 20px Fredoka,sans-serif;margin-right:6px}.tlogo > svg:not(.xs),.tlogo img.badge{width:40px!important;height:40px!important}.tlogo .xs{width:.95em!important;height:.95em!important}
+  .tlogo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 20px Alfa Slab One,sans-serif;margin-right:6px}.tlogo > svg:not(.xs),.tlogo img.badge{width:40px!important;height:40px!important}.tlogo .xs{width:.95em!important;height:.95em!important}
   .tl{color:#cfd6ec;text-decoration:none;font-weight:600}.tl:hover{color:#fff}
   #tq{flex:1;max-width:520px;margin-left:auto;font:inherit;font-size:15px;padding:9px 14px;border-radius:99px;border:0;background:#1d2a5c;color:#fff}#tq::placeholder{color:#9aa6cc}
-  .topbar kbd{font:600 12px Nunito,sans-serif;border:1px solid #3a4778;border-radius:5px;padding:1px 6px;color:#9aa6cc;margin-left:-10px}
-  .tcart{font:600 15px Fredoka,Nunito,sans-serif;background:var(--yel);color:#0e1530;border:0;border-radius:99px;padding:9px 16px;cursor:pointer}.tcart span{background:#0e1530;color:#fff;border-radius:99px;padding:0 8px;margin-left:4px;font-size:13px}
+  .topbar kbd{font:600 12px Barlow,sans-serif;border:1px solid #3a4778;border-radius:5px;padding:1px 6px;color:#9aa6cc;margin-left:-10px}
+  .tcart{font:600 15px Alfa Slab One,Barlow,sans-serif;background:var(--yel);color:#0e1530;border:0;border-radius:99px;padding:9px 16px;cursor:pointer}.tcart span{background:#0e1530;color:#fff;border-radius:99px;padding:0 8px;margin-left:4px;font-size:13px}
   .top .brand{display:none}
   .tools{display:none}
   .browse{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
@@ -320,6 +324,35 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
   body.docked .browse{grid-template-columns:210px minmax(0,1fr);gap:16px}
 }
 @media print{.topbar,.sitefoot{display:none!important}}
+/* Fonts: Faster One (racing) for your name/handle, Alfa Slab One (jersey/pennant) for headings, Barlow for text */
+body{font-synthesis:none}
+.brand span,.tlogo > span,.fbrand{font-family:"Faster One",cursive!important;font-weight:400!important;color:#ffd23f;text-shadow:3px 3px 0 #c8102e;letter-spacing:.02em}
+.brand span{font-size:30px}.fbrand{font-size:30px}.tlogo > span{font-size:28px;line-height:1}
+.blink{white-space:nowrap}.sdet dd .tpk{vertical-align:middle}
+.brand .xs,.tlogo .xs,.fbrand .xs{color:#fff!important;--xtape:#c8102e;filter:drop-shadow(2px 2px 0 #c8102e)!important}
+#title{text-shadow:4px 4px 0 #c8102e;letter-spacing:.01em}
+/* Team pucks */
+.tpk{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font-weight:600;white-space:nowrap}.tpk:hover span{color:var(--blue2);text-decoration:underline}
+.puck{flex:none;display:block;filter:drop-shadow(0 2px 2px rgb(0 0 0/.25))}
+.tpuck{display:inline-flex;vertical-align:middle;margin-right:22px}.tpuck .puck{filter:drop-shadow(0 8px 10px rgb(0 0 0/.55))}
+.bchk .puck{margin-right:-2px}
+@media(max-width:999px){.tpuck{display:none}}
+/* Theme: navy + one orange "buy" colour (Add, Cart, Checkout). Team pages swap in the team's colours. */
+:root{--cta:#ff6a13;--ctaText:#fff;--titleShadow:#ff6a13;--price:var(--ink)}
+.add{background:var(--cta);border-color:var(--cta);color:var(--ctaText);font-size:15px;min-height:38px;padding:0 18px}
+.add:hover:not(:disabled){filter:brightness(1.08)}
+.add.in{background:transparent;color:var(--cta)}
+a.add.view{background:var(--cta);color:var(--ctaText)}
+.tcart{background:#ff6a13!important;color:#fff!important}.tcart span{background:#fff!important;color:#ff6a13!important}
+.btable strong,.gend strong,.list .end strong,.sbuy strong,.slist strong{color:var(--price)}
+#title{text-shadow:4px 4px 0 var(--titleShadow)!important}
+.brand span,.tlogo > span,.fbrand{color:#ff7a1a!important;text-shadow:3px 3px 0 #8a1c0a!important}
+.brand .xs,.tlogo .xs,.fbrand .xs{filter:drop-shadow(2px 2px 0 #8a1c0a)!important}
+/* Cart docked on the right: drop the Set, # and Qty columns so Add always fits */
+body.docked .btable .c-set,body.docked .btable .c-num,body.docked .btable .c-qty{display:none}
+body.docked .btable td,body.docked .btable th button{padding-left:7px;padding-right:7px}
+body.docked .btable .tpk span{display:none}
+@media(max-width:1279px){body.docked .browse{grid-template-columns:minmax(0,1fr)}body.docked .bfilt{position:static;max-height:none}body.docked .bfilt summary{display:block}}
 </style>
 </head>
 <body>
@@ -391,7 +424,7 @@ const ONLINE_ART = `<defs><linearGradient id="olbg" x1="0" y1="0" x2="0" y2="1">
 <rect x="112" y="46" width="50" height="5" rx="2.5" fill="#1d2b55"/><rect x="112" y="55" width="36" height="4" rx="2" fill="#a9b6cf"/><rect x="112" y="62" width="42" height="4" rx="2" fill="#a9b6cf"/>
 <rect x="112" y="72" width="34" height="11" rx="5.5" fill="#2f6fd6"/><rect x="118" y="76" width="22" height="3" rx="1.5" fill="#fff"/>
 <path d="M52 96 h136 l-8 8 h-120z" fill="#c7d0e2"/><rect x="108" y="96" width="24" height="3" rx="1.5" fill="#9aa6bf"/>
-<g transform="rotate(14 192 66)"><path d="M176 50 h30 a3 3 0 0 1 3 3 v26 a3 3 0 0 1 -3 3 h-30 l-10 -16z" fill="#f2b632" stroke="#c48a10" stroke-width="1.5"/><circle cx="174" cy="66" r="3" fill="#fff" stroke="#c48a10" stroke-width="1.2"/><text x="192" y="71" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="14" fill="#1d2b55" text-anchor="middle">$</text></g>
+<g transform="rotate(14 192 66)"><path d="M176 50 h30 a3 3 0 0 1 3 3 v26 a3 3 0 0 1 -3 3 h-30 l-10 -16z" fill="#f2b632" stroke="#c48a10" stroke-width="1.5"/><circle cx="174" cy="66" r="3" fill="#fff" stroke="#c48a10" stroke-width="1.2"/><text x="192" y="71" font-family="Alfa Slab One,Barlow,sans-serif" font-weight="700" font-size="14" fill="#1d2b55" text-anchor="middle">$</text></g>
 <path d="M150 80 l0 16 l4 -4 l3 7 l3 -1.5 l-3 -7 l5.5 0z" fill="#fff" stroke="#1d2b55" stroke-width="1.5" stroke-linejoin="round"/>`;
 const MISC_ART = [
   // 0. a fanned hand of cards
@@ -446,14 +479,14 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 /* ---------------- logo ---------------- */
 const BRAND_TEXT = String(BRAND || "").trim();
 const initials = (BRAND_TEXT.match(/[A-Z0-9]/g) || BRAND_TEXT.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase().split("")).slice(0, 2).join("");
-const PUCK = `<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="29" rx="21" ry="12" fill="#0a0c10"/><rect x="3" y="19" width="42" height="10" fill="#0a0c10"/><ellipse cx="24" cy="19" rx="21" ry="12" fill="#22262f" stroke="#ffd23f" stroke-width="2.5"/><ellipse cx="18" cy="14" rx="9" ry="3" fill="#fff" opacity=".12"/><text x="24" y="24.5" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="15" fill="#fff" letter-spacing=".5">${initials.replace(/[<&]/g, "")}</text></svg>`;
+const PUCK = `<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="29" rx="21" ry="12" fill="#0a0c10"/><rect x="3" y="19" width="42" height="10" fill="#0a0c10"/><ellipse cx="24" cy="19" rx="21" ry="12" fill="#22262f" stroke="#ffd23f" stroke-width="2.5"/><ellipse cx="18" cy="14" rx="9" ry="3" fill="#fff" opacity=".12"/><text x="24" y="24.5" text-anchor="middle" font-family="Alfa Slab One, Barlow, sans-serif" font-weight="700" font-size="15" fill="#fff" letter-spacing=".5">${initials.replace(/[<&]/g, "")}</text></svg>`;
 const XSTICKS = `<svg class="xs" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 1.5 16 18q1.2 1.8 3.3 1.8h3" stroke-width="2.7"/><path d="M19.5 1.5 8 18q-1.2 1.8-3.3 1.8h-3" stroke-width="2.7"/></g><g stroke="var(--xtape,#0e1530)" stroke-width="1.1" stroke-linecap="round" opacity=".75"><path d="M18 19.8h3M6 19.8H3"/><path d="M5.6 4.4l1.6-1.1M18.4 4.4l-1.6-1.1"/></g></svg>`;
 function brandWords(){ return BRAND_TEXT.split("_").map(w => esc(w)).join(XSTICKS); }
 if (BRAND_TEXT){
   const a = $("#brand"); a.hidden = false; a.setAttribute("aria-label", BRAND_TEXT + " home");
   a.innerHTML = (LOGO_BADGE ? `<img class="badge" src="${esc(LOGO_BADGE)}" alt="">` : PUCK) + `<span>${brandWords()}</span>`;
   const bi = a.querySelector("img.badge"); if (bi) bi.onerror = () => { bi.outerHTML = PUCK; };   // file missing → built-in puck
-  document.title = BRAND_TEXT + " — Card inventory";
+  document.title = (HOME_TITLE || "Card inventory") + " | " + BRAND_TEXT;
   const ic = document.createElement("link"); ic.rel = "icon";
   ic.href = LOGO_BADGE || "data:image/svg+xml," + encodeURIComponent(PUCK.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')); document.head.appendChild(ic);
 }
@@ -524,8 +557,22 @@ document.addEventListener("click", e => {
 /* Team colours (background, text), used for team chips. First match wins. */
 const TEAM_COLORS = [["North Stars","#007A33","#FFC72C"],["Nordiques","#0057B8","#FFFFFF"],["Whalers","#00205B","#00A651"],["Thrashers","#5C88DA","#041E42"],["Coyotes","#8C2633","#E2D6B5"],["Ducks","#F47A38","#000000"],["Bruins","#FFB81C","#000000"],["Sabres","#003087","#FFB81C"],["Flames","#C8102E","#F1BE48"],["Hurricanes","#CE1126","#FFFFFF"],["Blackhawks","#CF0A2C","#FFFFFF"],["Avalanche","#6F263D","#FFFFFF"],["Blue Jackets","#002654","#FFFFFF"],["Stars","#006847","#FFFFFF"],["Red Wings","#CE1126","#FFFFFF"],["Oilers","#041E42","#FF4C00"],["Panthers","#C8102E","#FFFFFF"],["Kings","#111111","#A2AAAD"],["Wild","#154734","#EAAA00"],["Canadiens","#AF1E2D","#FFFFFF"],["Predators","#FFB81C","#041E42"],["Devils","#CE1126","#000000"],["Islanders","#00539B","#F47D30"],["Rangers","#0038A8","#FFFFFF"],["Senators","#000000","#C2912C"],["Flyers","#F74902","#000000"],["Penguins","#000000","#FCB514"],["Sharks","#006D75","#FFFFFF"],["Kraken","#001628","#99D9D9"],["Blues","#002F87","#FCB514"],["Lightning","#002868","#FFFFFF"],["Maple Leafs","#00205B","#FFFFFF"],["Utah","#6CACE4","#010101"],["Canucks","#00843D","#FFFFFF"],["Golden Knights","#B4975A","#333F42"],["Capitals","#041E42","#C8102E"],["Jets","#004C97","#FFFFFF"]];
 const teamColor = t => { const s = String(t || "").toLowerCase(); return TEAM_COLORS.find(([n]) => s.includes(n.toLowerCase())); };
-const tlink = (team, cls) => { if (!team) return ""; const c = teamColor(team);
-  return `<a class="tchip${cls ? " " + cls : ""}" href="?team=${encodeURIComponent(team)}"${c ? ` style="--tbg:${c[1]};--tfg:${c[2]}"` : ""}>${esc(team)}</a>`; };
+/* Team pucks: an original puck drawing with the team's short code on a label in its colours (no league logos). */
+const TEAM_ABBR = [["North Stars","MNS"],["Nordiques","QUE"],["Whalers","HFD"],["Thrashers","ATL"],["Coyotes","ARI"],["Ducks","ANA"],["Bruins","BOS"],["Sabres","BUF"],["Flames","CGY"],["Hurricanes","CAR"],["Blackhawks","CHI"],["Avalanche","COL"],["Blue Jackets","CBJ"],["Stars","DAL"],["Red Wings","DET"],["Oilers","EDM"],["Panthers","FLA"],["Kings","LAK"],["Wild","MIN"],["Canadiens","MTL"],["Predators","NSH"],["Devils","NJD"],["Islanders","NYI"],["Rangers","NYR"],["Senators","OTT"],["Flyers","PHI"],["Penguins","PIT"],["Sharks","SJS"],["Kraken","SEA"],["Blues","STL"],["Lightning","TBL"],["Maple Leafs","TOR"],["Utah","UTA"],["Canucks","VAN"],["Golden Knights","VGK"],["Capitals","WSH"],["Jets","WPG"]];
+const teamAbbr = t => { const s = String(t || "").toLowerCase(), m = TEAM_ABBR.find(([n]) => s.includes(n.toLowerCase()));
+  return m ? m[1] : String(t || "").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "?"; };
+const RIDGES = Array.from({ length: 23 }, (_, i) => `<line x1="${6 + i * 4}" y1="${(27 + Math.sin(i / 22 * Math.PI) * 2).toFixed(1)}" x2="${6 + i * 4}" y2="${(42 + Math.sin(i / 22 * Math.PI) * 16).toFixed(1)}"/>`).join("");
+function teamPuck(team, w){
+  const c = teamColor(team) || [0, "#5a6382", "#ffffff"], a = esc(teamAbbr(team)), h = Math.round(w * 0.66);
+  return `<svg class="puck" width="${w}" height="${h}" viewBox="0 0 100 66" aria-hidden="true">
+    <ellipse cx="50" cy="44" rx="46" ry="19" fill="#0b0b0b"/><rect x="4" y="25" width="92" height="19" fill="#0b0b0b"/>
+    <g stroke="#2e2e2e" stroke-width="1.1">${RIDGES}</g>
+    <ellipse cx="50" cy="25" rx="46" ry="19" fill="#1d1d1d"/><ellipse cx="44" cy="21" rx="34" ry="12" fill="#2a2a2a"/>
+    <ellipse cx="50" cy="25" rx="35" ry="13.5" fill="${c[1]}" stroke="${c[2]}" stroke-width="1.6"/>
+    <text x="50" y="31.5" text-anchor="middle" font-family="Alfa Slab One,serif" font-size="17" fill="${c[2]}" letter-spacing=".5" transform="translate(50 25) scale(1 .78) translate(-50 -25)">${a}</text>
+    <ellipse cx="38" cy="17" rx="14" ry="3.5" fill="#fff" opacity=".07"/></svg>`;
+}
+const tlink = (team, cls) => team ? `<a class="tpk${cls ? " " + cls : ""}" href="?team=${encodeURIComponent(team)}" title="All ${esc(team)} cards">${teamPuck(team, 48)}<span>${esc(team)}</span></a>` : "";
 const plink = (name, cls) => name ? `<a class="plink${cls ? " " + cls : ""}" href="?player=${encodeURIComponent(name)}">${esc(name)}</a>` : "";
 /* Column positions, found by header name. */
 function colIx(){
@@ -622,7 +669,7 @@ function browse(entries, ctx){
   // sidebar
   const tally = key => { const m = new Map(); for (const x of all){ const v = key(x); if (v) m.set(v, (m.get(v) || 0) + x.d.q); } return [...m].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })); };
   const teams = tally(x => x.d.team || (C.TM >= 0 ? "Other" : "")), years = tally(x => x.d.yr).reverse(), binsT = ctx.showBin ? tally(x => x.e.bin) : [];
-  const checks = (list, f, set) => list.map(([v, n]) => `<label class="bchk"><input type="checkbox" data-f="${f}" value="${esc(v)}"${set.has(v) ? " checked" : ""}><span>${esc(v)}</span><em>${n}</em></label>`).join("");
+  const checks = (list, f, set) => list.map(([v, n]) => `<label class="bchk"><input type="checkbox" data-f="${f}" value="${esc(v)}"${set.has(v) ? " checked" : ""}>${f === "team" && v !== "Other" ? teamPuck(v, 30) : ""}<span>${esc(v)}</span><em>${n}</em></label>`).join("");
   const anyF = BV.teams.size || BV.bins.size || BV.year || BV.min || BV.max || BV.photo || BV.video;
   const side = `<details class="bfilt"${wide ? " open" : ""}><summary>Filters${anyF ? " (on)" : ""}</summary><div class="bside">
     ${teams.length > 1 ? `<div class="bsec"><h4>Teams</h4><div class="blist">${checks(teams, "team", BV.teams)}</div></div>` : ""}
@@ -643,8 +690,8 @@ function browse(entries, ctx){
   const th = (k, label, cls) => `<th${cls ? ` class="${cls}"` : ""}><button type="button" data-sort="${k}"${s[0] === k ? ` class="on"` : ""}>${label}${s[0] === k ? (s[1] > 0 ? " ▲" : " ▼") : ""}</button></th>`;
   let body;
   if (!rows.length) body = `<div class="msg">No cards match. ${anyF ? `<button type="button" class="bclear" data-f="clear">Clear filters</button>` : ""}</div>`;
-  else if (mode === "table") body = `<div class="bwrap"><table class="btable"><thead><tr><th class="tp"></th>${th("player", "Player")}${C.TM >= 0 ? th("team", "Team") : ""}${th("year", "Year", "n")}${th("set", "Set")}${th("num", "#", "n")}${ctx.showBin ? th("bin", "Bin") : ""}${th("price", "Price", "n")}${th("qty", "Qty", "n")}<th></th></tr></thead><tbody>` +
-    rows.map(({ e, d }) => `<tr class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><td class="tp">${d.pic}</td><td><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b></td>${C.TM >= 0 ? `<td>${tlink(d.team)}</td>` : ""}<td class="n">${esc(d.yr)}</td><td>${esc(d.set)}</td><td class="n">${esc(d.num)}</td>${ctx.showBin ? `<td>${binA(e.bin)}</td>` : ""}<td class="n"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong></td><td class="n">${d.q > 1 ? `×${d.q}` : "1"}</td><td class="tact">${d.vid}${d.info}${d.addBtn}</td></tr>`).join("") + `</tbody></table></div>`;
+  else if (mode === "table") body = `<div class="bwrap"><table class="btable"><thead><tr><th class="tp"></th>${th("player", "Player")}${C.TM >= 0 ? th("team", "Team") : ""}${th("year", "Year", "n")}${th("set", "Set", "c-set")}${th("num", "#", "n c-num")}${ctx.showBin ? th("bin", "Bin") : ""}${th("price", "Price", "n")}${th("qty", "Qty", "n c-qty")}<th></th></tr></thead><tbody>` +
+    rows.map(({ e, d }) => `<tr class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><td class="tp">${d.pic}</td><td><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b></td>${C.TM >= 0 ? `<td>${tlink(d.team)}</td>` : ""}<td class="n">${esc(d.yr)}</td><td class="c-set">${esc(d.set)}</td><td class="n c-num">${esc(d.num)}</td>${ctx.showBin ? `<td>${binA(e.bin)}</td>` : ""}<td class="n"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong></td><td class="n c-qty">${d.q > 1 ? `×${d.q}` : "1"}</td><td class="tact">${d.vid}${d.info}${d.addBtn}</td></tr>`).join("") + `</tbody></table></div>`;
   else body = `<div class="bgrid">` + rows.map(({ e, d }) => `<div class="gcard bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><div class="gimg">${d.pic || `<div class="gnone">${esc(d.title.split(" ").map(w => w[0] || "").join("").slice(0, 3))}</div>`}</div>
       <div class="gb"><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b><span>${esc(d.yr)}${d.yr && d.team ? " · " : ""}${d.team ? `<a class="tl2" href="?team=${encodeURIComponent(d.team)}">${esc(d.team)}</a>` : ""}</span>${ctx.showBin ? `<span>${binA(e.bin)}</span>` : ""}
       <div class="gend"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}</div><div class="gact"><span>${d.info}${d.vid}</span>${d.addBtn}</div></div></div>`).join("") + `</div>`;
@@ -765,6 +812,7 @@ function freshStrip(){
 }
 function render(){
   const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin"), ws = words(q);
+  ["--cta", "--ctaText", "--titleShadow"].forEach(p => document.body.style.removeProperty(p));   // team pages set their own colours below
   if (binName !== null){
     const b = bins.find(x => x.name.toLowerCase() === binName.toLowerCase());
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
@@ -794,9 +842,14 @@ function render(){
     const name = all.length ? String(all[0].it[C.TM]).trim() : want;
     const n = all.reduce((a, x) => a + (qtyCol >= 0 ? parseInt(x.it[qtyCol]) || 1 : 1), 0), np = C.P >= 0 ? new Set(all.map(x => String(x.it[C.P] || "").trim()).filter(Boolean)).size : 0;
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
-    $("#title").textContent = name; $("#sub").textContent = all.length ? `${n} card${n === 1 ? "" : "s"}${np ? ` · ${np} player${np === 1 ? "" : "s"}` : ""}` : "";
+    $("#title").innerHTML = `<span class="tpuck">${teamPuck(name, 150)}</span>${esc(name)}`; $("#sub").textContent = all.length ? `${n} card${n === 1 ? "" : "s"}${np ? ` · ${np} player${np === 1 ? "" : "s"}` : ""}` : "";
     document.title = name + (BRAND ? " — " + BRAND : ""); stats(n);
     const tc = teamColor(name); document.querySelector(".top").style.setProperty("--teambar", tc ? tc[1] : "transparent");
+    if (tc){   // team colours on team pages: buy buttons and the title shadow
+      const bs = document.body.style; bs.setProperty("--cta", tc[1]); bs.setProperty("--ctaText", tc[2]);
+      const dark = (h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) < 60; })(tc[1]);
+      bs.setProperty("--titleShadow", dark ? (/^#f/i.test(tc[2]) ? `color-mix(in srgb, ${tc[1]} 45%, white)` : tc[2]) : tc[1]);
+    }
     $("#q").placeholder = `Filter ${name} cards…`;
     $("#out").innerHTML = !all.length ? `<div class="msg">No ${esc(want)} cards right now. <a href="?all">See all cards</a></div>`
       : !entries.length ? `<div class="msg">Nothing matches.</div>` : browse(entries, { key: "team:" + low, showBin: true });
@@ -832,6 +885,13 @@ function render(){
     $("#out").innerHTML = `<div class="labels">${bins.filter(b => !isEbay(b.name)).map(b => { const ex = isMisc(b.name) && MISC_LIST.length; const qr = `<img alt="QR code for ${esc(b.name)}" src="${qrImg(binURL(b.name), 340)}">`; return `<div class="lab${ex ? " wide" : ""}">${ex ? `<div class="labrow">${qr}<ul class="lablist">${MISC_LIST.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : qr}<div class="bn">${esc(b.name)}</div>${LOGO_FULL ? `<img class="lablogo" src="${esc(LOGO_FULL)}" alt="${esc(BRAND_TEXT)}" onerror="this.remove()">` : BRAND ? `<div class="who">${PUCK}<span>${brandWords()}</span></div>` : ""}</div>`; }).join("")}</div>`;
     return;
   }
+  // Home heading: the shop name on wide screens; phones keep the simple bin-list heading.
+  if (HOME_TITLE && WIDE.matches){
+    const prices = bins.flatMap(b => { const f = flatPrice(b.name); const C = colIx(); return b.items.map(it => { const v = C.PR >= 0 ? parseFloat(String(it[C.PR] || "").replace(/[^\d.]/g, "")) : NaN; return isNaN(v) ? f : v; }); }).filter(v => v != null && v > 0);
+    const min = prices.length ? Math.min(...prices) : null;
+    $("#title").textContent = HOME_TITLE;
+    $("#sub").textContent = min != null ? HOME_SUB.replace("{min}", money(min)) : HOME_SUB.replace(/\s*from \{min\}( and up)?/, "").replace("{min}", "");
+  } else { $("#title").textContent = "Card inventory"; $("#sub").textContent = SUBTITLE; }
   let html = "";
   if (ws.length){
     const hits = bins.flatMap(b => b.items.map((it, i) => ({ b, it, i })).filter(h => matches(h.it, ws)).map(h => ({ b: h.b, i: h.i, l: text(h.it) })));
