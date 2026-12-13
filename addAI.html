@@ -108,6 +108,7 @@ input.filled{border-color:var(--blue)}
 .res .q{font-weight:600;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:10px;font-weight:600;color:#fff;background:var(--ok);z-index:20;max-width:90vw;text-align:center}
 .toast.err{background:var(--red)}
+.bpr2{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}.bnote{color:var(--mute);font-size:13px;margin-top:-6px}
 .bhelp{font-size:15px;color:var(--mute);margin:4px 0 12px}.bhelp code,.bpair code{font-size:13px}
 .bset{display:grid;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px}
 .bpick{display:flex;gap:8px}.bpick .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:15px;color:var(--ink);margin:0}
@@ -185,7 +186,9 @@ input.filled{border-color:var(--blue)}
 <main id="batchView" class="hide">
   <p class="bhelp">Add a whole stack of scanned cards at once. Pick the scanner's pictures; fronts and backs are paired by name (<code>_b</code> = back, Epson FastFoto style). The AI reads each card, you check the list, then save them all.</p>
   <div class="bset">
-    <div><label for="bBin">Bin for these cards</label><input id="bBin" list="binList" placeholder="A1 - $3"></div>
+    <div class="bpr2"><div><label for="bBin">Bin for these cards</label><input id="bBin" list="binList" placeholder="A1 - $3"></div>
+      <div><label for="bPrice">Price for all</label><input id="bPrice" inputmode="decimal" placeholder="$ optional"></div></div>
+    <small class="bnote">The price for all goes on every card that doesn't have its own price. Type a price on a card to override it.</small>
     <div class="bpick">
       <label class="btn" for="bFiles">📁 Choose pictures</label>
       <label class="btn" for="bFolder">🗂 Choose folder</label>
@@ -607,6 +610,11 @@ function addFiles(list){
   const extra = cards.length - take.length;
   toast(`${take.length} card${take.length === 1 ? "" : "s"} added to the list` + (extra > 0 ? ` (${extra} left out: ${BMAX} at a time)` : "") + (skipped ? ` · ${skipped} non-picture file${skipped === 1 ? "" : "s"} skipped` : ""), extra > 0);
 }
+const allPrice = () => cleanPrice($("bPrice").value);
+$("bPrice").addEventListener("input", () => {
+  const ph = allPrice() ? `$${allPrice()} (all)` : "Price $";
+  document.querySelectorAll('#bList [data-k="Price"]').forEach(i => i.placeholder = ph);
+});
 $("bFiles").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("bFolder").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("bBin").value = store.get("bin") || "";
@@ -651,7 +659,7 @@ function rowHTML(r){
   const st = statusHTML(r);
   const inp = (k, ph, w, mode) => `<input data-k="${esc(k)}" aria-label="${esc(k)}" placeholder="${esc(ph)}"${w ? ` class="w"` : ""}${mode ? ` inputmode="${mode}"` : ""} value="${esc(r.f[k] || "")}">`;
   return `<div class="pics"><img alt="Front" src="${esc(r.prev)}">${r.prevB ? `<img class="bk" alt="Back" src="${esc(r.prevB)}">` : ""}</div>
-    <div class="bf">${inp("Player", "Player", 1)}${inp("Team", "Team", 1)}${inp("Year", "Year", 0, "numeric")}${inp("Card #", "Card #")}${inp("Set", "Set", 1)}${inp("Price", "Price $", 0, "decimal")}${inp("Qty", "Qty", 0, "numeric")}${inp("Notes", "Notes (RC, /99…)", 1)}<div class="fn w">${esc(r.name)}${r.back ? " + back" : ""}</div></div>
+    <div class="bf">${inp("Player", "Player", 1)}${inp("Team", "Team", 1)}${inp("Year", "Year", 0, "numeric")}${inp("Card #", "Card #")}${inp("Set", "Set", 1)}${inp("Price", allPrice() ? `$${allPrice()} (all)` : "Price $", 0, "decimal")}${inp("Qty", "Qty", 0, "numeric")}${inp("Notes", "Notes (RC, /99…)", 1)}<div class="fn w">${esc(r.name)}${r.back ? " + back" : ""}</div></div>
     <div class="bst">${st}</div>${r.st === "saved" || r.st === "saving" || r.st === "reading" ? "" : `<button type="button" class="bx" aria-label="Remove this card">×</button>`}`;
 }
 function drawRow(r){ const el = document.querySelector(`.brow[data-id="${r.id}"]`); if (!el) return drawBatch(); el.className = "brow" + (r.st === "saved" ? " saved" : "") + (r.dupOf ? " dup" : ""); el.innerHTML = rowHTML(r); bSummary(); }
@@ -721,7 +729,7 @@ $("bSave").onclick = async () => {
     const card = { Bin: bin }; for (const k of BF) card[k] = String(r.f[k] || "").trim();
     if (!card.Player && !card["Card #"] && !card.Notes){ r.st = "error"; r.stage = "save"; r.err = "Needs at least a player or card #"; bad++; drawRow(r); continue; }
     const dups = batch.filter(x => x.dupOf === r.id);
-    card.Qty = String(Math.max(1, parseInt(card.Qty) || 1) + dups.reduce((a, d) => a + Math.max(1, parseInt(d.f.Qty) || 1), 0)); card.Price = cleanPrice(card.Price);
+    card.Qty = String(Math.max(1, parseInt(card.Qty) || 1) + dups.reduce((a, d) => a + Math.max(1, parseInt(d.f.Qty) || 1), 0)); card.Price = cleanPrice(card.Price) || allPrice();
     const k = cardKey(card), ex = k && have.find(x => cardKey(x) === k);
     if (ex) for (const f of ["Year", "Set", "Player", "Card #"]) card[f] = String(ex[f] || "");   // spelled like the card already in the bin, so its Qty goes up
     r.st = "saving"; drawRow(r);
