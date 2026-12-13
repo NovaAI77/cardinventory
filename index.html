@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v6.1 (December 13, 2026) -->
+<!-- Card Bin Inventory v6.4 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -578,9 +578,11 @@ function toBins(csv){
     cols = keep.map(i => head[i]);
     qtyCol = keep.findIndex(i => /^(qty|quantity|count|#\s*of)/.test(low[i]));
     const map = new Map();
+    let rowNo = 0;
     for (const r of rows.slice(1)){
+      rowNo++;
       const name = r[bi]; if (!name) continue;
-      const item = keep.map(i => r[i] || "");
+      const item = keep.map(i => r[i] || ""); item.row = rowNo;   // sheet order: later rows were usually added later
       if (!item.some(Boolean)) continue;
       if (qtyCol >= 0 && /^0+$/.test(item[qtyCol])) continue;      // sold out: hide it
       const ph = pi >= 0 ? r[pi] || "" : "";
@@ -859,8 +861,13 @@ const matches = (it, ws) => { const t = text(it).toLowerCase().replace(/#/g, " "
 /* "Just added": newest cards (needs the Added column, which the scanner fills in for new cards). */
 function freshStrip(){
   const C = colIx(); if (C.AD < 0) return "";
-  const list = bins.flatMap(b => b.items.map((it, i) => ({ it, b, i }))).filter(x => /^\d{4}-\d\d-\d\d/.test(String(x.it[C.AD] || "")))
-    .sort((a, b) => String(b.it[C.AD]).localeCompare(String(a.it[C.AD]))).slice(0, 12);
+  // Newest first: date and time when the sheet has it ("2026-12-13 17:42"), then later rows first
+  const when = v => { const s = String(v || "").trim(); let m;
+    if ((m = s.match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d?):(\d\d))?/))) return Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+    if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d\d?):(\d\d))?/))) return Date.UTC(+m[3], m[1] - 1, +m[2], +(m[4] || 0), +(m[5] || 0));
+    return 0; };
+  const list = bins.flatMap(b => b.items.map((it, i) => ({ it, b, i, t: when(it[C.AD]) }))).filter(x => x.t)
+    .sort((a, b) => b.t - a.t || (b.it.row || 0) - (a.it.row || 0)).slice(0, 12);
   if (list.length < 3) return "";
   return `<section class="fresh"><div class="fhead"><h2>Just added</h2><a href="?all" data-fresh>See all cards →</a></div><div class="frow">${list.map(({ it, b, i }) => { const d = cardData(it, b.name, false, C, true);
     return `<a class="fcard" href="?bin=${encodeURIComponent(b.name)}&card=${i}"><div class="fimg">${d.photo ? `<img loading="lazy" alt="" src="${esc(d.photo.replace(/sz=w\d+/, "sz=w400"))}">` : `<span>${esc(d.title.split(" ").map(w => w[0] || "").join("").slice(0, 3))}</span>`}</div><b>${esc(d.title)}</b><span>${esc([d.yr, d.price || (d.each != null ? money(d.each) : "")].filter(Boolean).join(" · "))}</span></a>`; }).join("")}</div></section>`;

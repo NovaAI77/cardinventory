@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v6.3 (December 13, 2026) -->
+<!-- Card Bin Inventory v6.4 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -492,6 +492,9 @@ async function identify(){
       if (v || k !== "Notes"){ $(k).value = v; $(k).classList.toggle("filled", !!v); }
     }
     updateSoldLink(); $("ebayInfo").textContent = "";
+    if (/sizzle|highlight|qr code/i.test($("Set").value + " " + $("Notes").value)) Promise.all(vidJobs).then(() => {   // a QR card, but no link found
+      if (me === run && !$("Video").value.trim()) toast("Couldn't read the QR code. Take a closer, straight-on photo of the back (out of the toploader if it glares), or paste the link.", true);
+    });
     const c = j.confidence || "";
     $("status").innerHTML = `${c ? `<span class="conf ${esc(c)}">${esc(c)} confidence</span>` : ""} <span>${c === "high" && $("autoAdd").checked && $("Bin").value.trim() ? "" : "Check the fields, then add." + (!photos[1] && c !== "high" ? " A back photo can help." : "")}</span>`;
     if ($("ebayOn").checked) await lookupPrice(me);
@@ -569,14 +572,19 @@ function clearShot(i){
 });
 /* Highlight videos: cards like Upper Deck Sizzle Reel have a QR code that links to a clip (nhl.com/video/…).
    Read it from the photo and fill in the Video box. Uses the phone's built-in reader when there is one, otherwise jsqr.min.js. */
-const VIDEO_RE = /^https?:\/\/([a-z0-9-]+\.)*(nhl\.com\/([a-z-]+\/)?video\/|youtube\.com\/|youtu\.be\/|vimeo\.com\/)\S+$/i;
+const VIDEO_RE = /^https?:\/\/([a-z0-9-]+\.)*(nhl\.com\/([a-z-]+\/)?video\/|youtube\.com\/|youtu\.be\/|vimeo\.com\/|upperdeck\.com\/)\S+$/i;
 let qrLib = null;
+// jsqr.min.js next to this page; if it isn't there (not uploaded), the same file from a public copy.
 const loadQR = () => qrLib ??= new Promise((ok, bad) => {
   if (window.jsQR) return ok(window.jsQR);
-  const sc = document.createElement("script"); sc.src = "jsqr.min.js";
-  sc.onload = () => window.jsQR ? ok(window.jsQR) : bad(new Error("QR reader missing"));
-  sc.onerror = () => { qrLib = null; bad(new Error("QR reader missing")); };
-  document.head.appendChild(sc);
+  const srcs = ["jsqr.min.js", "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"];
+  const next = () => {
+    const src = srcs.shift(); if (!src){ qrLib = null; return bad(new Error("QR reader missing")); }
+    const sc = document.createElement("script"); sc.src = src;
+    sc.onload = () => window.jsQR ? ok(window.jsQR) : next(); sc.onerror = next;
+    document.head.appendChild(sc);
+  };
+  next();
 });
 async function findVideo(file){
   try {
@@ -585,22 +593,28 @@ async function findVideo(file){
       try { for (const x of await new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp)) if (VIDEO_RE.test(x.rawValue.trim())) return x.rawValue.trim(); } catch {}
     }
     const jsQR = await loadQR();
-    for (const max of [1600, 1000, 2600]){
-      const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
-      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-      const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bmp, 0, 0, c.width, c.height);
+    // Whole photo at a few sizes, then each quarter blown up (a QR code is small on a card back), then with extra contrast (glare, toploaders).
+    const W = bmp.width, H = bmp.height, tries = [];
+    for (const max of [1600, 1000, 2400]) tries.push({ sx: 0, sy: 0, sw: W, sh: H, max });
+    for (const [fx, fy] of [[0, 0], [.45, 0], [0, .45], [.45, .45]]) tries.push({ sx: W * fx, sy: H * fy, sw: W * .55, sh: H * .55, max: 1400 });
+    for (const contrast of [false, true]) for (const t of tries){
+      const k = Math.min(2.5, t.max / Math.max(t.sw, t.sh)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(t.sw * k)); c.height = Math.max(1, Math.round(t.sh * k));
+      const x = c.getContext("2d", { willReadFrequently: true });
+      if (contrast) x.filter = "grayscale(1) contrast(1.8)";
+      x.drawImage(bmp, t.sx, t.sy, t.sw, t.sh, 0, 0, c.width, c.height);
       const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "attemptBoth" });
       if (r && VIDEO_RE.test(r.data.trim())) return r.data.trim();
-      if (k === 1) break;
     }
   } catch {}
   return "";
 }
+let vidJobs = [];   // QR searches running for the current card's photos
 async function loadShot(i, f){
   try {
     photos[i] = await shrink(f);
     const want = photoSet;
-    findVideo(f).then(v => { if (v && want === photoSet && !$("Video").value.trim()){ $("Video").value = v; $("Video").classList.add("filled"); toast("▶ Highlight video found on the card"); } });
+    vidJobs.push(findVideo(f).then(v => { if (v && want === photoSet && !$("Video").value.trim()){ $("Video").value = v; $("Video").classList.add("filled"); toast("▶ Highlight video found on the card"); } }));
     const s = $("shot" + i); s.classList.add("has"); const im = s.querySelector("img"); im.src = photos[i].url; im.classList.remove("hide");
     s.querySelector("b").textContent = SHOT_RETAKE[i];
     return true;
@@ -616,7 +630,7 @@ $("camAll").addEventListener("change", async e => {
   if (front) identify();
 });
 function resetPhotos(){
-  run++; photoSet++; stopCount();
+  run++; photoSet++; vidJobs = []; stopCount();
   [0, 1, 2, 3].forEach(clearShot);
   $("status").innerHTML = "";
 }
@@ -1155,7 +1169,7 @@ $("eSave").onclick = async () => {
   if (!editing) return;
   const changes = Object.fromEntries(Object.entries(EF).map(([k, id]) => [k, $(id).value.trim()]));
   if (!changes.Bin) { $("eMsg").textContent = "A card needs a bin."; return; }
-  if (changes.Video && !/^https:\/\/\S+$/i.test(changes.Video)) { $("eMsg").textContent = "The video link should start with https://"; return; }
+  if (changes.Video && !/^https?:\/\/\S+$/i.test(changes.Video)) { $("eMsg").textContent = "The video link should start with https://"; return; }
   const match = Object.fromEntries(KEYS.map(k => [k, editing[k] || ""]));
   const photos = ePhotos.map(p => p.keep ? { keep: p.keep } : { data: p.data });
   $("eSave").disabled = true; $("eSave").textContent = ePhotos.some(p => p.data) ? "Uploading…" : "Saving…"; $("eMsg").textContent = "";
