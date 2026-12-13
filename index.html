@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.3 (December 12, 2026) -->
+<!-- Card Bin Inventory v5.4 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card Bin Inventory</title>
+<!-- Share previews (Facebook, Discord, texts…). Use your full site address. -->
+<meta name="description" content="Hockey card bins. Every bin and what's in it. No breaks, no gimmicks, real cards.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="No_Breakers">
+<meta property="og:title" content="No_Breakers — hockey card bins">
+<meta property="og:description" content="Every bin and what's in it. No breaks, no gimmicks, real cards.">
+<meta property="og:url" content="https://no-breakers.com/">
+<meta property="og:image" content="https://no-breakers.com/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <script>
@@ -30,6 +40,9 @@ const PAYPAL_ME = "nobreakers";
 const PAY_RIGHT_AWAY = false;
 /* Shown in the cart under "Email us for any questions". Leave "" to hide the email link. */
 const CONTACT_EMAIL = "vinnie@no-breakers.com";
+/* Footer text (leave "" to hide a line). */
+const ABOUT = "No breaks. No gimmicks. Real cards. Every card here is a real single you can see before you buy: no box breaks, no chasing hits, no hype. Just honest bins at fair prices.";
+const SHOWS = "";   // e.g. "Find me Saturdays at the Laval card show, table 12."
 /* Your handle / shop name, shown as a logo on every page and on the QR labels. Leave empty for none.
    An underscore is drawn as two crossed hockey sticks (a "no" X). */
 const BRAND = "No_Breakers";
@@ -189,6 +202,86 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 .cards tr:last-child td{border-bottom:0}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td,.stack .n{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 @media print{.top,.tools,.foot,.demo,.noprint{display:none!important}body{background:#fff}.band{padding:0}}
+/* ---------- browse view (All cards page; bin pages on wide screens) ---------- */
+.browse{display:block}
+.bfilt{background:var(--card);border:1.5px solid var(--line);border-radius:14px;margin-bottom:14px}
+.bfilt summary{cursor:pointer;padding:12px 16px;font:600 16px Fredoka,Nunito,sans-serif;list-style:none}.bfilt summary::-webkit-details-marker{display:none}
+.bfilt summary::after{content:"▾";float:right;color:var(--mute)}.bfilt[open] summary::after{content:"▴"}
+.bside{padding:4px 16px 14px;display:grid;gap:16px}
+.bsec h4{margin:0 0 6px;font:600 13px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.blist{display:grid;gap:2px;max-height:280px;overflow:auto;padding-right:4px}
+.bchk{display:flex;align-items:center;gap:9px;padding:4px 2px;margin:0;cursor:pointer;font-size:15px;font-weight:400;color:var(--ink)}.bchk input{width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:var(--blue2);flex:none}
+.bchk span{flex:1;min-width:0}.bchk em{font-style:normal;color:var(--mute);font-size:13px}
+.brange{display:flex;align-items:center;gap:8px}.brange input{width:100%;min-width:0}
+.bside select,.brange input,.bsort select{font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.bside select{width:100%}
+.bclear{justify-self:start;font:600 14px Fredoka,Nunito,sans-serif;border:0;background:none;color:var(--blue2);cursor:pointer;padding:4px 0;text-decoration:underline}
+.btool{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}.btool > span{flex:1;color:var(--mute)}.btool b{color:var(--ink)}
+.bsort{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--card);color:var(--ink);font:600 14px Nunito,sans-serif;padding:8px 12px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));gap:12px}
+.gcard{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:background .4s,border-color .2s}.gcard:hover{border-color:var(--blue2)}
+.gimg{aspect-ratio:5/6;background:color-mix(in srgb,var(--line) 55%,transparent);display:grid;place-items:center}
+.gimg .pic{width:100%;height:100%;border:0;padding:8px;background:none;cursor:zoom-in;position:relative}.gimg .pic img{width:100%;height:100%;object-fit:contain;display:block}
+.gimg .npic{position:absolute;right:8px;bottom:8px}
+.gnone{font:700 34px Fredoka,sans-serif;color:var(--mute);opacity:.6}
+.gb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}.gb b{font-weight:700;line-height:1.25}.gb > span{color:var(--mute);font-size:14px}
+.gend{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px}.gend strong{font:600 18px Fredoka,sans-serif;color:var(--blue2)}.gend em{font-style:normal;font-weight:600;font-size:13px;background:color-mix(in srgb,var(--yel) 45%,transparent);border-radius:99px;padding:1px 8px}
+.gact{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}.gact .info{margin:0}
+.bitem.flash{background:color-mix(in srgb,var(--yel) 35%,transparent)}
+.bmore{display:block;margin:16px auto;font:600 15px Fredoka,Nunito,sans-serif;padding:10px 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.blink{color:var(--blue2);text-decoration:none;font-weight:600}.blink:hover{text-decoration:underline}
+.bwrap{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:auto}
+.btable{width:100%;border-collapse:collapse;font-size:15px}
+.btable th{position:sticky;top:0;background:var(--card);text-align:left;border-bottom:1.5px solid var(--line);padding:0;z-index:1}
+.btable th button{all:unset;cursor:pointer;display:block;padding:10px 10px;font:600 13px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);white-space:nowrap}.btable th button.on{color:var(--ink)}.btable th button:hover{color:var(--blue2)}
+.btable td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.btable tr:last-child td{border-bottom:0}
+.btable tbody tr{transition:background .4s}.btable tbody tr:hover{background:color-mix(in srgb,var(--blue2) 6%,transparent)}
+.btable .n{text-align:center;white-space:nowrap}.btable th.n button{text-align:center}
+.btable td.tp{width:44px;padding-right:0}.btable .tp .pic{display:block;width:40px;height:56px;border:0;padding:0;border-radius:4px;overflow:hidden;background:var(--line);cursor:zoom-in;position:relative}.btable .tp .pic img{width:100%;height:100%;object-fit:cover}.btable .tp .npic{display:none}
+.btable strong{font:600 16px Fredoka,sans-serif;color:var(--blue2);white-space:nowrap}
+.btable .tact{white-space:nowrap;text-align:right}.btable .tact .info{margin:0 8px 0 0}
+.tchip{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--blue2) 10%,transparent);white-space:nowrap}
+.hov{position:fixed;left:0;top:0;z-index:30;width:240px;height:336px;pointer-events:none;background:var(--card);border-radius:12px;box-shadow:0 14px 40px rgb(5 10 30/.4);padding:8px}.hov img{width:100%;height:100%;object-fit:contain}.hov[hidden]{display:none}
+/* Just added */
+.fresh{margin:0 0 22px}.fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.fhead h2{font:600 22px Fredoka,sans-serif;margin:0 0 10px}.fhead a{color:var(--blue2);font-weight:600;text-decoration:none;font-size:14px}
+.frow{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.fcard{flex:none;width:132px;scroll-snap-align:start;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.fcard:hover{border-color:var(--blue2)}
+.fimg{aspect-ratio:5/7;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--line) 55%,transparent);display:grid;place-items:center;margin-bottom:4px}.fimg img{width:100%;height:100%;object-fit:contain}.fimg span{font:700 26px Fredoka,sans-serif;color:var(--mute)}
+.fcard b{font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.fcard > span{font-size:13px;color:var(--mute)}
+/* Footer */
+.sitefoot{background:#0e1530;color:#cfd6ec;margin-top:30px;font-size:15px}.sitefoot a{color:#fff}
+.fgrid{display:grid;gap:22px}.sitefoot h4{margin:0 0 6px;color:#fff;font:600 16px Fredoka,sans-serif}.sitefoot p{margin:0 0 8px;line-height:1.55}
+.fbrand{font:700 24px Fredoka,sans-serif;color:#fff;margin-bottom:6px}
+/* Top bar: wide screens only */
+.topbar{display:none}
+@media(min-width:1000px){
+  .wrap{max-width:1380px}
+  .topbar{display:block;position:sticky;top:0;z-index:16;background:#0e1530;color:#fff;box-shadow:0 2px 12px rgb(5 10 30/.25)}
+  .tin{max-width:1380px;margin:0 auto;padding:8px max(2vw,16px);display:flex;align-items:center;gap:18px}
+  .tlogo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 20px Fredoka,sans-serif;margin-right:6px}.tlogo > svg:not(.xs),.tlogo img.badge{width:40px!important;height:40px!important}.tlogo .xs{width:.95em!important;height:.95em!important}
+  .tl{color:#cfd6ec;text-decoration:none;font-weight:600}.tl:hover{color:#fff}
+  #tq{flex:1;max-width:520px;margin-left:auto;font:inherit;font-size:15px;padding:9px 14px;border-radius:99px;border:0;background:#1d2a5c;color:#fff}#tq::placeholder{color:#9aa6cc}
+  .topbar kbd{font:600 12px Nunito,sans-serif;border:1px solid #3a4778;border-radius:5px;padding:1px 6px;color:#9aa6cc;margin-left:-10px}
+  .tcart{font:600 15px Fredoka,Nunito,sans-serif;background:var(--yel);color:#0e1530;border:0;border-radius:99px;padding:9px 16px;cursor:pointer}.tcart span{background:#0e1530;color:#fff;border-radius:99px;padding:0 8px;margin-left:4px;font-size:13px}
+  .top .brand{display:none}
+  .tools{display:none}
+  .browse{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+  .bfilt{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;margin:0}.bfilt summary{display:none}.bside{padding:16px}
+  .btool{position:sticky;top:57px;z-index:3;background:var(--bg);padding:10px 0;margin:0}
+  .btable th{top:0}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  .fgrid{grid-template-columns:1.4fr 1fr 1fr}
+  /* Info opens as a side panel; the page stays usable, so clicking another card's Info just updates it. */
+  .ibox{background:transparent;pointer-events:none;display:flex;justify-content:flex-end;align-items:stretch;padding:0;top:57px}
+  .icard{pointer-events:auto;width:380px;max-height:none;height:100%;border-radius:0;border-left:1.5px solid var(--line);box-shadow:-10px 0 30px rgb(5 10 30/.18)}
+  /* Cart docked on the right while it has cards */
+  .cov.dock{background:none;pointer-events:none;top:57px;left:auto;width:340px}
+  .cov.dock .cpanel{pointer-events:auto;width:340px;border-left:1.5px solid var(--line);box-shadow:-10px 0 30px rgb(5 10 30/.12)}
+  body.docked .band,body.docked .sitefoot{padding-right:calc(340px + 2vw)}
+  body.docked .browse{grid-template-columns:210px minmax(0,1fr);gap:16px}
+}
+@media print{.topbar,.sitefoot,.hov{display:none!important}}
 </style>
 </head>
 <body>
@@ -202,7 +295,7 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
   </div>
 </div></header>
 <main class="band"><div class="wrap">
-  <div class="tools"><input id="q" type="search" placeholder="Search…" aria-label="Search"><a id="labLink" class="btn" href="?labels">QR labels</a></div>
+  <div class="tools"><input id="q" type="search" placeholder="Search…" aria-label="Search"><a id="allLink" class="btn" href="?all">All cards</a><a id="labLink" class="btn" href="?labels" hidden>QR labels</a></div>
   <div id="out"><div class="msg">Loading inventory…</div></div>
   <p class="foot" style="color:var(--mute)" id="foot"></p>
 </div></main>
@@ -388,13 +481,49 @@ document.addEventListener("click", e => {
   if (!t) teamPick.clear(); else teamPick.has(t) ? teamPick.delete(t) : teamPick.add(t);
   render();
 });
+/* Column positions, found by header name. */
+function colIx(){
+  const find = re => cols.findIndex(c => re.test(c.trim()));
+  const C = { P: find(/^(player|name|card name|subject)$/i), Y: find(/^year$/i), S: find(/^(set|brand|product)$/i),
+    N: find(/^(card ?#|no\.?|number|#)$/i), T: find(/^(notes?|details?)$/i), PR: find(/^(price|asking|ask|\$)$/i),
+    TM: find(/^team$/i), AD: find(/^(added|date added)$/i) };
+  C.used = new Set([C.P, C.Y, C.S, C.N, C.T, C.PR, qtyCol, C.TM, C.AD]);
+  return C;
+}
+/* Everything the pages need to show one card: text, price, photo button, Add button, Info button.
+   collect = this card is on screen, so its photos join the swipeable viewer (window.__deck). */
+function cardData(it, binName, collect, C, big){
+  const { P, Y, S, N, T, PR, TM, AD, used } = C;
+  const title = P >= 0 && it[P] ? it[P] : (it.find((v, i) => v && !used.has(i)) || it.find(Boolean) || "");
+  const meta = [S >= 0 && it[S], N >= 0 && it[N] && "#" + it[N], Y >= 0 && it[Y]].filter(Boolean);
+  const q = qtyCol >= 0 ? parseInt(it[qtyCol]) || 1 : 1;
+  const pv = PR >= 0 ? String(it[PR] || "").replace(/[^\d.]/g, "") : "";
+  const price = pv && !isNaN(parseFloat(pv)) ? "$" + (parseFloat(pv) % 1 ? parseFloat(pv).toFixed(2) : parseFloat(pv)) : "";
+  const n = (it.photos || []).length;
+  const src = it.photo && big ? it.photo.replace(/sz=w\d+/, "sz=w600") : it.photo;
+  const pic = it.photo ? `<button type="button" class="pic" data-ix="${collect ? window.__deck.length : -1}" data-photos="${esc(it.photos.join(" "))}" data-name="${esc(title)}" aria-label="${n > 1 ? n + " photos" : "Larger photo"} of ${esc(title)}"><img loading="lazy" alt="" src="${esc(src)}">${n > 1 ? `<span class="npic">${n}</span>` : ""}</button>` : "";
+  const flat = flatPrice(binName), each = price ? parseFloat(pv) : flat;
+  const free = Math.max(0, q - (it.held || 0));
+  const eb = isEbay(binName), lk = it.link || "";
+  const k = REQUEST_URL && free > 0 && !eb ? register(binName, it, { title, meta: meta.join(" · "), price: each, stock: free }) : null;
+  const inCart = k && cartQty(k);
+  const view = lk ? `<a class="add view" href="${esc(lk)}" target="_blank" rel="noopener" aria-label="View ${esc(title)} on ${/ebay\./i.test(lk) ? "eBay" : "the listing"}">${/ebay\./i.test(lk) ? "View on eBay" : "View"} ↗</a>` : "";
+  const addBtn = eb ? view : REQUEST_URL && !free ? `<span class="held">On hold</span>` : k ? `<button type="button" class="add${inCart ? " in" : ""}" data-k="${esc(k)}"${inCart >= free ? " disabled" : ""}>${inCart ? (free > 1 ? `In cart ${inCart}/${free}` : "In cart ✓") : "Add"}</button>` : "";
+  const note = T >= 0 ? String(it[T] || "").trim() : "";
+  // Everything except player + year lives behind ⓘ Info: set, number, price, stock, other columns, AI notes.
+  const det = [["Team", TM >= 0 && it[TM]], ["Set", S >= 0 && it[S]], ["Card #", N >= 0 && it[N]], ["Year", Y >= 0 && it[Y]], ["Bin", binName], ["Price", price || (flat != null ? "$" + flat : "")], ["In stock", q], ["Added", AD >= 0 && it[AD]]]
+    .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count)$/i.test(c)))
+    .filter(([, v]) => v !== false && v !== null && v !== undefined && String(v).trim() !== "");
+  const info = `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-det="${esc(JSON.stringify(det))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>`;
+  const yr = Y >= 0 && it[Y] ? it[Y] : "";
+  const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free && !eb, link: eb ? lk : "" }) - 1 : -1;
+  return { title, meta, yr, q, price, each, pic, addBtn, info, ix, bin: binName,
+    team: TM >= 0 ? String(it[TM] || "").trim() : "", set: S >= 0 ? it[S] || "" : "", num: N >= 0 ? it[N] || "" : "",
+    added: AD >= 0 ? String(it[AD] || "").trim() : "", photo: it.photo || "", card: it.__i };
+}
 function listView(items, binName, collect){
   if (collect) window.__deck = [];
-  const find = re => cols.findIndex(c => re.test(c.trim()));
-  const P = find(/^(player|name|card name|subject)$/i), Y = find(/^year$/i), S = find(/^(set|brand|product)$/i),
-        N = find(/^(card ?#|no\.?|number|#)$/i), T = find(/^(notes?|details?)$/i);
-  const PR = find(/^(price|asking|ask|\$)$/i), TM = find(/^team$/i);
-  const used = new Set([P, Y, S, N, T, PR, qtyCol, TM]);
+  const C = colIx(), { P, TM } = C;
   // Bin pages with a Team column: cards grouped by team (A–Z, "Other" last), with team buttons on top.
   const teamOf = it => (TM >= 0 && String(it[TM] || "").trim()) || "";
   const grouped = collect && TM >= 0 && items.some(teamOf);
@@ -413,31 +542,115 @@ function listView(items, binName, collect){
   return chips + `<ul class="sheet list">` + shown.map(it => {
     let head = "";
     if (grouped){ const t = teamOf(it) || "Other"; if (t !== lastTeam){ lastTeam = t; head = `<li class="tgroup" id="${slug(t)}">${esc(t)}</li>`; } }
-    const title = P >= 0 && it[P] ? it[P] : (it.find((v, i) => v && !used.has(i)) || it.find(Boolean) || "");
-    const meta = [S >= 0 && it[S], N >= 0 && it[N] && "#" + it[N], Y >= 0 && it[Y]].filter(Boolean);
-    const q = qtyCol >= 0 ? parseInt(it[qtyCol]) || 1 : 1;
-    const pv = PR >= 0 ? String(it[PR] || "").replace(/[^\d.]/g, "") : "";
-    const price = pv && !isNaN(parseFloat(pv)) ? "$" + (parseFloat(pv) % 1 ? parseFloat(pv).toFixed(2) : parseFloat(pv)) : "";
-    const n = (it.photos || []).length;
-    const pic = it.photo ? `<button type="button" class="pic" data-ix="${collect ? window.__deck.length : -1}" data-photos="${esc(it.photos.join(" "))}" data-name="${esc(title)}" aria-label="${n > 1 ? n + " photos" : "Larger photo"} of ${esc(title)}"><img loading="lazy" alt="" src="${esc(it.photo)}">${n > 1 ? `<span class="npic">${n}</span>` : ""}</button>` : "";
-    const flat = flatPrice(binName), each = price ? parseFloat(pv) : flat;
-    const free = Math.max(0, q - (it.held || 0));
-    const eb = isEbay(binName), lk = it.link || "";
-    const k = REQUEST_URL && free > 0 && !eb ? register(binName, it, { title, meta: meta.join(" · "), price: each, stock: free }) : null;
-    const inCart = k && cartQty(k);
-    const view = lk ? `<a class="add view" href="${esc(lk)}" target="_blank" rel="noopener" aria-label="View ${esc(title)} on ${/ebay\./i.test(lk) ? "eBay" : "the listing"}">${/ebay\./i.test(lk) ? "View on eBay" : "View"} ↗</a>` : "";
-    const addBtn = eb ? view : REQUEST_URL && !free ? `<span class="held">On hold</span>` : k ? `<button type="button" class="add${inCart ? " in" : ""}" data-k="${esc(k)}"${inCart >= free ? " disabled" : ""}>${inCart ? (free > 1 ? `In cart ${inCart}/${free}` : "In cart ✓") : "Add"}</button>` : "";
-    const note = T >= 0 ? String(it[T] || "").trim() : "";
-    // Everything except player + year lives behind ⓘ Info: set, number, price, stock, other columns, AI notes.
-    const det = [["Team", TM >= 0 && it[TM]], ["Set", S >= 0 && it[S]], ["Card #", N >= 0 && it[N]], ["Year", Y >= 0 && it[Y]], ["Bin", binName], ["Price", price || (flat != null ? "$" + flat : "")], ["In stock", q]]
-      .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count)$/i.test(c)))
-      .filter(([, v]) => v !== false && v !== null && v !== undefined && String(v).trim() !== "");
-    const info = `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-det="${esc(JSON.stringify(det))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>`;
-    const yr = Y >= 0 && it[Y] ? it[Y] : "";
-    const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free && !eb, link: eb ? lk : "" }) - 1 : -1;
-    return head + `<li data-ix="${ix}" data-card="${it.__i ?? ""}"${it.photo ? ' class="hasPic"' : ""}>${pic}<div class="txt"><b>${esc(title)}</b>${yr ? `<span> · ${esc(yr)}</span>` : ""}${info}</div><span class="end">${price ? `<strong>${esc(price)}</strong>` : ""}${q > 1 ? `<em>×${q}</em>` : ""}${addBtn}</span></li>`;
+    const d = cardData(it, binName, collect, C);
+    return head + `<li class="bitem${it.photo ? " hasPic" : ""}" data-ix="${d.ix}" data-card="${it.__i ?? ""}">${d.pic}<div class="txt"><b>${esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.info}</div><span class="end">${d.price ? `<strong>${esc(d.price)}</strong>` : ""}${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
+/* ---------------- browse view: filters + sortable table / photo grid ----------------
+   Used for bin pages on wide screens and for the "All cards" page (?all) on every screen. */
+const WIDE = matchMedia("(min-width: 1000px)");
+const BV = { key: null, teams: new Set(), bins: new Set(), year: "", min: "", max: "", photo: false, sort: "player", dir: 1, limit: 60,
+  mode: (() => { try { return localStorage.getItem("bv_mode") || "table"; } catch { return "table"; } })() };
+function bvReset(key){ Object.assign(BV, { key, year: "", min: "", max: "", photo: false, sort: "player", dir: 1, limit: 60 }); BV.teams.clear(); BV.bins.clear(); }
+const SORTS = { player: "Player A–Z", priceUp: "Price: low to high", priceDown: "Price: high to low", year: "Year: newest first", added: "Newest added", team: "Team" };
+function browse(entries, ctx){
+  if (BV.key !== ctx.key) bvReset(ctx.key);
+  window.__deck = [];
+  const C = colIx(), wide = WIDE.matches, mode = wide ? BV.mode : "grid";
+  const all = entries.map(e => ({ e, d: cardData(e.it, e.bin, false, C) }));
+  // filter
+  const lo = parseFloat(BV.min), hi = parseFloat(BV.max);
+  const shown = all.filter(({ e, d }) =>
+    (!BV.teams.size || BV.teams.has(d.team || "Other")) && (!BV.bins.size || BV.bins.has(e.bin)) &&
+    (!BV.year || d.yr === BV.year) && (!BV.photo || d.photo) &&
+    (isNaN(lo) || (d.each != null && d.each >= lo)) && (isNaN(hi) || (d.each != null && d.each <= hi)));
+  // sort
+  const by = { player: x => x.d.title.toLowerCase(), team: x => (x.d.team || "~").toLowerCase(), set: x => String(x.d.set).toLowerCase(),
+    num: x => parseFloat(String(x.d.num).replace(/[^\d.]/g, "")) || 0, bin: x => x.e.bin.toLowerCase(), qty: x => x.d.q,
+    year: x => parseInt(x.d.yr) || 0, added: x => x.d.added || "", price: x => x.d.each ?? Infinity };
+  const s = BV.sort === "priceUp" ? ["price", 1] : BV.sort === "priceDown" ? ["price", -1] : BV.sort === "year" ? ["year", -1] : BV.sort === "added" ? ["added", -1] : [BV.sort, BV.dir];
+  const f = by[s[0]] || by.player;
+  shown.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * s[1] || by.player(a).localeCompare(by.player(b)); });
+  if (s[0] === "price" && s[1] < 0) shown.sort((a, b) => (a.d.each == null) - (b.d.each == null));   // unpriced last either way
+  // sidebar
+  const tally = key => { const m = new Map(); for (const x of all){ const v = key(x); if (v) m.set(v, (m.get(v) || 0) + x.d.q); } return [...m].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })); };
+  const teams = tally(x => x.d.team || (C.TM >= 0 ? "Other" : "")), years = tally(x => x.d.yr).reverse(), binsT = ctx.showBin ? tally(x => x.e.bin) : [];
+  const checks = (list, f, set) => list.map(([v, n]) => `<label class="bchk"><input type="checkbox" data-f="${f}" value="${esc(v)}"${set.has(v) ? " checked" : ""}><span>${esc(v)}</span><em>${n}</em></label>`).join("");
+  const anyF = BV.teams.size || BV.bins.size || BV.year || BV.min || BV.max || BV.photo;
+  const side = `<details class="bfilt"${wide ? " open" : ""}><summary>Filters${anyF ? " (on)" : ""}</summary><div class="bside">
+    ${teams.length > 1 ? `<div class="bsec"><h4>Teams</h4><div class="blist">${checks(teams, "team", BV.teams)}</div></div>` : ""}
+    <div class="bsec"><h4>Price</h4><div class="brange"><input data-f="min" inputmode="decimal" placeholder="$ min" value="${esc(BV.min)}"><span>–</span><input data-f="max" inputmode="decimal" placeholder="$ max" value="${esc(BV.max)}"></div></div>
+    ${years.length > 1 ? `<div class="bsec"><h4>Year</h4><select data-f="year"><option value="">Any year</option>${years.map(([y, n]) => `<option${BV.year === y ? " selected" : ""} value="${esc(y)}">${esc(y)} (${n})</option>`).join("")}</select></div>` : ""}
+    <div class="bsec"><label class="bchk"><input type="checkbox" data-f="photo"${BV.photo ? " checked" : ""}><span>Has a photo</span></label></div>
+    ${binsT.length > 1 ? `<div class="bsec"><h4>Bins</h4><div class="blist">${checks(binsT, "bin", BV.bins)}</div></div>` : ""}
+    ${anyF ? `<button type="button" class="bclear" data-f="clear">Clear filters</button>` : ""}
+  </div></details>`;
+  // toolbar
+  const n = shown.reduce((a, x) => a + x.d.q, 0);
+  const tool = `<div class="btool"><span><b>${n}</b> card${n === 1 ? "" : "s"}${anyF ? " match" : ""}</span>
+    <label class="bsort">Sort <select data-f="sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}"${BV.sort === k ? " selected" : ""}>${v}</option>`).join("")}${!SORTS[BV.sort] ? `<option selected value="${BV.sort}">${esc(BV.sort[0].toUpperCase() + BV.sort.slice(1))}</option>` : ""}</select></label>
+    ${wide ? `<div class="seg" role="group" aria-label="View"><button type="button" data-mode="table" aria-pressed="${mode === "table"}">☰ List</button><button type="button" data-mode="grid" aria-pressed="${mode === "grid"}">▦ Grid</button></div>` : ""}</div>`;
+  const page = shown.slice(0, BV.limit), C2 = C;
+  const rows = page.map(({ e, d: d0 }) => ({ e, d: cardData(e.it, e.bin, true, C2, mode === "grid") }));
+  const binA = b => `<a class="blink" href="?bin=${encodeURIComponent(b)}">${esc(b)}</a>`;
+  const th = (k, label, cls) => `<th${cls ? ` class="${cls}"` : ""}><button type="button" data-sort="${k}"${s[0] === k ? ` class="on"` : ""}>${label}${s[0] === k ? (s[1] > 0 ? " ▲" : " ▼") : ""}</button></th>`;
+  let body;
+  if (!rows.length) body = `<div class="msg">No cards match. ${anyF ? `<button type="button" class="bclear" data-f="clear">Clear filters</button>` : ""}</div>`;
+  else if (mode === "table") body = `<div class="bwrap"><table class="btable"><thead><tr><th class="tp"></th>${th("player", "Player")}${C.TM >= 0 ? th("team", "Team") : ""}${th("year", "Year", "n")}${th("set", "Set")}${th("num", "#", "n")}${ctx.showBin ? th("bin", "Bin") : ""}${th("price", "Price", "n")}${th("qty", "Qty", "n")}<th></th></tr></thead><tbody>` +
+    rows.map(({ e, d }) => `<tr class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"${d.photo ? ` data-hover="${esc(d.photo.replace(/sz=w\d+/, "sz=w600"))}"` : ""}><td class="tp">${d.pic}</td><td><b>${esc(d.title)}</b></td>${C.TM >= 0 ? `<td>${d.team ? `<span class="tchip">${esc(d.team)}</span>` : ""}</td>` : ""}<td class="n">${esc(d.yr)}</td><td>${esc(d.set)}</td><td class="n">${esc(d.num)}</td>${ctx.showBin ? `<td>${binA(e.bin)}</td>` : ""}<td class="n"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong></td><td class="n">${d.q > 1 ? `×${d.q}` : "1"}</td><td class="tact">${d.info}${d.addBtn}</td></tr>`).join("") + `</tbody></table></div>`;
+  else body = `<div class="bgrid">` + rows.map(({ e, d }) => `<div class="gcard bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><div class="gimg">${d.pic || `<div class="gnone">${esc(d.title.split(" ").map(w => w[0] || "").join("").slice(0, 3))}</div>`}</div>
+      <div class="gb"><b>${esc(d.title)}</b><span>${esc([d.yr, d.team].filter(Boolean).join(" · "))}</span>${ctx.showBin ? `<span>${binA(e.bin)}</span>` : ""}
+      <div class="gend"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}</div><div class="gact">${d.info}${d.addBtn}</div></div></div>`).join("") + `</div>`;
+  const more = shown.length > page.length ? `<button type="button" class="bmore" data-f="more">Show more (${shown.length - page.length} left)</button>` : "";
+  return `<div class="browse">${side}<div class="bmain">${tool}${body}${more}</div></div>`;
+}
+/* Filter / sort / view controls */
+function bvChanged(focusSel){
+  BV.limit = 60; render();
+  if (focusSel){ const el = document.querySelector(focusSel); if (el){ el.focus(); if (el.setSelectionRange && el.type !== "checkbox") { const v = el.value.length; try { el.setSelectionRange(v, v); } catch {} } } }
+}
+let bvT = null;
+$("#out").addEventListener("input", e => {
+  const el = e.target.closest(".browse [data-f]"); if (!el) return;
+  const f = el.dataset.f;
+  if (f === "min" || f === "max"){ BV[f] = el.value.replace(/[^\d.]/g, ""); clearTimeout(bvT); bvT = setTimeout(() => bvChanged(`.browse [data-f="${f}"]`), 350); }
+});
+$("#out").addEventListener("change", e => {
+  const el = e.target.closest(".browse [data-f]"); if (!el) return;
+  const f = el.dataset.f;
+  if (f === "team" || f === "bin"){ const set = f === "team" ? BV.teams : BV.bins; el.checked ? set.add(el.value) : set.delete(el.value); bvChanged(`.browse [data-f="${f}"][value="${CSS.escape(el.value)}"]`); }
+  else if (f === "year"){ BV.year = el.value; bvChanged(); }
+  else if (f === "photo"){ BV.photo = el.checked; bvChanged(); }
+  else if (f === "sort"){ BV.sort = el.value; BV.dir = 1; bvChanged(); }
+});
+$("#out").addEventListener("click", e => {
+  const c = e.target.closest(".browse [data-f=clear]");
+  if (c){ const k = BV.key; bvReset(k); return bvChanged(); }
+  const m = e.target.closest(".browse [data-f=more]");
+  if (m){ BV.limit += 60; const y = scrollY; render(); scrollTo(0, y); return; }
+  const v = e.target.closest(".browse [data-mode]");
+  if (v){ BV.mode = v.dataset.mode; try { localStorage.setItem("bv_mode", BV.mode); } catch {} return render(); }
+  const h = e.target.closest(".browse [data-sort]");
+  if (h){ const k = h.dataset.sort; if (BV.sort === k) BV.dir = -BV.dir; else { BV.sort = k; BV.dir = k === "price" || k === "year" || k === "added" || k === "qty" ? (k === "price" ? 1 : -1) : 1; } return bvChanged(); }
+});
+/* Keep loading as you scroll down (big inventories) */
+const moreObs = "IntersectionObserver" in window ? new IntersectionObserver(es => { for (const x of es) if (x.isIntersecting) x.target.click(); }, { rootMargin: "400px" }) : null;
+new MutationObserver(() => { const b = document.querySelector(".bmore"); if (b && moreObs) moreObs.observe(b); }).observe($("#out"), { childList: true });
+/* Hover a table row: bigger photo pops up (mouse only) */
+const hov = document.createElement("div"); hov.className = "hov"; hov.hidden = true; hov.innerHTML = "<img alt=''>"; document.body.appendChild(hov);
+$("#out").addEventListener("mouseover", e => {
+  const r = e.target.closest("tr[data-hover]");
+  if (!r || !matchMedia("(hover: hover)").matches){ hov.hidden = true; return; }
+  const src = r.dataset.hover; if (hov.dataset.src !== src){ hov.dataset.src = src; hov.firstChild.src = src; }
+  hov.hidden = false;
+});
+$("#out").addEventListener("mousemove", e => {
+  if (hov.hidden) return;
+  const w = 240, h = 336, x = e.clientX + 24 + w > innerWidth ? e.clientX - w - 24 : e.clientX + 24, y = Math.min(innerHeight - h - 12, Math.max(12, e.clientY - h / 2));
+  hov.style.transform = `translate(${x}px, ${y}px)`;
+});
+$("#out").addEventListener("mouseleave", () => { hov.hidden = true; });
+$("#out").addEventListener("mouseout", e => { if (e.target.closest("tr[data-hover]") && !e.relatedTarget?.closest?.("tr[data-hover]")) hov.hidden = true; });
 function table(items){
   return `<div style="overflow-x:auto"><table class="cards stack"><thead><tr>${cols.map((c, i) => `<th${numCol(i) ? ' class="n"' : ""}>${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
     items.map(it => `<tr>${it.map((v, i) => `<td data-l="${esc(cols[i])}"${numCol(i) ? ' class="n"' : ""}>${esc(v)}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
@@ -455,11 +668,20 @@ const stats = (n, b) => $("#stats").innerHTML = (b != null ? `<div class="stat">
 /* Search: every word has to appear somewhere on the card, in any order ("hutson 133", "ice rc 2024"). # and * are ignored. */
 const words = q => q.replace(/[#*]/g, " ").split(/\s+/).filter(Boolean);
 const matches = (it, ws) => { const t = text(it).toLowerCase().replace(/#/g, " "); return ws.every(w => t.includes(w)); };
+/* "Just added": newest cards (needs the Added column, which the scanner fills in for new cards). */
+function freshStrip(){
+  const C = colIx(); if (C.AD < 0) return "";
+  const list = bins.flatMap(b => b.items.map((it, i) => ({ it, b, i }))).filter(x => /^\d{4}-\d\d-\d\d/.test(String(x.it[C.AD] || "")))
+    .sort((a, b) => String(b.it[C.AD]).localeCompare(String(a.it[C.AD]))).slice(0, 12);
+  if (list.length < 3) return "";
+  return `<section class="fresh"><div class="fhead"><h2>Just added</h2><a href="?all" data-fresh>See all cards →</a></div><div class="frow">${list.map(({ it, b, i }) => { const d = cardData(it, b.name, false, C, true);
+    return `<a class="fcard" href="?bin=${encodeURIComponent(b.name)}&card=${i}"><div class="fimg">${d.photo ? `<img loading="lazy" alt="" src="${esc(d.photo.replace(/sz=w\d+/, "sz=w400"))}">` : `<span>${esc(d.title.split(" ").map(w => w[0] || "").join("").slice(0, 3))}</span>`}</div><b>${esc(d.title)}</b><span>${esc([d.yr, d.price || (d.each != null ? money(d.each) : "")].filter(Boolean).join(" · "))}</span></a>`; }).join("")}</div></section>`;
+}
 function render(){
   const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin"), ws = words(q);
   if (binName !== null){
     const b = bins.find(x => x.name.toLowerCase() === binName.toLowerCase());
-    $("#crumb").hidden = false; $("#labLink").hidden = true;
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
     if (!b){ $("#title").textContent = binName; $("#sub").textContent = ""; $("#out").innerHTML = `<div class="msg">No bin with that name.</div>`; return; }
     document.title = b.name + (BRAND ? " — " + BRAND : " — Card Bin"); $("#title").textContent = b.name; $("#sub").textContent = isEbay(b.name) ? "Listed on eBay — tap View to see the listing and buy there" : "Contents"; stats(count(b.items));
     $("#q").placeholder = "Filter this bin…";
@@ -467,18 +689,28 @@ function render(){
     const list = b.items.filter(it => !ws.length || matches(it, ws));
     const bi = bins.indexOf(b), prev = bins.at(bi - 1), next = bins.at((bi + 1) % bins.length);
     const nav = bins.length > 1 ? `<nav class="binnav" aria-label="Other bins"><a href="?bin=${encodeURIComponent(prev.name)}" data-go="prev"><small>Previous bin</small>‹ ${esc(prev.name)}</a><a href="?bin=${encodeURIComponent(next.name)}" data-go="next"><small>Next bin</small>${esc(next.name)} ›</a></nav>` : "";
-    $("#out").innerHTML = (list.length ? listView(list, b.name, true)
-      : `<div class="msg">${b.items.length ? "Nothing matches." : "This bin is empty."}</div>`) + nav;
-    const want = params.get("card");                 // came from a search result: jump to that card once
+    const want = params.get("card"), key = "bin:" + b.name;   // want = came from a search result: jump to that card once
+    if (want !== null && !render.jumped && WIDE.matches){ bvReset(key); BV.limit = 1e9; }
+    $("#out").innerHTML = (!list.length ? `<div class="msg">${b.items.length ? "Nothing matches." : "This bin is empty."}</div>`
+      : WIDE.matches ? browse(list.map(it => ({ it, bin: b.name })), { key, showBin: false })
+      : listView(list, b.name, true)) + nav;
     if (want !== null && !render.jumped){ render.jumped = true;
-      const li = document.querySelector(`.list li[data-card="${CSS.escape(want)}"]`);
+      const li = document.querySelector(`.bitem[data-card="${CSS.escape(want)}"]`);
       if (li) setTimeout(() => { li.scrollIntoView({ block: "center", behavior: "smooth" }); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 2500); }, 60);
     }
     return;
   }
   const total = bins.reduce((a, b) => a + count(b.items), 0); stats(total, bins.length);
+  if (params.has("all")){
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#title").textContent = "All cards"; $("#sub").textContent = "Every card in every bin. Filter, sort and add to your cart.";
+    document.title = "All cards" + (BRAND ? " — " + BRAND : "");
+    $("#q").placeholder = "Search all cards…";
+    const entries = bins.flatMap(b => b.items.map((it, i) => { it.__i = i; return { it, bin: b.name }; })).filter(x => !ws.length || matches(x.it, ws));
+    $("#out").innerHTML = entries.length || !ws.length ? browse(entries, { key: "all", showBin: true }) : `<div class="msg">Nothing matches “${esc(q)}”.</div>`;
+    return;
+  }
   if (params.has("labels")){
-    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#title").textContent = "QR labels"; $("#sub").textContent = "Print this page (Ctrl/Cmd+P) and tape each label to its bin.";
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#title").textContent = "QR labels"; $("#sub").textContent = "Print this page (Ctrl/Cmd+P) and tape each label to its bin.";
     $("#out").innerHTML = `<div class="labels">${bins.filter(b => !isEbay(b.name)).map(b => { const ex = isMisc(b.name) && MISC_LIST.length; const qr = `<img alt="QR code for ${esc(b.name)}" src="${qrImg(binURL(b.name), 340)}">`; return `<div class="lab${ex ? " wide" : ""}">${ex ? `<div class="labrow">${qr}<ul class="lablist">${MISC_LIST.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : qr}<div class="bn">${esc(b.name)}</div>${LOGO_FULL ? `<img class="lablogo" src="${esc(LOGO_FULL)}" alt="${esc(BRAND_TEXT)}" onerror="this.remove()">` : BRAND ? `<div class="who">${PUCK}<span>${brandWords()}</span></div>` : ""}</div>`; }).join("")}</div>`;
     return;
   }
@@ -487,12 +719,14 @@ function render(){
     const hits = bins.flatMap(b => b.items.map((it, i) => ({ b, it, i })).filter(h => matches(h.it, ws)).map(h => ({ b: h.b, i: h.i, l: text(h.it) })));
     html += `<p style="color:var(--mute)">${hits.length} match${hits.length === 1 ? "" : "es"}</p>` + (hits.length ? `<div class="hits">${hits.slice(0, 300).map(h => `<div><a class="hit" href="?bin=${encodeURIComponent(h.b.name)}&card=${h.i}">${esc(h.l)}</a><a href="?bin=${encodeURIComponent(h.b.name)}">${esc(h.b.name)}</a></div>`).join("")}</div>` : "");
   }
+  if (!ws.length) html += freshStrip();
   const pics = (window.__pics ??= artFor(bins.map(b => b.name)));
   html += bins.length ? `<div class="grid">${bins.map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
   $("#out").innerHTML = html;
 }
 
 $("#q").addEventListener("input", render);
+const _render = render; render = function(){ _render(); if (typeof syncSearch === "function") syncSearch(); if (docked() && !cov.hidden && panel.querySelector(".citems")) drawCart(); };
 /* Show the larger photo inside the page, so phones don't hand it to the Google Drive app. */
 const zoom = document.createElement("div"); zoom.className = "zoom"; zoom.hidden = true;
 zoom.innerHTML = `<button type="button" class="close" aria-label="Close">×</button><button type="button" class="nav prev" aria-label="Previous photo">‹</button><img alt=""><button type="button" class="nav next" aria-label="Next photo">›</button><div class="dots"></div><div class="zcap"><div><b></b><span></span></div><div class="zend"><strong></strong><span class="zadd"></span></div></div><p></p>`;
@@ -610,13 +844,15 @@ function totals(){
 const bar = document.createElement("div"); bar.className = "cartbar"; bar.hidden = true; document.body.appendChild(bar);
 function drawBar(){
   const t = totals();
-  bar.hidden = !REQUEST_URL || !t.n; document.body.classList.toggle("hasCart", !bar.hidden);
+  if (typeof syncDock === "function") syncDock();
+  bar.hidden = !REQUEST_URL || !t.n || docked(); document.body.classList.toggle("hasCart", !bar.hidden);
+  const tc = document.querySelector(".tcart span"); if (tc) tc.textContent = t.n;
   bar.innerHTML = `<b>🛒 ${t.n} card${t.n === 1 ? "" : "s"}${t.sum ? " · " + money(t.sum) : ""}${t.ask ? " +" : ""}</b><button type="button">View cart</button>`;
 }
 bar.addEventListener("click", e => { if (e.target.closest("button")) openCart(); });
 $("#out").addEventListener("click", e => {
   const b = e.target.closest(".add"); if (!b || b.disabled) return;
-  const it = items.get(b.dataset.k); if (!it) return;
+  const it = items.get(b.dataset.k); if (!it) return; dockOff = false;
   const c = cart.find(x => x.k === b.dataset.k);
   if (c) c.qty = Math.min(it.stock, c.qty + 1); else cart.push({ k: b.dataset.k, qty: 1 });
   saveCart(); render();
@@ -629,7 +865,7 @@ const panel = cov.firstElementChild;
 let draft = { name: "", contact: "", message: "" };
 cov.addEventListener("click", e => { if (e.target === cov) closeCart(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && !cov.hidden) closeCart(); });
-function closeCart(){ cov.hidden = true; render(); }
+function closeCart(){ if (docked()) dockOff = true; cov.hidden = true; document.body.classList.remove("docked"); cov.classList.remove("dock", "was-dock"); render(); drawBar(); }
 function openCart(){ cov.hidden = false; drawCart(); }
 /* Placeholder until online checkout exists. */
 function checkoutSoon(){
@@ -701,6 +937,43 @@ panel.addEventListener("submit", async e => {
   } catch (err){ drawCart("Couldn't send: " + err.message); }
 });
 
+/* ---------------- wide screens: top bar, docked cart, footer ---------------- */
+const topbar = document.createElement("nav"); topbar.className = "topbar"; topbar.setAttribute("aria-label", "Site");
+topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>
+  <input id="tq" type="search" placeholder="Search all cards…" aria-label="Search"><kbd title="Press / to search">/</kbd>
+  ${REQUEST_URL ? `<button type="button" class="tcart">🛒 Cart <span>0</span></button>` : ""}</div>`;
+document.body.prepend(topbar);
+{ const tl = topbar.querySelector(".tlogo"), b = $("#brand"); if (b) tl.innerHTML = b.innerHTML || (BRAND ? `<span>${brandWords()}</span>` : "Cards"); }
+const tq = $("#tq");
+tq.addEventListener("input", () => { $("#q").value = tq.value; render(); });
+$("#q").addEventListener("input", () => { tq.value = $("#q").value; });
+topbar.addEventListener("click", e => { if (e.target.closest(".tcart")){ dockOff = false; docked() ? cov.querySelector("[data-x]")?.focus() : openCart(); } });
+addEventListener("keydown", e => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || /^(input|textarea|select)$/i.test(document.activeElement?.tagName || "")) return;
+  e.preventDefault(); (WIDE.matches ? tq : $("#q")).focus();
+});
+// On the home page the top bar searches everything; inside a bin it filters that bin, like the box below the header.
+const syncSearch = () => { tq.placeholder = $("#q").placeholder || "Search all cards…"; };
+// Cart docked on the right on wide screens while it has cards (close it with × to hide it until you add more).
+let dockOff = false;
+const docked = () => document.body.classList.contains("docked");
+function syncDock(){
+  const on = WIDE.matches && REQUEST_URL && totals().n > 0 && !dockOff && !params.has("labels");
+  document.body.classList.toggle("docked", !!on); cov.classList.toggle("dock", !!on);
+  if (on){ if (cov.hidden || !panel.querySelector("form, .done")) { cov.hidden = false; drawCart(); } }
+  else if (cov.classList.contains("was-dock")) cov.hidden = true;
+  cov.classList.toggle("was-dock", !!on);
+}
+// Footer
+const sitefoot = document.createElement("footer"); sitefoot.className = "sitefoot band noprint";
+{ const mail = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(CONTACT_EMAIL) ? CONTACT_EMAIL : "";
+  sitefoot.innerHTML = `<div class="wrap fgrid">
+    <div>${BRAND ? `<div class="fbrand">${brandWords()}</div>` : ""}${ABOUT ? `<p>${esc(ABOUT)}</p>` : ""}</div>
+    <div><h4>Buying</h4><p>Add cards to your cart and send a request. ${PAYPAL_ME ? "Pay person-to-person with PayPal; secure checkout is coming soon." : "The seller will contact you to arrange payment."}</p>${mail ? `<p><a href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ""}</div>
+    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br><a href="?labels">QR labels</a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
+  </div>`; }
+document.querySelector("main").after(sitefoot);
+WIDE.addEventListener("change", () => { render(); syncDock(); drawBar(); });
 (async () => {
   try {
     let csv = SAMPLE;
