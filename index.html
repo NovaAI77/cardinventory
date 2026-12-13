@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.9 (December 13, 2026) -->
+<!-- Card Bin Inventory v6.0 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -38,6 +38,10 @@ const PAYPAL_ME = "nobreakers";
 /* true = buyers see a "Pay with PayPal" button right after sending a request (no shipping included).
    false = you send the total with shipping and a PayPal link from the app's Requests tab. */
 const PAY_RIGHT_AWAY = false;
+/* Shipping shown in the cart. Orders over SHIP_TRACKED_OVER (cards total) ship tracked for SHIP_TRACKED;
+   smaller orders ship PWE (plain white envelope, no tracking) for SHIP_PWE. Set all three to 0 to hide shipping.
+   Keep these the same as SHIP_ at the top of apps-script.gs (that's what goes in your request emails). */
+const SHIP_PWE = 1, SHIP_TRACKED = 7, SHIP_TRACKED_OVER = 10;
 /* Shown in the cart under "Email us for any questions". Leave "" to hide the email link. */
 const CONTACT_EMAIL = "vinnie@no-breakers.com";
 /* Footer text (leave "" to hide a line). */
@@ -147,6 +151,8 @@ body.hasCart main{padding-bottom:90px}
 .citems .ctl .rm{width:auto;padding:0 10px;font-size:14px;margin-left:auto;color:var(--mute)}
 .ctotal{display:flex;justify-content:space-between;align-items:baseline;font:600 20px Alfa Slab One,sans-serif}
 .ctotal small{display:block;font:400 13px Barlow,sans-serif;color:var(--mute)}
+.cbreak{display:grid;gap:4px;font-size:15px;border-top:1.5px solid var(--line);padding-top:10px}.cbreak>div{display:flex;justify-content:space-between;gap:10px}.cbreak small{color:var(--mute);font-size:13px;margin-left:4px}
+.shipnote{font-size:13.5px;line-height:1.45;background:color-mix(in srgb,var(--ink) 5%,var(--card));border:1.5px solid var(--line);border-radius:10px;padding:9px 12px}
 .cform{display:grid;gap:10px}
 .cform label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
 .cform textarea{font:inherit;font-size:16px;width:100%;min-height:70px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;resize:vertical}
@@ -291,14 +297,14 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 .sth{width:42px;height:58px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--line) 60%,transparent);flex:none;display:grid;place-items:center}.sth img{width:100%;height:100%;object-fit:cover}.sth i{font:700 13px Alfa Slab One,sans-serif;font-style:normal;color:var(--mute)}
 .stx{flex:1;min-width:0;display:flex;flex-direction:column}.stx b{font-weight:700;font-size:15px}.stx small{color:var(--mute);font-size:13px}
 .slist strong{font:600 17px Alfa Slab One,sans-serif;color:var(--blue2);white-space:nowrap}
-@media(min-width:1000px){
+@media(min-width:960px){
   .show{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);align-items:start}
   .sstage{position:sticky;top:76px}
   .sside{max-height:none}
 }
 /* Top bar: wide screens only */
 .topbar{display:none}
-@media(min-width:1000px){
+@media(min-width:960px){
   .wrap{max-width:1380px}
   .topbar{display:block;position:sticky;top:0;z-index:16;background:#0e1530;color:#fff;box-shadow:0 2px 12px rgb(5 10 30/.25)}
   .tin{max-width:1380px;margin:0 auto;padding:8px max(2vw,16px);display:flex;align-items:center;gap:18px}
@@ -337,7 +343,7 @@ body{font-synthesis:none}
 .puck{flex:none;display:block;filter:drop-shadow(0 2px 2px rgb(0 0 0/.25))}
 .tpuck{display:inline-flex;vertical-align:middle;margin-right:22px}.tpuck .puck{filter:drop-shadow(0 8px 10px rgb(0 0 0/.55))}
 .bchk .puck{margin-right:-2px}
-@media(max-width:999px){.tpuck{display:none}}
+@media(max-width:959px){.tpuck{display:none}}
 /* Theme: slate neutrals. Add buttons and Cart in dark slate; team pages swap in the team's colours. */
 :root{--bg:light-dark(#f2f4f7,#10151c);--card:light-dark(#fff,#19202a);--ink:light-dark(#1e2733,#e8edf3);--mute:light-dark(#5f6b7a,#9aa6b5);--line:light-dark(#dde2ea,#2a3340);--blue:#2f3a4a;--blue2:light-dark(#2f3a4a,#b9c5d4);--cta:light-dark(#2f3a4a,#4a5a70);--ctaText:#fff;--titleShadow:#121a24;--price:var(--ink)}
 .topbar,.sitefoot{background:#2f3a4a!important} #tq{background:rgb(255 255 255/.12)!important}
@@ -365,7 +371,7 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 .l5 i.hot{border-color:var(--cta);background:color-mix(in srgb,var(--cta) 10%,var(--card))}
 .pcar{margin-top:8px;font-size:13px;color:var(--mute)}
 .hcard{width:156px;align-items:flex-start;gap:3px;padding:10px}.hcard .puck{margin-bottom:2px}.hcard b{line-height:1.2}.hcard span{font-size:13px;color:var(--mute)}.hcard .hpts{color:var(--ink);font-weight:700}
-.rr{display:grid;gap:10px 32px}@media(min-width:1000px){.rr{grid-template-columns:minmax(0,1fr) 390px;align-items:start}}
+.rr{display:grid;gap:10px 32px}@media(min-width:960px){.rr{grid-template-columns:minmax(0,1fr) 390px;align-items:start}}
 .rr h2{font:400 22px "Alfa Slab One",serif;margin:0 0 10px}.rr section{margin-bottom:26px;min-width:0}
 .news{display:grid;gap:10px}.news article{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 16px}.news time{font-size:12px;color:var(--mute);font-weight:700}.news h3{font:400 19px "Alfa Slab One",serif;margin:2px 0 4px}.news p{margin:0 0 4px}.news a{color:var(--blue2);font-weight:600;text-decoration:none}
 .ltw{overflow-x:auto}
@@ -385,6 +391,8 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 .gm.live{border-color:#c8102e}.gm.live .gs span{color:#c8102e;font-weight:700}
 .more{margin-top:10px;font:600 14px Barlow,sans-serif;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;color:var(--ink)}
 .rrnote{font-size:13px;color:var(--mute)}
+/* In-between widths (small laptops, tablets, phones in "desktop site" mode): same trims as the docked cart */
+@media(min-width:960px) and (max-width:1179px){.btable .c-set,.btable .c-num,.btable .c-qty{display:none}.btable td,.btable th button{padding-left:7px;padding-right:7px}.btable .tpk span{display:none}.browse{grid-template-columns:200px minmax(0,1fr)!important;gap:16px}}
 /* Cart docked on the right: drop the Set, # and Qty columns so Add always fits */
 body.docked .btable .c-set,body.docked .btable .c-num,body.docked .btable .c-qty{display:none}
 body.docked .btable td,body.docked .btable th button{padding-left:7px;padding-right:7px}
@@ -679,7 +687,7 @@ function listView(items, binName, collect){
 }
 /* ---------------- browse view: filters + sortable table / photo grid ----------------
    Used for bin pages on wide screens and for the "All cards" page (?all) on every screen. */
-const WIDE = matchMedia("(min-width: 1000px)");
+const WIDE = matchMedia("(min-width: 960px)");
 const BV = { key: null, teams: new Set(), bins: new Set(), year: "", min: "", max: "", photo: false, sort: "player", dir: 1, limit: 60,
   mode: (() => { try { return localStorage.getItem("bv_mode") || "table"; } catch { return "table"; } })() };
 function bvReset(key){ Object.assign(BV, { key, year: "", min: "", max: "", photo: false, video: false, sort: "player", dir: 1, limit: 60 }); BV.teams.clear(); BV.bins.clear(); }
@@ -1176,6 +1184,12 @@ function reconcile(){                    // drop sold-out cards, cap quantities 
   cart = cart.filter(c => items.has(c.k)).map(c => ({ k: c.k, qty: Math.min(c.qty, items.get(c.k).stock) })).filter(c => c.qty > 0);
   saveCart();
 }
+const shipOn = () => SHIP_TRACKED > 0 || SHIP_PWE > 0;
+const shipFor = sum => sum > SHIP_TRACKED_OVER ? { cost: SHIP_TRACKED, label: "Tracked, flat rate" } : { cost: SHIP_PWE, label: "PWE, no tracking" };
+function shipNote(){
+  if (!shipOn()) return "";
+  return `<div class="shipnote">📦 <b>Shipping:</b> orders over ${esc(money(SHIP_TRACKED_OVER))} ship <b>tracked, flat ${esc(money(SHIP_TRACKED))}</b>. Orders ${esc(money(SHIP_TRACKED_OVER))} and under ship <b>PWE</b> (plain white envelope, no tracking)${SHIP_PWE ? ` for ${esc(money(SHIP_PWE))}` : ", free"}. Picking up at a show? Say so in your message and there's no shipping.</div>`;
+}
 function totals(){
   let n = 0, sum = 0, ask = 0;
   for (const c of cart){ const it = items.get(c.k); if (!it) continue; n += c.qty; if (it.price == null) ask += c.qty; else sum += c.qty * it.price; }
@@ -1224,7 +1238,10 @@ function drawCart(msg){
       <div class="pr">${it.price == null ? `<span class="fine">Ask</span>` : esc(money(it.price * c.qty))}</div>
       <div class="ctl"><button type="button" data-d="-1" data-k="${esc(c.k)}" aria-label="One less">−</button><b>${c.qty}</b><button type="button" data-d="1" data-k="${esc(c.k)}" aria-label="One more"${c.qty >= it.stock ? " disabled" : ""}>+</button>
       <span class="fine">${it.stock > 1 ? it.stock + " available" : ""}</span><button type="button" class="rm" data-rm data-k="${esc(c.k)}">Remove</button></div></li>`; }).join("")}</ul>
-    <div class="ctotal"><span>Total<small>${t.n} card${t.n === 1 ? "" : "s"}${t.ask ? ` · ${t.ask} priced on request` : ""}</small></span><span>${esc(money(t.sum))}${t.ask ? "+" : ""}</span></div>
+    ${(() => { const sh = shipOn() ? shipFor(t.sum) : null, all = t.sum + (sh ? sh.cost : 0);
+      return (sh ? `<div class="cbreak"><div><span>Cards (${t.n})</span><span>${esc(money(t.sum))}${t.ask ? "+" : ""}</span></div><div><span>Shipping <small>${esc(sh.label)}</small></span><span>${sh.cost ? esc(money(sh.cost)) : "Free"}</span></div></div>` : "")
+        + `<div class="ctotal"><span>Total<small>${t.n} card${t.n === 1 ? "" : "s"}${t.ask ? ` · ${t.ask} priced on request` : ""}</small></span><span>${esc(money(Math.round(all * 100) / 100))}${t.ask ? "+" : ""}</span></div>`; })()}
+    ${shipNote()}
     ${checkoutSoon()}
     <form class="cform" novalidate>
       <div><label for="cName">Your name</label><input id="cName" name="name" autocomplete="name" maxlength="60" required value="${esc(draft.name)}"></div>
@@ -1233,7 +1250,7 @@ function drawCart(msg){
       <div class="trap" aria-hidden="true"><label for="cWeb">Leave this empty</label><input id="cWeb" name="website" tabindex="-1" autocomplete="off"></div>
       ${msg ? `<p class="cerr">${esc(msg)}</p>` : ""}
       <button class="send" type="submit">Send request</button>
-      <p class="fine">Nothing is charged. This sends your list to the seller, who will contact you to confirm, hold the cards, and arrange payment and pickup.</p>
+      <p class="fine">Nothing is charged. This sends your list to the seller, who will contact you to confirm, hold the cards, and arrange payment and shipping (or pickup).</p>
     </form>`;
 }
 panel.addEventListener("input", e => { if (e.target.name in draft) draft[e.target.name] = e.target.value; });
@@ -1250,9 +1267,9 @@ function payBlock(j){
   if (!PAY_RIGHT_AWAY) return `<p class="fine">The seller will contact you with the total${paypalName ? ", including shipping, and a PayPal link to pay" : " and how to pay"}.</p>`;
   if (!paypalName) return "";
   if (j.unpriced || !(j.total > 0)) return `<p class="fine">The seller will send you a payment link once prices are confirmed.</p>`;
-  const amt = Number(j.total).toFixed(2), href = `https://paypal.me/${encodeURIComponent(paypalName)}/${amt}USD`;
-  return `<a class="paypal" href="${esc(href)}" target="_blank" rel="noopener">Pay ${esc(money(Number(j.total)))} with PayPal</a>
-    <p class="fine">In PayPal, choose <b>paying for goods or services</b> (that's what gives you buyer protection) and put <b>#${esc(j.id)}</b> in the note. Shipping, if any, is arranged with the seller.</p>`;
+  const due = Number(j.total) + (Number(j.shipping) || 0), amt = due.toFixed(2), href = `https://paypal.me/${encodeURIComponent(paypalName)}/${amt}USD`;
+  return `<a class="paypal" href="${esc(href)}" target="_blank" rel="noopener">Pay ${esc(money(Math.round(due * 100) / 100))} with PayPal</a>
+    <p class="fine">In PayPal, choose <b>paying for goods or services</b> (that's what gives you buyer protection) and put <b>#${esc(j.id)}</b> in the note.${Number(j.shipping) ? ` Includes ${esc(money(Number(j.shipping)))} shipping.` : ""}</p>`;
 }
 panel.addEventListener("submit", async e => {
   e.preventDefault();

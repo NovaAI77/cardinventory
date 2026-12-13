@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v5.5 (December 13, 2026) -->
+<!-- Card Bin Inventory v6.0 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -328,7 +328,7 @@ function billOf(card){ const q = f => card.querySelector(`[data-f="${f}"]`); con
 function payMessage(r, b){
   const pp = store.get("paypal");
   const amt = b.total.toFixed(2);
-  return `Hi ${r.name}, thanks for your card request (#${r.id})!\n\n${r.items}\n\nCards: ${money(b.sub)}\nShipping: ${money(b.ship)}\nTotal: ${money(b.total)}\n\n` +
+  return `Hi ${r.name}, thanks for your card request (#${r.id})!\n\n${r.items}\n\nCards: ${money(b.sub)}\nShipping${b.ship && r.shipLabel ? ` (${r.shipLabel})` : ""}: ${money(b.ship)}\nTotal: ${money(b.total)}\n\n` +
     (pp ? `Pay here: https://paypal.me/${pp}/${amt}USD\nPlease choose "goods and services" and put #${r.id} in the note.\n\n` : "") +
     `I'm holding these cards for you. Thanks!`;
 }
@@ -366,8 +366,8 @@ function drawRequests(){
     <div class="lines">${esc(r.items)}</div>
     <div class="bill">
       <label>Cards ($)<input inputmode="decimal" data-f="sub" value="${esc(Number(r.total) ? Number(r.total).toFixed(2).replace(/\.00$/, "") : "")}" placeholder="0"></label>
-      <label>Shipping ($)<input inputmode="decimal" data-f="ship" placeholder="0"></label>
-      <div class="grand"><span>Total</span><b data-f="grand">${esc(money(Number(r.total) || 0))}</b></div>
+      <label>Shipping ($)${r.shipLabel ? ` <small>${esc(r.shipLabel)}</small>` : ""}<input inputmode="decimal" data-f="ship" placeholder="0" value="${esc(r.ship || "")}"></label>
+      <div class="grand"><span>Total</span><b data-f="grand">${esc(money((Number(r.total) || 0) + (Number(r.ship) || 0)))}</b></div>
     </div>
     <div class="sendrow">${sendLinks(r)}</div>
     <div class="acts">
