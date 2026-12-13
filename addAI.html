@@ -110,6 +110,7 @@ input.filled{border-color:var(--blue)}
 .toast.err{background:var(--red)}
 .bpr2{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}.bnote{color:var(--mute);font-size:13px;margin-top:-6px}
 .opt{font-weight:400;color:var(--mute);font-size:13px}
+.fboth{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:100%;margin-bottom:8px;font-weight:700}.fboth small{font-weight:400;font-size:12px;color:var(--mute)}.fswap{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;margin-left:6px;min-height:0}
 .bflat{border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px}.bflat summary{cursor:pointer;font-weight:700}.bflat p{font-size:14px;color:var(--mute);margin:8px 0 10px}.bflat .bpick{margin-bottom:8px}.fstate{font-size:14px;margin-bottom:10px}.bflat #fGo{width:100%}
 .bhelp{font-size:15px;color:var(--mute);margin:4px 0 12px}.bhelp code,.bpair code{font-size:13px}
 .bset{display:grid;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px}
@@ -200,10 +201,12 @@ input.filled{border-color:var(--blue)}
     <input id="bFolder" type="file" webkitdirectory multiple class="hide">
     <details class="bflat"><summary>📠 Scanned several cards at once on a flatbed?</summary>
       <p>Lay the cards on the glass with a little space between them, on a <b>dark background</b> (leave the lid open, or put black paper over them). Scan the fronts. Then <b>flip each card over where it lies</b> and scan again for the backs. The app cuts out each card and pairs the backs for you.</p>
-      <div class="bpick"><label class="btn" for="fFront">① Fronts scan</label><label class="btn" for="fBack">② Backs scan</label></div>
+      <label class="btn fboth" for="fBoth">🗂 Pick both scans <small>older = fronts, newer = backs</small></label>
+      <div class="bpick"><label class="btn" for="fFront">① Fronts only</label><label class="btn" for="fBack">② Backs only</label></div>
+      <input id="fBoth" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hide">
       <input id="fFront" type="file" accept="image/jpeg,image/png,image/webp" class="hide">
       <input id="fBack" type="file" accept="image/jpeg,image/png,image/webp" class="hide">
-      <div class="fstate" id="fState">No scans picked yet. The backs scan is optional.</div>
+      <div class="fstate"><span id="fState">No scans picked yet. The backs scan is optional.</span> <button type="button" class="fswap hide" id="fSwap">⇅ Swap</button></div>
       <label class="bpair"><input type="checkbox" id="fAI"><span>🤖 Let AI find and match the cards<small>More accurate, especially with toploaders, tight spacing or a light background. Uses 1 AI read per pair of scans.</small></span></label>
       <button class="btn ok" type="button" id="fGo" disabled>✂️ Cut out the cards</button>
     </details>
@@ -828,8 +831,17 @@ async function aiCut(frontFile, backFile){
 const fPick = { front: null, back: null };
 function fShow(){
   $("fState").textContent = fPick.front ? `Fronts: ${fPick.front.name}` + (fPick.back ? ` · Backs: ${fPick.back.name}` : " · no backs scan (optional)") : "No scans picked yet. The backs scan is optional.";
-  $("fGo").disabled = !fPick.front || bBusy;
+  $("fGo").disabled = !fPick.front || bBusy; $("fSwap").classList.toggle("hide", !(fPick.front && fPick.back));
 }
+$("fBoth").onchange = e => {
+  const files = [...e.target.files].sort((a, b) => a.lastModified - b.lastModified || a.name.localeCompare(b.name, undefined, { numeric: true }));
+  e.target.value = "";
+  if (!files.length) return;
+  fPick.front = files[0]; fPick.back = files[1] || null; fShow();
+  if (files.length > 2) toast(`Picked the 2 oldest of ${files.length} scans. Pick just one pair at a time.`, true);
+  else if (files.length === 2) toast("Fronts: " + files[0].name + " · Backs: " + files[1].name + ". If that's backwards, tap ⇅ Swap.");
+};
+$("fSwap").onclick = () => { if (!fPick.front || !fPick.back) return; [fPick.front, fPick.back] = [fPick.back, fPick.front]; fShow(); };
 $("fFront").onchange = e => { fPick.front = e.target.files[0] || null; e.target.value = ""; fShow(); };
 $("fBack").onchange = e => { fPick.back = e.target.files[0] || null; e.target.value = ""; fShow(); };
 $("fAI").checked = store.get("flatAI", "1") === "1";
