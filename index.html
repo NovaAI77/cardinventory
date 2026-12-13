@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v6.0 (December 13, 2026) -->
+<!-- Card Bin Inventory v6.1 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -41,7 +41,7 @@ const PAY_RIGHT_AWAY = false;
 /* Shipping shown in the cart. Orders over SHIP_TRACKED_OVER (cards total) ship tracked for SHIP_TRACKED;
    smaller orders ship PWE (plain white envelope, no tracking) for SHIP_PWE. Set all three to 0 to hide shipping.
    Keep these the same as SHIP_ at the top of apps-script.gs (that's what goes in your request emails). */
-const SHIP_PWE = 2, SHIP_TRACKED = 9, SHIP_TRACKED_OVER = 10;
+const SHIP_PWE = 1, SHIP_TRACKED = 7, SHIP_TRACKED_OVER = 10;
 /* Shown in the cart under "Email us for any questions". Leave "" to hide the email link. */
 const CONTACT_EMAIL = "vinnie@no-breakers.com";
 /* Footer text (leave "" to hide a line). */
@@ -370,6 +370,16 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 .l5 i{font-style:normal;border:1.5px solid var(--line);border-radius:8px;padding:2px 9px;display:flex;flex-direction:column;align-items:center;min-width:60px;font-weight:700}.l5 i small{font-weight:600;color:var(--mute);font-size:11px}.l5 i em{font-style:normal;font-weight:600;color:var(--mute)}
 .l5 i.hot{border-color:var(--cta);background:color-mix(in srgb,var(--cta) 10%,var(--card))}
 .pcar{margin-top:8px;font-size:13px;color:var(--mute)}
+.pwrap{display:grid;gap:14px;margin:0 0 18px}.pwrap .pstat{margin:0}@media(min-width:960px){.pwrap.two{grid-template-columns:minmax(0,1fr) 360px}}
+.bio{border:3px solid var(--tc);border-radius:14px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--card) 0 10px,color-mix(in srgb,var(--tc) 4%,var(--card)) 10px 20px);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px color-mix(in srgb,var(--tc) 35%,transparent)}
+.bio-top{display:flex;align-items:center;gap:12px;background:var(--tc);color:var(--tt);padding:10px 14px}
+.bio-no{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--tt);color:var(--tc);font:400 21px "Alfa Slab One",serif}
+.bio-nm{flex:1;min-width:0;line-height:1.15}.bio-nm b{display:block;font:400 19px "Alfa Slab One",serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bio-nm small{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.bio-top .puck{flex:none;filter:drop-shadow(0 2px 3px rgb(0 0 0/.35))}
+.bio-grid{display:grid;grid-template-columns:repeat(4,1fr);margin:0;border-bottom:1.5px solid color-mix(in srgb,var(--tc) 30%,var(--line))}
+.bio-grid div{padding:9px 6px 8px;text-align:center;border-right:1.5px solid color-mix(in srgb,var(--tc) 30%,var(--line))}.bio-grid div:last-child{border-right:0}
+.bio dt{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.bio dd{margin:0;font:700 17px Barlow,sans-serif}
+.bio-row{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:baseline;padding:8px 14px;border-bottom:1px solid color-mix(in srgb,var(--tc) 18%,var(--line))}.bio-row:last-child{border-bottom:0}.bio-row dd{font-size:15px;line-height:1.35}
 .hcard{width:156px;align-items:flex-start;gap:3px;padding:10px}.hcard .puck{margin-bottom:2px}.hcard b{line-height:1.2}.hcard span{font-size:13px;color:var(--mute)}.hcard .hpts{color:var(--ink);font-weight:700}
 .rr{display:grid;gap:10px 32px}@media(min-width:960px){.rr{grid-template-columns:minmax(0,1fr) 390px;align-items:start}}
 .rr h2{font:400 22px "Alfa Slab One",serif;margin:0 0 10px}.rr section{margin-bottom:26px;min-width:0}
@@ -901,6 +911,25 @@ function statBox(name){
   return `<section class="pstat"><div class="psh"><span>🏒 ${cur ? `${esc(r.Season)} season${r.Team ? " · " + esc(r.Team) : ""}` : "Career"}</span>${r.Link ? `<a href="${esc(r.Link)}" target="_blank" rel="noopener">NHL.com ↗</a>` : ""}</div>
     <div class="psn">${cells.map(([k, v]) => `<div><b>${esc(v)}</b><span>${k}</span></div>`).join("")}</div>${l5}${car}</section>`;
 }
+// Bio "card back" next to the stat box (Upper Deck style): number, position, height, weight, age, birthplace, draft
+const POS_NAME = { C: "Center", L: "Left Wing", R: "Right Wing", D: "Defense", G: "Goalie" };
+function bioCard(name){
+  const r = nstat(name); if (!r || !(r.Height || r["Birth date"] || r.Number)) return "";
+  const team = r["Team name"] || (r.Team ? abbrTeam(r.Team) : ""), tc = team ? teamColor(team) : null;
+  const bd = /^\d{4}-\d\d-\d\d$/.test(r["Birth date"]) ? new Date(r["Birth date"] + "T12:00") : null;
+  const age = bd ? Math.floor((Date.now() - bd) / 31557600000) : "";
+  const born = bd ? bd.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+  const [dy, dt, dr, , dov] = String(r.Draft || "").split("|");
+  const draft = dy ? `${dy} · ${dt} · Round ${dr}, #${dov} overall` : r.Active === "yes" ? "Undrafted" : "";
+  const sc = r.Shoots ? [r.Pos === "G" ? "Catches" : "Shoots", r.Shoots] : null;
+  const cells = [["Ht", r.Height], ["Wt", r.Weight && r.Weight + " lb"], sc, ["Age", r.Active === "yes" ? age : ""]].filter(x => x && x[1] !== "" && x[1] != null);
+  const rows = [["Born", [born, r.Birthplace].filter(Boolean).join(" · ")], ["Drafted", draft]].filter(([, v]) => v);
+  return `<aside class="bio" style="--tc:${tc ? tc[1] : "#2f3a4a"};--tt:${tc ? tc[2] : "#fff"}">
+    <div class="bio-top">${r.Number ? `<span class="bio-no">${esc(r.Number)}</span>` : ""}<div class="bio-nm"><b>${esc(r.Player)}</b><small>${esc([POS_NAME[r.Pos] || r.Pos, r.Active === "yes" ? team : "Retired"].filter(Boolean).join(" · "))}</small></div>${team && r.Active === "yes" ? teamPuck(team, 52) : ""}</div>
+    ${cells.length ? `<dl class="bio-grid">${cells.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+    ${rows.map(([k, v]) => `<div class="bio-row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}
+  </aside>`;
+}
 // Cards in stock for a player: how many, and the lowest price
 function cardsFor(name){
   const C = colIx(), low = String(name).trim().toLowerCase(); let n = 0, min = null;
@@ -1030,7 +1059,8 @@ function render(){
     $("#title").textContent = name; $("#sub").textContent = all.length ? [teams.join(" · "), `${n} card${n === 1 ? "" : "s"} in ${nb} bin${nb === 1 ? "" : "s"}`].filter(Boolean).join(" — ") : "";
     document.title = name + (BRAND ? " — " + BRAND : ""); stats(n);
     $("#q").placeholder = `Filter ${name}'s cards…`;
-    $("#out").innerHTML = (all.length && RINK_REPORT ? statBox(name) : "") + (!all.length ? `<div class="msg">No cards for “${esc(who)}” right now. <a href="?all">See all cards</a></div>`
+    const sb = all.length && RINK_REPORT ? statBox(name) : "", bc = all.length && RINK_REPORT ? bioCard(name) : "";
+    $("#out").innerHTML = (sb || bc ? `<div class="pwrap${sb && bc ? " two" : ""}">${sb}${bc}</div>` : "") + (!all.length ? `<div class="msg">No cards for “${esc(who)}” right now. <a href="?all">See all cards</a></div>`
       : !entries.length ? `<div class="msg">Nothing matches.</div>`
       : isStar(name) ? showcase(entries, name) : browse(entries, { key: "player:" + low, showBin: true }));
     return;
