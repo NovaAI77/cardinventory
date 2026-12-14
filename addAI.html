@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v6.4 (December 13, 2026) -->
+<!-- Card Bin Inventory v6.5 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -137,6 +137,11 @@ input.filled{border-color:var(--blue)}
 .eph .x,.eph .mv{position:absolute;top:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgb(0 0 0/.65);color:#fff;font-size:14px;line-height:24px;padding:0;cursor:pointer}.eph .x{right:3px}.eph .mv{left:3px}
 .eph .addp{width:78px;height:106px;border-radius:8px;border:2px dashed var(--line);background:none;color:var(--mute);font:600 13px inherit;cursor:pointer}
 .emsg{min-height:1em}
+.vfind{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}.vfind summary{font-weight:700;cursor:pointer}
+.vfind p{font-size:14px;color:var(--mute);margin:8px 0}.vfchk{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600;margin:0 0 10px}.vfchk input{width:20px;height:20px;min-height:0;flex:none;margin:1px 0 0;padding:0}
+.vfrow{display:flex;gap:8px}.vfrow .btn{flex:1}
+.vflist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.vflist li{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.vflist .ok{color:var(--ok);font-weight:700}.vflist .no{color:var(--mute)}.vflist .btn{min-height:32px;padding:0 10px;font-size:13px}
 .eph .rot{position:absolute;bottom:22px;right:3px;width:28px;height:28px;border-radius:50%;border:0;background:rgb(0 0 0/.65);color:#fff;font-size:17px;line-height:28px;padding:0;cursor:pointer}.eph .ep:not(.cover) .rot{bottom:3px}
 .eph .ep.busy::after{content:"";position:absolute;inset:0;background:rgb(255 255 255/.5)}
 .edel{width:100%;margin-top:14px;background:none;border-color:transparent;color:var(--red);font-weight:700}.edel.sure{background:var(--red);border-color:var(--red);color:#fff}
@@ -240,6 +245,13 @@ input.filled{border-color:var(--blue)}
     <label class="btn" for="cam2" style="display:inline-flex;align-items:center">📷 Find</label>
   </div>
   <input id="cam2" type="file" accept="image/*" class="hide">
+  <details class="vfind" id="vfBox"><summary>▶ Find missing highlight videos</summary>
+    <p>Reads the QR codes on photos you've already uploaded and fills in the video link. Uses no AI credits. Keep this screen open while it runs.</p>
+    <label class="vfchk"><input type="checkbox" id="vfAll"> Check every card without a video, not just Sizzle Reels (slower)</label>
+    <div class="vfrow"><button class="btn pri" type="button" id="vfGo">Start</button><button class="btn hide" type="button" id="vfStop">Stop</button></div>
+    <div class="status" id="vfStatus"></div>
+    <ul class="vflist" id="vfList"></ul>
+  </details>
   <div class="status" id="sStatus"></div>
   <ul class="res" id="res"></ul>
 </main>
@@ -1196,6 +1208,54 @@ $("sellGo").onclick = async () => {
   } catch (e){ toast("Not saved: " + e.message, true); }
   finally { $("sellGo").disabled = false; $("sellGo").textContent = "Mark sold"; }
 };
+
+/* Find missing highlight videos: read the QR codes on photos already saved, fill in Video. Backs (photo 2) first. */
+let vfStop = false, vfBusy = false;
+const dataToBlob = d => fetch(d).then(r => r.blob());
+$("vfStop").onclick = () => { vfStop = true; $("vfStop").textContent = "Stopping…"; };
+$("vfGo").onclick = async () => {
+  if (vfBusy) return; vfBusy = true; vfStop = false;
+  $("vfGo").disabled = true; $("vfStop").classList.remove("hide"); $("vfStop").textContent = "Stop"; $("vfList").innerHTML = "";
+  const say = h => $("vfStatus").innerHTML = h;
+  try {
+    say(`<span class="spin"></span> Loading your cards…`);
+    inv = []; await loadInventory();                     // fresh copy of the sheet
+    const all = $("vfAll").checked;
+    const todo = inv.filter(r => String(r.Photo || "").trim() && !String(r.Video || "").trim() && (all || /sizzle|highlight/i.test(`${r.Set} ${r.Notes}`)));
+    if (!todo.length){ say(all ? "Every card with photos already has a video link." : "No Sizzle Reel cards without a video. Tick the box to check every card."); return; }
+    let found = 0, done = 0;
+    const row = (r, html) => { const li = document.createElement("li"); li.innerHTML = html; li.dataset.i = inv.indexOf(r); $("vfList").appendChild(li); };
+    for (const r of todo){
+      if (vfStop) break;
+      const name = r.Player || r.Notes || "Card";
+      say(`<span class="spin"></span> Checking ${done + 1} of ${todo.length}: ${esc(name)}…`);
+      const ph = String(r.Photo).split(/\s+/).filter(Boolean), order = ph.length > 1 ? [ph[1], ph[0], ...ph.slice(2)] : ph;
+      let v = "";
+      for (const u of order){
+        if (vfStop) break;
+        try { const j = await call({ action: "photoData", url: u }); v = await findVideo(await dataToBlob(j.data)); } catch {}
+        if (v) break;
+      }
+      done++;
+      if (v){
+        try {
+          await call({ action: "updateCard", match: Object.fromEntries(KEYS.map(k => [k, r[k] || ""])), changes: { Video: v } });
+          r.Video = v; found++;
+          row(r, `<span>${esc(name)} <small>${esc([r.Set, r["Card #"] && "#" + r["Card #"]].filter(Boolean).join(" "))}</small></span><span class="ok">▶ Added</span>`);
+        } catch (err){ row(r, `<span>${esc(name)}</span><span class="no">Found, not saved: ${esc(err.message)}</span>`); }
+      } else if (!vfStop) row(r, `<span>${esc(name)} <small>${esc([r.Set, r["Card #"] && "#" + r["Card #"]].filter(Boolean).join(" "))}</small></span><button class="btn" type="button" data-vfedit>No QR found · Edit</button>`);
+    }
+    const missed = done - found;
+    say(`<span>${vfStop ? "Stopped. " : ""}Checked ${done} card${done === 1 ? "" : "s"}: <b>${found} video${found === 1 ? "" : "s"} added</b>${missed ? `, ${missed} without a readable QR code (rescan the back, or tap Edit to paste the link)` : ""}.</span>`);
+    if (found) toast(`▶ ${found} highlight video${found === 1 ? "" : "s"} added`);
+  } catch (err){ say("Couldn't finish: " + esc(err.message)); }
+  finally { vfBusy = false; $("vfGo").disabled = false; $("vfStop").classList.add("hide"); }
+};
+$("vfList").addEventListener("click", e => {
+  const b = e.target.closest("[data-vfedit]"); if (!b) return;
+  const r = inv[+b.closest("li").dataset.i]; if (!r) return;
+  selling = r; $("sellEdit").click();
+});
 
 /* Find by photo: identify, then search for that card. */
 $("cam2").addEventListener("change", async e => {
