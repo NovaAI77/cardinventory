@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v6.5 (December 13, 2026) -->
+<!-- Card Bin Inventory v6.6 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1221,8 +1221,15 @@ $("vfGo").onclick = async () => {
     say(`<span class="spin"></span> Loading your cards…`);
     inv = []; await loadInventory();                     // fresh copy of the sheet
     const all = $("vfAll").checked;
-    const todo = inv.filter(r => String(r.Photo || "").trim() && !String(r.Video || "").trim() && (all || /sizzle|highlight/i.test(`${r.Set} ${r.Notes}`)));
-    if (!todo.length){ say(all ? "Every card with photos already has a video link." : "No Sizzle Reel cards without a video. Tick the box to check every card."); return; }
+    const qrCard = r => /sizzle|highlight|qr/i.test(`${r.Set} ${r.Notes} ${r.Player}`) || /^SR-?\d/i.test(r["Card #"] || "");
+    const withPh = inv.filter(r => String(r.Photo || "").trim()), noVid = withPh.filter(r => !String(r.Video || "").trim());
+    const todo = noVid.filter(r => all || qrCard(r));
+    if (!inv.length){ say("Couldn't load your cards. Check your connection and try again."); return; }
+    if (!todo.length){ say(all ? `All ${withPh.length} cards with photos already have a video link.`
+      : `No Sizzle Reel cards without a video. (Looked for "Sizzle", "Highlight" or "QR" in Set/Notes, or a card # like SR-79, among ${noVid.length} cards with photos and no video.) Tick the box to check every card.`); return; }
+    // Quick check that the script can send photos (it needs v6.3 or newer, deployed)
+    try { await call({ action: "photoData", url: String(todo[0].Photo).split(/\s+/)[0] }); }
+    catch (err){ if (/unknown action|pick a bin|wrong password|connect/i.test(err.message)){ say(`<span style="color:var(--red)">Your sheet's script can't send photos yet: ${esc(err.message)}. Paste the newest apps-script.gs in Apps Script, then Deploy → Manage deployments → ✏️ → New version → Deploy.</span>`); return; } }
     let found = 0, done = 0;
     const row = (r, html) => { const li = document.createElement("li"); li.innerHTML = html; li.dataset.i = inv.indexOf(r); $("vfList").appendChild(li); };
     for (const r of todo){
@@ -1230,10 +1237,10 @@ $("vfGo").onclick = async () => {
       const name = r.Player || r.Notes || "Card";
       say(`<span class="spin"></span> Checking ${done + 1} of ${todo.length}: ${esc(name)}…`);
       const ph = String(r.Photo).split(/\s+/).filter(Boolean), order = ph.length > 1 ? [ph[1], ph[0], ...ph.slice(2)] : ph;
-      let v = "";
+      let v = "", why = "", read = 0;
       for (const u of order){
         if (vfStop) break;
-        try { const j = await call({ action: "photoData", url: u }); v = await findVideo(await dataToBlob(j.data)); } catch {}
+        try { const j = await call({ action: "photoData", url: u }); read++; v = await findVideo(await dataToBlob(j.data)); } catch (err){ why = err.message; }
         if (v) break;
       }
       done++;
@@ -1243,7 +1250,7 @@ $("vfGo").onclick = async () => {
           r.Video = v; found++;
           row(r, `<span>${esc(name)} <small>${esc([r.Set, r["Card #"] && "#" + r["Card #"]].filter(Boolean).join(" "))}</small></span><span class="ok">▶ Added</span>`);
         } catch (err){ row(r, `<span>${esc(name)}</span><span class="no">Found, not saved: ${esc(err.message)}</span>`); }
-      } else if (!vfStop) row(r, `<span>${esc(name)} <small>${esc([r.Set, r["Card #"] && "#" + r["Card #"]].filter(Boolean).join(" "))}</small></span><button class="btn" type="button" data-vfedit>No QR found · Edit</button>`);
+      } else if (!vfStop) row(r, `<span>${esc(name)} <small>${esc([r.Set, r["Card #"] && "#" + r["Card #"]].filter(Boolean).join(" "))}<br>${read ? `No QR code readable in ${read} photo${read === 1 ? "" : "s"}` : `Couldn't open the photos${why ? ": " + esc(why) : ""}`}</small></span><button class="btn" type="button" data-vfedit>Edit</button>`);
     }
     const missed = done - found;
     say(`<span>${vfStop ? "Stopped. " : ""}Checked ${done} card${done === 1 ? "" : "s"}: <b>${found} video${found === 1 ? "" : "s"} added</b>${missed ? `, ${missed} without a readable QR code (rescan the back, or tap Edit to paste the link)` : ""}.</span>`);
