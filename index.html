@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.0 (December 14, 2026) -->
+<!-- Card Bin Inventory v8.2 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1023,6 +1023,13 @@ function teamLinker(){
   if (C.TM >= 0) bins.forEach(b => b.items.forEach(it => { const t = String(it[C.TM] || "").trim(); if (t) { const a = teamAbbr(t); if (!m.has(a)) m.set(a, t); } }));
   return (abbr, inner) => m.has(abbr) ? `<a class="tm" href="?team=${encodeURIComponent(m.get(abbr))}" title="My ${esc(m.get(abbr))} cards">${inner}</a>` : `<span class="tm">${inner}</span>`;
 }
+// "2026-12-14 12:05" (the sheet's time) → "today at 12:05 PM" / "yesterday at …" / "Sat, Dec 12 at …"
+function updatedText(v){
+  const m = String(v || "").match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d?):(\d\d)/); if (!m) return v ? String(v) : "";
+  const d = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 864e5), time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return (diff === 0 ? "today" : diff === 1 ? "yesterday" : d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + " at " + time;
+}
 function rinkReport(){
   if (!NHLD.loaded) return `<div class="msg">Loading stats…</div>`;
   if (!NHLD.stats.size && !NHLD.standings.length && !NHLD.news.length) return `<div class="msg">Stats aren't available right now. <a href="?all">See all cards</a></div>`;
@@ -1056,10 +1063,10 @@ function rinkReport(){
     ${hot.length ? `<section><h2>🔥 Heating up</h2><div class="frow">${hot.map(hotCard).join("")}</div></section>` : ""}
     ${skT}${gkT}
   </div><div>
-    ${scores ? `<section><h2>Scores</h2>${scores}<p class="rrnote">Scores refresh about once an hour.</p></section>` : ""}
+    ${scores ? `<section><h2>Scores</h2>${scores}<p class="rrnote">${NHLD.updated ? `<b>Last updated ${esc(updatedText(NHLD.updated))}</b> · ` : ""}Refreshes about once an hour.</p></section>` : ""}
     ${standings ? `<section><h2>Standings</h2>${standings}</section>` : ""}
   </div></div>
-  <p class="rrnote">Stats from NHL.com${NHLD.updated ? `, updated ${esc(NHLD.updated)}` : ""}. Not affiliated with the NHL.</p>`;
+  <p class="rrnote">Stats from NHL.com${NHLD.updated ? `, last updated ${esc(updatedText(NHLD.updated))}` : ""}. Not affiliated with the NHL.</p>`;
 }
 $("#out").addEventListener("click", e => {
   const s = e.target.closest("[data-rs]"); if (s){ RR.sort = s.dataset.rs; render(); return; }
