@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.3 (December 14, 2026) -->
+<!-- Card Bin Inventory v8.5 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -48,6 +48,11 @@ const OFFER_FLOOR = 0.70;    // offers below 70% of the price are turned down au
 const BUNDLE_QTY = 5, BUNDLE_OFF = 0.10;   // 5+ cards in the cart = 10% off the cards (BUNDLE_OFF = 0 turns it off)
 const SHIP_HOW = "penny sleeve, toploader and team bag, secured in a bubble mailer or box";   // how tracked orders are packed (shown in the cart)
 /* Shown in the cart under "Email us for any questions". Leave "" to hide the email link. */
+/* Cart switch. Turn the cart off from the sheet (🏒 Cards > Turn cart off) — no upload needed. CART_ON is the default
+   when the sheet has no Settings tab. While off, prices still show but Add / Make offer / Cart are hidden. */
+const CART_ON = true;
+const CART_OFF_TEXT = "🚧 Feel free to browse! The cart is turned off for now while the site is under construction. Check back soon.";
+let cartOff = (() => { try { const v = localStorage.getItem("cartOff"); return v == null ? !CART_ON : v === "1"; } catch { return !CART_ON; } })();
 const CONTACT_EMAIL = "vinnie@no-breakers.com";
 /* Footer text (leave "" to hide a line). */
 const ABOUT = "No breaks. No gimmicks. Real cards. Every card here is a real single you can see before you buy: no box breaks, no chasing hits, no hype. Just honest bins at fair prices.";
@@ -64,6 +69,7 @@ const RINK_REPORT = "Rink Report";   // NHL stats page + stat boxes on player pa
    Stars without one get an automatic header: their priciest card photo, blurred and tinted in team colours.
    Use images you have the rights to (your own photos or art), not NHL/news photos. */
 const STAR_HEADERS = { "Connor Bedard": "headers/bedard.jpg", "Lane Hutson": "headers/hutson.jpg", "Macklin Celebrini": "headers/celebrini.jpg", "Matthew Schaefer": "headers/shaf.jpg", "Connor McDavid": "headers/mcdavid.jpg" };
+const STARS_PAGE = "SuperStars";   // home tile + list page (?stars) of your showcase stars with their season stats. "" hides it.
 const STARS = ["Macklin Celebrini", "Cole Caufield", "Sidney Crosby", "Emmitt Finnie", "Lane Hutson", "Connor Bedard", "Matthew Schaefer", "Connor McDavid"];
 /* Your handle / shop name, shown as a logo on every page and on the QR labels. Leave empty for none.
    An underscore is drawn as two crossed hockey sticks (a "no" X). */
@@ -142,6 +148,9 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 a.add{display:inline-flex;align-items:center;text-decoration:none}.add.view{background:var(--blue2);color:#fff}
 .held{font:600 13px Alfa Slab One,Barlow,sans-serif;padding:4px 12px;border-radius:99px;background:#fff1bf;color:#6b5200;white-space:nowrap}
 .add:disabled{opacity:.45;cursor:default}
+.cartnote{max-width:1260px;margin:14px auto 16px;padding:12px 16px;border-radius:12px;background:#fff7d6;border:1.5px solid #f2d36b;color:#5b4500;font-weight:600;text-align:center}
+@media(max-width:1300px){.cartnote{margin:14px 20px 0}}
+body.cartoff .add:not(.view),body.cartoff .offerb,body.cartoff .tcart,body.cartoff .cartbar,body.cartoff .cov,body.cartoff .zadd,body.cartoff .held{display:none!important}
 .cartbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:14px;background:#0f1d4a;color:#fff;border-radius:99px;padding:8px 8px 8px 18px;box-shadow:0 8px 24px rgb(5 10 30/.35);max-width:calc(100vw - 24px)}
 .cartbar b{font-family:Alfa Slab One,sans-serif;font-weight:600;white-space:nowrap}
 .cartbar button{font:600 15px Alfa Slab One,sans-serif;min-height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--yel);color:#10162e;cursor:pointer;white-space:nowrap}
@@ -389,6 +398,18 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 .tophdr.auto{inset:-30px;filter:blur(14px) saturate(1.25);transform:scale(1.08)}
 .tophdr.auto::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,color-mix(in srgb,var(--t1) 82%,transparent),color-mix(in srgb,var(--t1) 45%,transparent) 55%,color-mix(in srgb,var(--t2) 55%,transparent))}
 .top.hashdr::before{z-index:1}.top.hashdr::after{z-index:1}.top.hashdr>.wrap{z-index:2}
+.startile .art{display:grid;place-items:center;background:linear-gradient(180deg,rgba(13,17,23,.15),rgba(13,17,23,.55)),var(--simg,linear-gradient(135deg,#1f2a44,#0d1117)) center 30%/cover}.startile .art span{font-size:54px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.slist{display:flex;flex-direction:column;gap:12px}
+.srow{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(220px,1.1fr) 2fr auto;align-items:center;gap:18px;padding:16px 20px;min-height:104px;border-radius:14px;text-decoration:none;color:#fff;background:#0d1117;border:1.5px solid var(--line);isolation:isolate;transition:transform .12s,border-color .12s}
+.srow:hover{transform:translateY(-2px);border-color:var(--t1)}
+.srow .sbg{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(13,17,23,.95) 0%,rgba(13,17,23,.82) 45%,color-mix(in srgb,var(--t1) 45%,rgba(13,17,23,.35)) 100%),var(--simg,none) center 30%/cover}
+.srow.auto .sbg{background:linear-gradient(90deg,rgba(13,17,23,.95) 0%,rgba(13,17,23,.85) 45%,color-mix(in srgb,var(--t1) 60%,rgba(13,17,23,.5)) 100%),var(--simg,none) center 30%/cover;filter:blur(8px) saturate(1.2);inset:-16px}
+.srow .sid{display:flex;align-items:center;gap:12px;min-width:0}.srow .sid b{display:block;font-family:var(--disp,inherit);font-size:22px;line-height:1.1;text-shadow:0 2px 6px rgba(0,0,0,.6)}.srow .sid small{color:#c9d1d9;font-size:13px}
+.srow .ssh{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9aa7b4;margin-bottom:2px}
+.srow .ssn{display:flex;gap:16px;flex-wrap:wrap}.srow .ssn div{display:flex;flex-direction:column;align-items:flex-start}.srow .ssn b{font-size:22px;line-height:1.1}.srow .ssn span{font-size:11px;color:#9aa7b4;font-weight:700}
+.srow .sl5{display:flex;gap:4px;align-items:center;margin-top:6px;flex-wrap:wrap}.srow .sl5 span{font-size:11px;color:#9aa7b4;font-weight:700;margin-right:4px}.srow .sl5 i{font-style:normal;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.1);color:#c9d1d9}.srow .sl5 i.hot{background:var(--t1);color:#fff}
+.srow .sgo{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;white-space:nowrap}.srow .sgo b{font-size:16px}.srow .sgo span{font-size:13px;color:#c9d1d9}.srow .sgo em{font-style:normal;font-weight:800;margin-top:4px;padding:5px 12px;border-radius:999px;background:var(--t1);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
+@media (max-width:720px){.srow{grid-template-columns:1fr auto;gap:10px 12px;padding:14px}.srow .sstat{grid-column:1/-1;grid-row:2}.srow .sid b{font-size:19px}.srow .ssn{gap:12px}.srow .ssn b{font-size:18px}.srow .sgo em{padding:4px 10px}}
 .othertile .art{display:grid;place-items:center;align-content:start;padding-top:8px}.othertile .art span{font-size:64px;opacity:.55}
 .osec{margin:0 0 28px}.osec h2{font:400 22px "Alfa Slab One",serif;margin:0 0 12px}
 .olinks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
@@ -464,6 +485,7 @@ body.docked .btable .tpk span{display:none}
 </div></header>
 <main class="band"><div class="wrap">
   <div class="tools"><input id="q" type="search" placeholder="Search…" aria-label="Search"><a id="allLink" class="btn" href="?all">All cards</a><a id="labLink" class="btn" href="?labels" hidden>QR labels</a></div>
+  <div id="cartnote" class="cartnote" role="status" hidden></div>
   <div id="out"><div class="msg">Loading inventory…</div></div>
   <p class="foot" style="color:var(--mute)" id="foot"></p>
 </div></main>
@@ -958,7 +980,7 @@ async function loadNHL(){
   NHLD.news = nw.filter(r => r.Headline).map((r, i) => ({ ...r, i, t: Date.parse(r.Date) || 0 })).sort((a, b) => b.t - a.t || b.i - a.i);
   NHLD.updated = [...st.map(r => r.Updated), ...sd.map(r => r.Updated)].filter(Boolean).sort().at(-1) || "";
   NHLD.loaded = true;
-  if (NHLD.stats.size || NHLD.standings.length || NHLD.news.length || params.has("stats")) render();
+  if (NHLD.stats.size || NHLD.standings.length || NHLD.news.length || params.has("stats") || params.has("stars")) render();
 }
 const nstat = name => NHLD.stats.get(plainName(name));
 const svp = v => String(v || "").replace(/^0(?=\.)/, "");
@@ -1136,27 +1158,64 @@ const tierOf = name => { const p = String(name).split(TIER_SEP); return p.length
 const subOf = name => String(name).split(TIER_SEP).slice(1).join(" › ").trim() || String(name);
 const tierSort = (a, b) => (parseFloat((a.match(/\d+(?:\.\d+)?/) || [1e9])[0]) - parseFloat((b.match(/\d+(?:\.\d+)?/) || [1e9])[0])) || a.localeCompare(b);
 // Header picture for showcase pages (see STAR_HEADERS). Every other page keeps the usual rink.
+// A star's header picture: their STAR_HEADERS image, or (auto) their priciest card photo
+function starImg(name, all, w = 1600){
+  const own = Object.entries(STAR_HEADERS).find(([k]) => k.trim().toLowerCase() === String(name).trim().toLowerCase());
+  if (own && own[1]) return { src: own[1], auto: false };
+  const C = colIx(), price = x => { const v = C.PR >= 0 ? parseFloat(String(x.it[C.PR] || "").replace(/[^\d.]/g, "")) : NaN; return isNaN(v) ? (flatPrice(x.bin) || 0) : v; };
+  const best = (all || []).filter(x => (x.it.photos || []).length).sort((a, b) => price(b) - price(a))[0];
+  return best ? { src: best.it.photos[0].replace(/sz=w\d+/, "sz=w" + w), auto: true } : { src: "", auto: false };
+}
+const cssUrl = u => `url('${String(u).replace(/['"()\s]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase())}')`;   // safe inside style="…"
+// Cards for one player across all bins, as [{ it, bin }]
+const playerCards = name => { const C = colIx(), low = String(name).trim().toLowerCase(); return C.P < 0 ? [] : bins.flatMap(b => b.items.filter(it => String(it[C.P] || "").trim().toLowerCase() === low).map(it => ({ it, bin: b.name }))); };
+// Stars that have cards in stock, in your STARS order
+const starList = () => STARS.map(n => n.trim()).filter(Boolean).map(n => ({ n, all: playerCards(n) })).filter(x => x.all.length);
+/* SuperStars page (?stars): one wide row per star, with their header picture, stat line and last 5, linking to the showcase */
+function starsPage(){
+  const list = starList();
+  if (!list.length) return `<div class="msg">No showcase stars in stock right now. <a href="?all">See all cards</a></div>`;
+  const C = colIx();
+  return `<div class="slist">${list.map(({ n, all }) => {
+    const name = all[0].it[C.P] || n, c = cardsFor(name), r = RINK_REPORT ? nstat(name) : null, cur = r && isCur(r), g = r && r.Pos === "G";
+    const team = (C.TM >= 0 && String(all[0].it[C.TM] || "").trim()) || (r && (r["Team name"] || abbrTeam(r.Team))) || "";
+    const tc = team ? teamColor(team) : null, im = starImg(name, all, 1000);
+    const cells = !r ? [] : (cur ? (g ? [["GP", r.GP], ["W", r.W], ["GAA", r.GAA], ["SV%", svp(r["SV%"])]] : [["GP", r.GP], ["G", r.G], ["A", r.A], ["PTS", r.PTS], ["+/-", pm(r["+/-"])]])
+      : (g ? [["GP", r["Career GP"]], ["W", r["Career W"]]] : [["GP", r["Career GP"]], ["G", r["Career G"]], ["A", r["Career A"]], ["PTS", r["Career PTS"]]])).filter(([, v]) => v !== "" && v != null);
+    const l5 = cur && r.l5 && r.l5.length ? `<div class="sl5"><span>Last ${r.l5.length}</span>${r.l5.map(x => `<i class="${(g ? x.dec === "W" : x.p > 0) ? "hot" : ""}">${g ? esc(x.dec || "–") : x.p ? [x.g && x.g + "G", x.a && x.a + "A"].filter(Boolean).join(" ") : "–"}</i>`).join("")}</div>` : "";
+    const info = [r && r.Number ? "#" + r.Number : "", r ? POS_NAME[r.Pos] || r.Pos : "", team].filter(Boolean).join(" · ");
+    return `<a class="srow${im.auto ? " auto" : ""}" href="?player=${encodeURIComponent(name)}" style="--t1:${tc ? tc[1] : "#2f3a4a"}${im.src ? `;--simg:${cssUrl(im.src)}` : ""}">
+      <div class="sbg" aria-hidden="true"></div>
+      <div class="sid">${team ? teamPuck(team, 48) : ""}<div><b>${esc(name)}</b><small>${esc(info)}</small></div></div>
+      ${cells.length ? `<div class="sstat"><span class="ssh">${cur ? esc(r.Season) : "Career"}</span><div class="ssn">${cells.map(([k, v]) => `<div><b>${esc(v)}</b><span>${k}</span></div>`).join("")}</div>${l5}</div>` : `<div class="sstat"></div>`}
+      <div class="sgo"><b>${c.n} card${c.n === 1 ? "" : "s"}</b>${c.min != null ? `<span>from ${money(c.min)}</span>` : ""}<em>Showcase ›</em></div>
+    </a>`; }).join("")}</div>`;
+}
 function starHeader(name, all, team){
   const top = document.querySelector(".top"); if (!top) return;
   let h = top.querySelector(".tophdr"); if (!h){ h = document.createElement("div"); h.className = "tophdr"; h.setAttribute("aria-hidden", "true"); top.prepend(h); }
   if (!name){ h.hidden = true; top.classList.remove("hashdr"); return; }
-  const own = Object.entries(STAR_HEADERS).find(([k]) => k.trim().toLowerCase() === String(name).trim().toLowerCase());
-  let src = own ? own[1] : "", auto = false;
-  if (!src){   // automatic: the priciest card that has a photo
-    const C = colIx(), price = x => { const v = C.PR >= 0 ? parseFloat(String(x.it[C.PR] || "").replace(/[^\d.]/g, "")) : NaN; return isNaN(v) ? (flatPrice(x.bin) || 0) : v; };
-    const best = all.filter(x => (x.it.photos || []).length).sort((a, b) => price(b) - price(a))[0];
-    if (best){ src = best.it.photos[0].replace(/sz=w\d+/, "sz=w1600"); auto = true; }
-  }
+  const { src, auto } = starImg(name, all);
   if (!src){ h.hidden = true; top.classList.remove("hashdr"); return; }
   const tc = team ? teamColor(team) : null;
   h.hidden = false; h.classList.toggle("auto", auto); top.classList.add("hashdr");
-  h.style.setProperty("--hdrimg", `url("${String(src).replace(/"/g, "%22")}")`);
+  h.style.setProperty("--hdrimg", cssUrl(src));
   const light = c => { const m = String(c || "").match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i); return m ? (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255 > .7 : false; };
   h.style.setProperty("--t1", tc ? tc[1] : "#2f3a4a"); h.style.setProperty("--t2", tc && tc[2] && !light(tc[2]) ? tc[2] : "#0d1117");   // keep the white title readable
 }
 function render(){
   const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin"), ws = words(q);
   starHeader(null);
+  { const cr = $("#crumb"); cr.href = "./"; cr.innerHTML = "&larr; All bins"; }
+  if (params.has("stars") && STARS_PAGE){
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
+    ["--cta", "--ctaText", "--titleShadow"].forEach(p => document.body.style.removeProperty(p));
+    const list = starList();
+    $("#title").textContent = STARS_PAGE; $("#sub").textContent = list.length ? `${list.length} showcase player${list.length === 1 ? "" : "s"}. Pick one to see their cards.` : "";
+    document.title = STARS_PAGE + (BRAND ? " — " + BRAND : "");
+    $("#out").innerHTML = starsPage();
+    return;
+  }
   const tierName = params.get("tier");
   if (tierName !== null && binName === null){
     const t = tierName.trim(), inT = bins.filter(b => tierOf(b.name).toLowerCase() === t.toLowerCase());
@@ -1230,7 +1289,7 @@ function render(){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
     $("#title").textContent = name; $("#sub").textContent = all.length ? [teams.join(" · "), `${n} card${n === 1 ? "" : "s"} in ${nb} bin${nb === 1 ? "" : "s"}`].filter(Boolean).join(" — ") : "";
     document.title = name + (BRAND ? " — " + BRAND : ""); stats(n);
-    if (all.length && isStar(name)) starHeader(name, all, teams[0]);
+    if (all.length && isStar(name)){ starHeader(name, all, teams[0]); if (STARS_PAGE){ const cr = $("#crumb"); cr.href = "?stars"; cr.innerHTML = "&larr; " + esc(STARS_PAGE); } }
     $("#q").placeholder = `Filter ${name}'s cards…`;
     const sb = all.length && RINK_REPORT ? statBox(name) : "", bc = all.length && RINK_REPORT ? bioCard(name) : "";
     $("#out").innerHTML = (sb || bc ? `<div class="pwrap${sb && bc ? " two" : ""}">${sb}${bc}</div>` : "") + (!all.length ? `<div class="msg">No cards for “${esc(who)}” right now. <a href="?all">See all cards</a></div>`
@@ -1282,7 +1341,10 @@ function render(){
   const tiers = [...new Set(bins.map(b => tierOf(b.name)).filter(Boolean))].sort(tierSort);
   const tierTiles = tiers.map(t => { const inT = bins.filter(b => tierOf(b.name) === t), n = inT.reduce((a, b) => a + count(b.items), 0);
     return `<a class="bin tiertile" href="?tier=${encodeURIComponent(t)}"><div class="art">${hockeyArt(pics[inT[0].name])}</div><div class="bt"><div class="bn">${esc(t)}</div><b>${n}</b> card${n === 1 ? "" : "s"} · ${inT.length} bin${inT.length === 1 ? "" : "s"}</div></a>`; }).join("");
-  html += bins.length ? `<div class="grid">${tierTiles}${bins.filter(b => !tierOf(b.name)).map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}${hasOther() && !ws.length ? `<a class="bin othertile" href="?other"><div class="art"><span>🎁</span></div><div class="bt"><div class="bn">${esc(OTHER_PAGE)}</div>Merch, prints &amp; links</div></a>` : ""}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
+  const stl = STARS_PAGE && !ws.length ? starList() : [];
+  const starTile = stl.length ? (() => { const im = starImg(stl[0].n, stl[0].all, 600); const n = stl.reduce((a, x) => a + cardsFor(x.n).n, 0);
+    return `<a class="bin startile" href="?stars"><div class="art"${im.src ? ` style="--simg:${cssUrl(im.src)}"` : ""}><span>⭐</span></div><div class="bt"><div class="bn">${esc(STARS_PAGE)}</div><b>${stl.length}</b> player${stl.length === 1 ? "" : "s"} · ${n} card${n === 1 ? "" : "s"}</div></a>`; })() : "";
+  html += bins.length ? `<div class="grid">${starTile}${tierTiles}${bins.filter(b => !tierOf(b.name)).map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}${hasOther() && !ws.length ? `<a class="bin othertile" href="?other"><div class="art"><span>🎁</span></div><div class="bt"><div class="bn">${esc(OTHER_PAGE)}</div>Merch, prints &amp; links</div></a>` : ""}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
   $("#out").innerHTML = html;
 }
 
@@ -1414,13 +1476,13 @@ const bar = document.createElement("div"); bar.className = "cartbar"; bar.hidden
 function drawBar(){
   const t = totals();
   if (typeof syncDock === "function") syncDock();
-  bar.hidden = !REQUEST_URL || !t.n || docked(); document.body.classList.toggle("hasCart", !bar.hidden);
+  bar.hidden = !REQUEST_URL || cartOff || !t.n || docked(); document.body.classList.toggle("hasCart", !bar.hidden);
   const tc = document.querySelector(".tcart span"); if (tc) tc.textContent = t.n;
   bar.innerHTML = `<b>🛒 ${t.n} card${t.n === 1 ? "" : "s"}${t.sum ? " · " + money(t.sum) : ""}${t.ask ? " +" : ""}</b><button type="button">View cart</button>`;
 }
 bar.addEventListener("click", e => { if (e.target.closest("button")) openCart(); });
 $("#out").addEventListener("click", e => {
-  const b = e.target.closest(".add"); if (!b || b.disabled) return;
+  const b = e.target.closest(".add"); if (!b || b.disabled || cartOff) return;
   const it = items.get(b.dataset.k); if (!it) return; dockOff = false;
   const c = cart.find(x => x.k === b.dataset.k);
   if (c) c.qty = Math.min(it.stock, c.qty + 1); else cart.push({ k: b.dataset.k, qty: 1 });
@@ -1435,7 +1497,21 @@ let draft = { name: "", contact: "", message: "" };
 cov.addEventListener("click", e => { if (e.target === cov) closeCart(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && !cov.hidden) closeCart(); });
 function closeCart(){ if (docked()) dockOff = true; cov.hidden = true; document.body.classList.remove("docked"); cov.classList.remove("dock", "was-dock"); render(); drawBar(); }
-function openCart(){ cov.hidden = false; drawCart(); }
+function openCart(){ if (cartOff) return; cov.hidden = false; drawCart(); }
+/* Cart switch: the sheet's Settings tab (Setting = Cart, Value = on/off) wins over CART_ON. Last answer is remembered so the page doesn't flicker. */
+function applyCart(){
+  document.body.classList.toggle("cartoff", cartOff && !!REQUEST_URL);
+  const n = $("#cartnote"); if (n){ n.hidden = !(cartOff && REQUEST_URL); n.textContent = CART_OFF_TEXT; }
+  if (cartOff && !cov.hidden) closeCart();
+}
+async function loadSettings(){
+  let off = !CART_ON;
+  if (SHEET_CSV_URL) try { const r = await fetch(tabURL("Settings"), { cache: "no-store" });
+    if (r.ok){ const row = tabRows(await r.text(), ["Setting", "Value"]).find(x => /^cart$/i.test(x.Setting)); if (row) off = /^(off|no|false|0|disabled?)$/i.test(row.Value); } } catch {}
+  try { localStorage.setItem("cartOff", off ? "1" : "0"); } catch {}
+  if (off !== cartOff){ cartOff = off; applyCart(); render(); drawBar(); }
+}
+applyCart();
 /* Placeholder until online checkout exists. */
 function checkoutSoon(){
   const mail = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(CONTACT_EMAIL) ? CONTACT_EMAIL : "";
@@ -1507,7 +1583,7 @@ function openOffer(k, msg){
   odlg.hidden = false; setTimeout(() => odlg.querySelector("#oAmt").focus(), 30);
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-offer]"); if (b){ e.preventDefault(); openOffer(b.dataset.offer); return; }
+  const b = e.target.closest("[data-offer]"); if (b){ e.preventDefault(); if (!cartOff) openOffer(b.dataset.offer); return; }
   if (!odlg.hidden && (e.target === odlg || e.target.closest("[data-ox]"))) odlg.hidden = true;
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !odlg.hidden) odlg.hidden = true; });
@@ -1577,7 +1653,7 @@ const syncSearch = () => { tq.placeholder = $("#q").placeholder || "Search all c
 let dockOff = false;
 const docked = () => document.body.classList.contains("docked");
 function syncDock(){
-  const on = WIDE.matches && REQUEST_URL && totals().n > 0 && !dockOff && !params.has("labels");
+  const on = WIDE.matches && REQUEST_URL && !cartOff && totals().n > 0 && !dockOff && !params.has("labels");
   document.body.classList.toggle("docked", !!on); cov.classList.toggle("dock", !!on);
   if (on){ if (cov.hidden || !panel.querySelector("form, .done")) { cov.hidden = false; drawCart(); } }
   else if (cov.classList.contains("was-dock")) cov.hidden = true;
@@ -1602,7 +1678,7 @@ WIDE.addEventListener("change", () => { render(); syncDock(); drawBar(); });
     $("#foot").textContent = "Updated " + new Date().toLocaleString();
     if (REQUEST_URL){ registerAll(); reconcile(); }
     render();
-    loadNHL(); loadLinks();
+    loadNHL(); loadLinks(); loadSettings();
   } catch (e){
     $("#out").innerHTML = `<div class="msg">Couldn't load the inventory right now. Try again in a minute.</div>`;
   }
@@ -1647,6 +1723,7 @@ function seo(){
     desc = `Bin ${bn}: ${list.length} card${list.length === 1 ? "" : "s"}${from(list)}, including ${top(list.map(x => C.P >= 0 ? String(x.it[C.P] || "").trim() : ""), 4).join(", ")}.${ship}`;
     canon = "?bin=" + encodeURIComponent(bn);
   } else if (p.has("all")){ list = all; title = `All Cards (${all.length})${tail}`; desc = `Every card in stock${from(all)}, searchable by player, team and set.${ship}`; canon = "?all"; }
+  else if (p.has("stars") && STARS_PAGE){ const sl = starList(); list = sl.flatMap(x => x.all.map(y => ({ it: y.it, b: { name: y.bin } }))); title = `${STARS_PAGE}: ${sl.map(x => x.n).slice(0, 4).join(", ")} Cards${tail}`; if (title.length > 70) title = `${STARS_PAGE} Cards for Sale${tail}`; desc = `Showcase cards for ${sl.map(x => x.n).join(", ")}, with season stats.${ship}`; canon = "?stars"; }
   else if (p.has("stats")){ title = `${RINK_REPORT}: NHL Stats, Scores & Standings${tail}`; desc = `Season stats for the players in the bins, plus NHL scores and standings, updated every hour.`; canon = "?stats"; }
   else if (p.has("other")){ list = merch.flatMap(b => b.items.filter(inStock).map(it => ({ it, b }))); title = `${OTHER_PAGE}: Merch, Prints & Links${tail}`; desc = `Merch, prints and more${from(list)}, plus links and videos.`; canon = "?other"; }
   else if (!location.search){ const n = all.length;

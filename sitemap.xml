@@ -4,8 +4,10 @@
   <url><loc>https://no-breakers.com/?all</loc><lastmod>2026-12-14</lastmod><priority>0.8</priority></url>
   <url><loc>https://no-breakers.com/?stats</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
   <url><loc>https://no-breakers.com/?other</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?tier=%243-%245</loc><lastmod>2026-12-14</lastmod><priority>0.8</priority></url>
+  <url><loc>https://no-breakers.com/?tier=MISC</loc><lastmod>2026-12-14</lastmod><priority>0.8</priority></url>
+  <url><loc>https://no-breakers.com/?tier=SuperStars</loc><lastmod>2026-12-14</lastmod><priority>0.8</priority></url>
   <url><loc>https://no-breakers.com/?player=Adam%20Klapka</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=Adam%20Raska</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Adrian%20Kempe</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Aleksander%20Barkov</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Alex%20Ovechkin</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
@@ -22,8 +24,6 @@
   <url><loc>https://no-breakers.com/?player=Axel%20Sandin-Pellikka</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Beckett%20Sennecke</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Berkly%20Catton</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=Bobby%20Brink</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=Bokondji%20Imama</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Brady%20Martin</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Brady%20Tkachuk</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Braeden%20Cootes</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
@@ -31,7 +31,6 @@
   <url><loc>https://no-breakers.com/?player=Brayden%20Point</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Brayden%20Yager</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Brock%20Boeser</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=Cam%20Atkinson</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Cam%20Lund</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Charlie%20McAvoy</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Clayton%20Keller</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
@@ -44,7 +43,6 @@
   <url><loc>https://no-breakers.com/?player=Cutter%20Gauthier</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Cutter%20Gauthier%20%2F%20Olen%20Zellweger</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Dalibor%20Dvorsky</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=Darren%20Pang</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=David%20Pastrnak</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Dustin%20Wolf</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Dylan%20Cozens</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
@@ -69,7 +67,6 @@
   <url><loc>https://no-breakers.com/?player=Jacob%20Fowler</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jake%20Sanderson</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=James%20A.%20Garfield</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=James%20Reimer</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jani%20Nyman</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jared%20McCann</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jesper%20Bratt</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
@@ -78,7 +75,6 @@
   <url><loc>https://no-breakers.com/?player=John%20Carlson</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=John%20Tavares</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jonathan%20Marchessault</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=Jordan%20Harris</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Juraj%20Slafkovsk%C3%BD</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Kaedan%20Korczak</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Kirill%20Kaprizov</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
@@ -102,7 +98,6 @@
   <url><loc>https://no-breakers.com/?player=Mikko%20Rantanen</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Miro%20Heiskanen</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Mitch%20Marner</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=Morgan%20Barron</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Nate%20Danielson</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Nathan%20MacKinnon</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Nazem%20Kadri</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
@@ -113,7 +108,6 @@
   <url><loc>https://no-breakers.com/?player=Noah%20Dobson</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Noah%20Ostlund</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Oliver%20Moore</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=Olivier%20Rodrigue</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Owen%20Power</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Ozzy%20Wiesblatt</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Patrik%20Laine</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
@@ -138,7 +132,6 @@
   <url><loc>https://no-breakers.com/?player=Steven%20Stamkos</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Tage%20Thompson</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Tim%20St%C3%BCtzle</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=Tom%20Wilson</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Tomas%20Hertl</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Travis%20Konecny</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Trey%20Fix-Wolansky</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
@@ -148,7 +141,6 @@
   <url><loc>https://no-breakers.com/?player=Valeri%20Nichushkin</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Victor%20Eklund</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Victor%20Hedman</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=Viktor%20Lodin</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Ville%20Koivunen</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Wayne%20Gretzky</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=William%20Karlsson</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
@@ -156,12 +148,10 @@
   <url><loc>https://no-breakers.com/?player=William%20Nylander</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Woodrow%20Wilson</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Wyatt%20Johnston</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
-  <url><loc>https://no-breakers.com/?player=Yanni%20Gourde</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Zach%20Werenski</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Zayne%20Parekh</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Zeev%20Buium</loc><lastmod>2026-12-14</lastmod><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?team=Anaheim%20Ducks</loc><lastmod>2026-12-14</lastmod><priority>0.6</priority></url>
-  <url><loc>https://no-breakers.com/?team=Arizona%20Coyotes</loc><lastmod>2026-12-14</lastmod><priority>0.6</priority></url>
   <url><loc>https://no-breakers.com/?team=Boston%20Bruins</loc><lastmod>2026-12-14</lastmod><priority>0.6</priority></url>
   <url><loc>https://no-breakers.com/?team=Buffalo%20Sabres</loc><lastmod>2026-12-14</lastmod><priority>0.6</priority></url>
   <url><loc>https://no-breakers.com/?team=Calgary%20Flames</loc><lastmod>2026-12-14</lastmod><priority>0.6</priority></url>
@@ -193,15 +183,20 @@
   <url><loc>https://no-breakers.com/?team=Vegas%20Golden%20Knights</loc><lastmod>2026-12-14</lastmod><priority>0.6</priority></url>
   <url><loc>https://no-breakers.com/?team=Washington%20Capitals</loc><lastmod>2026-12-14</lastmod><priority>0.6</priority></url>
   <url><loc>https://no-breakers.com/?team=Winnipeg%20Jets</loc><lastmod>2026-12-14</lastmod><priority>0.6</priority></url>
-  <url><loc>https://no-breakers.com/?bin=2020-21%20SP</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
-  <url><loc>https://no-breakers.com/?bin=2022-23%20Star%20Rookies</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
-  <url><loc>https://no-breakers.com/?bin=25-26%20inserts%20SizzleReel</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
-  <url><loc>https://no-breakers.com/?bin=25-26%20UD%20Inserts</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
-  <url><loc>https://no-breakers.com/?bin=A1%20-%20%243</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
-  <url><loc>https://no-breakers.com/?bin=Connor%20Bedard</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
-  <url><loc>https://no-breakers.com/?bin=D1%20-%20%245%20-%20%2410</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=%2420%20-%20%24100</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=%243-%245%20%E2%80%BA%202020-21%20SP</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=%243-%245%20%E2%80%BA%202022-23%20Star%20Rookies</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=%243-%245%20%E2%80%BA%20Sizzle%20Reels%20%243</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=%243-%245%20%3E%2025-26%20UD%20Inserts%20-%20AWT</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=%243-%245%20%3E%2025-26%20UD%20Inserts%20-%20PP</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=%243-%245%20%3E%2025-26%20UD%20Inserts%20-%20PY</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=%243-%245%20%3E%2025-26%20UD%20Inserts%20-%20RR</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=%243-%245%20%3E%2025-26%20UD%20Inserts%20-%20UD3</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=%243-%245%20%3E%2025-26%20UD%20Inserts-%20UA</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=%245-%2410</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
   <url><loc>https://no-breakers.com/?bin=EBAY</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
-  <url><loc>https://no-breakers.com/?bin=H1%20-%20%2420%20-%20%24100</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
-  <url><loc>https://no-breakers.com/?bin=H2%20-%20%24100%20%26%20Up</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
-  <url><loc>https://no-breakers.com/?bin=MISC</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=Merch%20-%20Stickers</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=MISC%20%3E%20HALO%20343</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=MISC%20%3E%20POTUS</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
+  <url><loc>https://no-breakers.com/?bin=SuperStars%20%3E%20Connor%20Bedard</loc><lastmod>2026-12-14</lastmod><priority>0.5</priority></url>
 </urlset>
