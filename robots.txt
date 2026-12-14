@@ -1,0 +1,6 @@
+# Search engines: everything except the scanner app (it's password-protected and only for you)
+User-agent: *
+Allow: /
+Disallow: /addAI.html
+
+Sitemap: https://no-breakers.com/sitemap.xml

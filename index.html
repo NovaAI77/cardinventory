@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v7.6 (December 14, 2026) -->
+<!-- Card Bin Inventory v7.8 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1540,6 +1540,65 @@ WIDE.addEventListener("change", () => { render(); syncDock(); drawBar(); });
     $("#out").innerHTML = `<div class="msg">Couldn't load the inventory right now. Try again in a minute.</div>`;
   }
 })();
+
+/* ---------------- Search engines: a title, description, canonical address and product data for every page ----------------
+   Runs after each render. Google reads these when it renders the page; the sitemap (made in the scanner app) lists the pages. */
+function seo(){
+  const C = colIx(), B = BRAND_TEXT || "", tail = B ? " | " + B : "";
+  const meta = (sel, attr, val) => { let m = document.head.querySelector(sel);
+    if (!m){ m = document.createElement(sel.startsWith("link") ? "link" : "meta"); const [, k, v] = sel.match(/\[(\w+)="([^"]+)"\]/); m.setAttribute(k, v); document.head.appendChild(m); }
+    m.setAttribute(attr, val); };
+  const priceOf = (it, b) => { const v = C.PR >= 0 ? parseFloat(String(it[C.PR] || "").replace(/[^\d.]/g, "")) : NaN; return isNaN(v) ? flatPrice(b.name) : v; };
+  const nameOf = it => [C.Y, C.S, C.P].map(i => i >= 0 ? String(it[i] || "").trim() : "").filter(Boolean).join(" ") + (C.N >= 0 && it[C.N] ? " #" + String(it[C.N]).trim() : "");
+  const inStock = it => qtyCol < 0 || (parseInt(it[qtyCol]) || 1) > 0;
+  const all = bins.flatMap(b => b.items.filter(inStock).map(it => ({ it, b })));     // cards (merch only on its own page)
+  const p = new URLSearchParams(location.search), eq = (v, w) => String(v || "").trim().toLowerCase() === String(w || "").trim().toLowerCase();
+  let title = document.title, desc = "", list = [], canon = "";
+  const top = (arr, n) => Object.entries(arr.reduce((m, v) => (v && (m[v] = (m[v] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+  const from = l => { const ps = l.map(x => priceOf(x.it, x.b)).filter(v => v > 0); return ps.length ? " from " + money(Math.min(...ps)) : ""; };
+  const ship = shipOn() ? ` Ships PWE or tracked & insured.` : "";
+  if (p.get("player")){
+    const who = p.get("player"); list = all.filter(x => C.P >= 0 && eq(x.it[C.P], who));
+    const sets = top(list.map(x => C.S >= 0 ? String(x.it[C.S] || "").trim() : ""), 2);
+    title = `${who} Cards for Sale${sets.length ? " — " + sets.join(", ") : ""}${tail}`; if (title.length > 70) title = `${who} Cards for Sale${tail}`;
+    desc = `${list.length} ${who} card${list.length === 1 ? "" : "s"} in stock${from(list)}: ${list.slice(0, 3).map(x => nameOf(x.it)).join("; ")}.${ship}`;
+    canon = "?player=" + encodeURIComponent(who);
+  } else if (p.get("team")){
+    const t = p.get("team"); list = all.filter(x => C.TM >= 0 && eq(x.it[C.TM], t));
+    const who = top(list.map(x => C.P >= 0 ? String(x.it[C.P] || "").trim() : ""), 4);
+    title = `${t} Cards for Sale${tail}`;
+    desc = `${list.length} ${t} card${list.length === 1 ? "" : "s"} in stock${from(list)}${who.length ? ", including " + who.join(", ") : ""}.${ship}`;
+    canon = "?team=" + encodeURIComponent(t);
+  } else if (p.get("bin")){
+    const bn = p.get("bin"); list = bins.concat(merch).flatMap(b => b.items.filter(inStock).map(it => ({ it, b }))).filter(x => eq(x.b.name, bn));
+    title = `${bn} — ${list.length} card${list.length === 1 ? "" : "s"}${tail}`;
+    desc = `Bin ${bn}: ${list.length} card${list.length === 1 ? "" : "s"}${from(list)}, including ${top(list.map(x => C.P >= 0 ? String(x.it[C.P] || "").trim() : ""), 4).join(", ")}.${ship}`;
+    canon = "?bin=" + encodeURIComponent(bn);
+  } else if (p.has("all")){ list = all; title = `All Cards (${all.length})${tail}`; desc = `Every card in stock${from(all)}, searchable by player, team and set.${ship}`; canon = "?all"; }
+  else if (p.has("stats")){ title = `${RINK_REPORT}: NHL Stats, Scores & Standings${tail}`; desc = `Season stats for the players in the bins, plus NHL scores and standings, updated every hour.`; canon = "?stats"; }
+  else if (p.has("other")){ list = merch.flatMap(b => b.items.filter(inStock).map(it => ({ it, b }))); title = `${OTHER_PAGE}: Merch, Prints & Links${tail}`; desc = `Merch, prints and more${from(list)}, plus links and videos.`; canon = "?other"; }
+  else if (!location.search){ const n = all.length;
+    desc = `${n} cards in stock${from(all)}. Every bin and what's in it.${ship} ${ABOUT ? String(ABOUT).slice(0, 80) : ""}`.trim(); canon = ""; }
+  else return;
+  document.title = title;
+  if (desc){ desc = desc.replace(/\s+/g, " ").trim(); if (desc.length > 160) desc = desc.slice(0, 157).replace(/\s+\S*$/, "") + "…";
+    meta('meta[name="description"]', "content", desc); meta('meta[property="og:description"]', "content", desc); }
+  meta('meta[property="og:title"]', "content", title);
+  const url = location.origin + location.pathname + canon;
+  if (/^https?:/.test(location.origin)){ meta('link[rel="canonical"]', "href", url); meta('meta[property="og:url"]', "content", url); }
+  // Product data (schema.org) so Google can show prices and "In stock"; the home page describes the shop instead
+  let ld = document.getElementById("ld-json"); if (!ld){ ld = document.createElement("script"); ld.type = "application/ld+json"; ld.id = "ld-json"; document.head.appendChild(ld); }
+  const abs = u => { try { return new URL(u, location.href).href; } catch { return ""; } };
+  const data = list.length ? { "@context": "https://schema.org", "@type": "ItemList", name: title.replace(tail, ""), numberOfItems: list.length,
+      itemListElement: list.slice(0, 40).map((x, i) => { const pr = priceOf(x.it, x.b), ph = (x.it.photos || [])[0];
+        return { "@type": "ListItem", position: i + 1, item: { "@type": "Product", name: nameOf(x.it) || "Card", ...(ph ? { image: abs(ph.replace(/sz=w\d+/, "sz=w800")) } : {}),
+          itemCondition: "https://schema.org/UsedCondition",
+          ...(pr > 0 ? { offers: { "@type": "Offer", price: pr.toFixed(2), priceCurrency: "USD", availability: "https://schema.org/InStock", url } } : {}) } }; }) }
+    : !location.search ? { "@context": "https://schema.org", "@type": "Store", name: B || "Card shop", url: location.origin + "/", description: desc,
+      ...(CONTACT_EMAIL ? { email: CONTACT_EMAIL } : {}), ...(LINKS.rows.length ? { sameAs: LINKS.rows.map(r => r.Link).filter(l => /^https?:\/\//.test(l) && SOCIAL.some(([re]) => re.test(l))) } : {}) } : null;
+  ld.textContent = data ? JSON.stringify(data) : "";
+}
+{ const draw = render; render = function(){ draw.apply(this, arguments); try { seo(); } catch {} }; }
 }
 </script>
 </body>
