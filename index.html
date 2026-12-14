@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v6.8 (December 13, 2026) -->
+<!-- Card Bin Inventory v7.1 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -41,7 +41,12 @@ const PAY_RIGHT_AWAY = false;
 /* Shipping shown in the cart. Orders over SHIP_TRACKED_OVER (cards total) ship tracked for SHIP_TRACKED;
    smaller orders ship PWE (plain white envelope, no tracking) for SHIP_PWE. Set all three to 0 to hide shipping.
    Keep these the same as SHIP_ at the top of apps-script.gs (that's what goes in your request emails). */
-const SHIP_PWE = 1, SHIP_TRACKED = 7, SHIP_TRACKED_OVER = 10;
+const SHIP_PWE = 2, SHIP_TRACKED = 9, SHIP_TRACKED_OVER = 10;
+/* Offers and bundle deal (keep the same as OFFER_ / BUNDLE_ at the top of apps-script.gs). */
+const OFFER_MIN = 25;        // "Make offer" on cards priced this much and up (0 = no offers)
+const OFFER_FLOOR = 0.70;    // offers below 70% of the price are turned down automatically
+const BUNDLE_QTY = 5, BUNDLE_OFF = 0.10;   // 5+ cards in the cart = 10% off the cards (BUNDLE_OFF = 0 turns it off)
+const SHIP_HOW = "penny sleeve, toploader and team bag, secured in a bubble mailer or box";   // how tracked orders are packed (shown in the cart)
 /* Shown in the cart under "Email us for any questions". Leave "" to hide the email link. */
 const CONTACT_EMAIL = "vinnie@no-breakers.com";
 /* Footer text (leave "" to hide a line). */
@@ -53,6 +58,7 @@ const SHOWS = "";   // e.g. "Find me Saturdays at the Laval card show, table 12.
 const SUBTITLE = "Every bin and what's in it (mostly hockey)";   // phone home subtitle
 const HOME_TITLE = "Bin Diving";
 const HOME_SUB = "Hockey singles from {min} and up.";
+const OTHER_PAGE = "Other Stuff";   // page for merch (bins named "Merch - Prints", "Merch - Jerseys"…) and the sheet's Links tab. "" hides it.
 const RINK_REPORT = "Rink Report";   // NHL stats page + stat boxes on player pages. Needs 🏒 Cards > Turn on hourly NHL stats in the sheet. "" turns it off.
 const STARS = ["Macklin Celebrini", "Cole Caufield", "Sidney Crosby", "Emmitt Finnie", "Lane Hutson", "Connor Bedard"];
 /* Your handle / shop name, shown as a logo on every page and on the QR labels. Leave empty for none.
@@ -152,6 +158,13 @@ body.hasCart main{padding-bottom:90px}
 .ctotal{display:flex;justify-content:space-between;align-items:baseline;font:600 20px Alfa Slab One,sans-serif}
 .ctotal small{display:block;font:400 13px Barlow,sans-serif;color:var(--mute)}
 .cbreak{display:grid;gap:4px;font-size:15px;border-top:1.5px solid var(--line);padding-top:10px}.cbreak>div{display:flex;justify-content:space-between;gap:10px}.cbreak small{color:var(--mute);font-size:13px;margin-left:4px}
+.abuy{display:inline-flex;flex-direction:column;align-items:stretch;gap:4px}
+.offerb{background:none;border:0;padding:2px 4px;font:600 13px Barlow,sans-serif;color:var(--blue2);text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap}.offerb:hover{color:var(--ink)}
+.cdeal{font-weight:700;color:#1f7a44}.odlg .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.cdeal small{font-weight:400;color:var(--mute);margin-left:4px}.cdeal span:last-child{color:#1f7a44}
+.cnudge{margin:0;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--ink) 5%,var(--card));border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px}
+.odlg .icard{max-width:420px;display:flex;flex-direction:column;gap:6px}.odlg label{font-weight:700;font-size:14px;margin-top:4px}.odlg input,.odlg textarea{font:inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.odlg textarea{min-height:60px;resize:vertical}.oit{margin:0 0 6px;line-height:1.4}.oit span{color:var(--mute);font-size:14px}
+.oamt{display:flex;align-items:center;gap:6px}.oamt span{font:400 24px "Alfa Slab One",serif}.oamt input{flex:1;font:400 22px "Alfa Slab One",serif}
 .shipnote{font-size:13.5px;line-height:1.45;background:color-mix(in srgb,var(--ink) 5%,var(--card));border:1.5px solid var(--line);border-radius:10px;padding:9px 12px}
 .cform{display:grid;gap:10px}
 .cform label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
@@ -362,6 +375,22 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 70%,transparent));pointer-events:none}
 .top>.wrap{z-index:1}
 @media(max-width:600px){.top::before{background:linear-gradient(180deg,rgb(22 30 42/.45),rgb(22 30 42/.8))!important}}
+/* Other Stuff page */
+.othertile .art{display:grid;place-items:center;align-content:start;padding-top:8px}.othertile .art span{font-size:64px;opacity:.55}
+.osec{margin:0 0 28px}.osec h2{font:400 22px "Alfa Slab One",serif;margin:0 0 12px}
+.olinks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.olink{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none}
+.olink:hover{border-color:var(--cta)}.olink .oic{font-size:24px;width:34px;text-align:center;flex:none}.olink b{display:block}.olink small{display:block;color:var(--mute);font-size:13px}.olink .oar{margin-left:auto;color:var(--mute)}
+.ogrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}@media(max-width:600px){.ogrid{grid-template-columns:1fr 1fr;gap:10px}.obody{padding:10px}.obody p{font-size:13px}.orow{flex-wrap:wrap}.orow strong{font-size:17px}}
+.ocard{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ocard .pic{display:block;width:100%;aspect-ratio:1;padding:0;border:0;background:var(--bg);cursor:zoom-in}.ocard .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.onopic{aspect-ratio:1;display:grid;place-items:center;font:400 64px "Alfa Slab One",serif;color:var(--line);background:var(--bg)}
+.obody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}.obody small{color:var(--mute)}.obody p{margin:2px 0 0;font-size:14px;line-height:1.4}
+.orow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:8px}.orow strong{font:400 20px "Alfa Slab One",serif}
+.ovids{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}.ovid{margin:0}.ovf{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.ovf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ovid figcaption,.oph figcaption{font-size:14px;margin-top:6px;color:var(--mute)}.ovid figcaption b,.oph figcaption b{color:var(--ink)}
+.ovlink{display:grid;place-items:center;aspect-ratio:16/9;border-radius:12px;background:#2f3a4a;color:#fff;font-weight:700;text-decoration:none}
+.ophs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.oph{margin:0}.oph .pic{display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:12px;overflow:hidden;cursor:zoom-in}.oph img{width:100%;height:100%;object-fit:cover;display:block}
 /* Rink Report (NHL stats) */
 .pstat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 18px 14px;margin:0 0 18px}
 .psh{display:flex;justify-content:space-between;gap:10px;font-weight:700;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.05em}.psh a{color:var(--blue2);text-transform:none;letter-spacing:0;text-decoration:none}.psh a:hover{text-decoration:underline}
@@ -506,6 +535,7 @@ const MISC_ART = [
 
 // MISC / mixed bins get the general card drawings; every other bin gets hockey.
 const isEbay = name => /\bebay\b/i.test(String(name));   // a bin for cards listed on eBay: View buttons, no cart, no QR label
+const isMerch = name => /^merch\b/i.test(String(name).trim());   // "Merch - Prints": sold on the Other Stuff page, not in the card bins
 const isMisc = name => /\b(misc|miscellaneous|mixed|other|assorted|non[- ]?sport)/i.test(String(name));
 // Random on every page load: shuffle each set of drawings, then deal them out so no
 // picture repeats until all of that set has been used.
@@ -548,7 +578,7 @@ if (BRAND_TEXT){
 const params = new URLSearchParams(location.search);
 const here = location.origin + location.pathname;
 const binURL = name => here + "?bin=" + encodeURIComponent(name);
-let bins = [];
+let bins = [], merch = [];   // merch = "Merch - …" bins
 
 function parseCSV(t){
   const rows = [[]]; let f = "", q = false;
@@ -659,6 +689,8 @@ function cardData(it, binName, collect, C, big){
   const inCart = k && cartQty(k);
   const view = lk ? `<a class="add view" href="${esc(lk)}" target="_blank" rel="noopener" aria-label="View ${esc(title)} on ${/ebay\./i.test(lk) ? "eBay" : "the listing"}">${/ebay\./i.test(lk) ? "View on eBay" : "View"} ↗</a>` : "";
   const addBtn = eb ? view : REQUEST_URL && !free ? `<span class="held">On hold</span>` : k ? `<button type="button" class="add${inCart ? " in" : ""}" data-k="${esc(k)}"${inCart >= free ? " disabled" : ""}>${inCart ? (free > 1 ? `In cart ${inCart}/${free}` : "In cart ✓") : "Add"}</button>` : "";
+  const offerOk = k && OFFER_MIN > 0 && each != null && each >= OFFER_MIN;
+  const offerBtn = offerOk ? `<button type="button" class="offerb" data-offer="${esc(k)}" aria-label="Make an offer on ${esc(title)}">Make offer</button>` : "";
   const note = T >= 0 ? String(it[T] || "").trim() : "";
   // Everything except player + year lives behind ⓘ Info: set, number, price, stock, other columns, AI notes.
   const det = [["Team", TM >= 0 && it[TM]], ["This season", RINK_REPORT && P >= 0 && seasonLine(it[P])], ["Set", S >= 0 && it[S]], ["Card #", N >= 0 && it[N]], ["Year", Y >= 0 && it[Y]], ["Bin", binName], ["Price", price || (flat != null ? "$" + flat : "")], ["In stock", q], ["Added", AD >= 0 && it[AD]]]
@@ -668,7 +700,7 @@ function cardData(it, binName, collect, C, big){
   const yr = Y >= 0 && it[Y] ? it[Y] : "";
   const vid = it.video ? `<a class="vid" href="${esc(it.video)}" target="_blank" rel="noopener" aria-label="Watch the ${esc(title)} highlight video" title="Watch the highlight video">▶<span> Highlight</span></a>` : "";
   const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free && !eb, link: eb ? lk : "" }) - 1 : -1;
-  return { title, meta, yr, q, price, each, pic, addBtn, info, vid, video: it.video || "", ix, bin: binName,
+  return { title, meta, yr, q, price, each, pic, addBtn: offerBtn ? `<span class="abuy">${addBtn}${offerBtn}</span>` : addBtn, offerBtn, info, vid, video: it.video || "", ix, bin: binName,
     team: TM >= 0 ? String(it[TM] || "").trim() : "", set: S >= 0 ? it[S] || "" : "", num: N >= 0 ? it[N] || "" : "",
     added: AD >= 0 ? String(it[AD] || "").trim() : "", photo: it.photo || "", card: it.__i };
 }
@@ -1009,11 +1041,58 @@ $("#out").addEventListener("click", e => {
   if (e.target.closest("[data-rall]")){ RR.all = !RR.all; render(); }
 });
 
+/* ---------------- Other Stuff page (?other): merch from "Merch - …" bins, plus links / videos / photos from the sheet's Links tab ---------------- */
+const LINKS = { rows: [], loaded: false };
+async function loadLinks(){
+  if (!OTHER_PAGE || !SHEET_CSV_URL) { LINKS.loaded = true; return; }
+  try { const r = await fetch(tabURL("Links"), { cache: "no-store" }); if (r.ok) LINKS.rows = tabRows(await r.text(), ["Title", "Link"]).filter(x => x.Title || x.Link); } catch {}
+  LINKS.loaded = true;
+  if (params.has("other") || (!location.search && LINKS.rows.length)) render();
+}
+const driveImg = (u, w = 1000) => { const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|thumbnail\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/); return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w${w}` : u; };
+const ytId = u => (String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/) || [])[1];
+const SOCIAL = [[/instagram\.com/i, "📸", "Instagram"], [/ebay\./i, "🛒", "eBay"], [/youtube\.com|youtu\.be/i, "▶", "YouTube"], [/tiktok\.com/i, "🎵", "TikTok"],
+  [/facebook\.com|fb\.com/i, "👥", "Facebook"], [/(twitter|x)\.com/i, "𝕏", "X"], [/whatnot\.com/i, "🔴", "Whatnot"], [/threads\.net/i, "🧵", "Threads"]];
+const hasOther = () => !!OTHER_PAGE && (merch.length > 0 || LINKS.rows.length > 0);
+function otherPage(){
+  const C = colIx(); window.__deck = [];
+  const kind = r => String(r.Type || "").trim().toLowerCase();
+  const safe = u => /^https?:\/\//i.test(u) ? u : "";
+  // Links: social buttons on top (Type social/link, or a known site), then videos, then photos
+  const vids = LINKS.rows.filter(r => kind(r) === "video" || (!kind(r) && ytId(r.Link)));
+  const photos = LINKS.rows.filter(r => kind(r) === "photo");
+  const links = LINKS.rows.filter(r => !vids.includes(r) && !photos.includes(r) && safe(r.Link));
+  const linkBtns = links.map(r => { const s = SOCIAL.find(([re]) => re.test(r.Link)) || [, "🔗"];
+    return `<a class="olink" href="${esc(r.Link)}" target="_blank" rel="noopener"><span class="oic">${s[1]}</span><span><b>${esc(r.Title || s[2] || r.Link)}</b>${r.Text ? `<small>${esc(r.Text)}</small>` : ""}</span><span class="oar">↗</span></a>`; }).join("");
+  const vidHTML = vids.map(r => { const id = ytId(r.Link);
+    return `<figure class="ovid">${id ? `<div class="ovf"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(r.Title || "Video")}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
+      : safe(r.Link) ? `<a class="ovlink" href="${esc(r.Link)}" target="_blank" rel="noopener">▶ Watch</a>` : ""}<figcaption><b>${esc(r.Title || "")}</b>${r.Text ? ` · ${esc(r.Text)}` : ""}</figcaption></figure>`; }).join("");
+  const phHTML = photos.map(r => { const src = driveImg(r.Photo || r.Link); if (!safe(src)) return "";
+    const ix = window.__deck.push({ photos: [driveImg(r.Photo || r.Link, 1600)], title: r.Title || "", meta: r.Text || "", price: "", k: null, free: 0, held: false, link: "" }) - 1;
+    return `<figure class="oph"><button type="button" class="pic" data-ix="${ix}" data-photos="${esc(driveImg(r.Photo || r.Link, 1600))}" data-name="${esc(r.Title || "")}" aria-label="Larger photo: ${esc(r.Title || "")}"><img loading="lazy" alt="${esc(r.Title || "")}" src="${esc(src)}"></button>${r.Title || r.Text ? `<figcaption><b>${esc(r.Title || "")}</b>${r.Text ? ` ${esc(r.Text)}` : ""}</figcaption>` : ""}</figure>`; }).join("");
+  // Merch for sale: one section per "Merch - …" bin
+  const shop = merch.map(b => {
+    const label = b.name.replace(/^merch\s*[-–—:]?\s*/i, "") || "Merch";
+    const items = b.items.filter(it => (qtyCol < 0 || (parseInt(it[qtyCol]) || 1) > 0));
+    if (!items.length) return "";
+    return `<section class="osec"><h2>${esc(label)}</h2><div class="ogrid">${items.map(it => { const d = cardData(it, b.name, true, C, true);
+      const desc = C.T >= 0 ? String(it[C.T] || "").trim() : "";
+      return `<article class="ocard bitem" data-ix="${d.ix}">${d.pic || `<div class="onopic">${esc(label.slice(0, 1))}</div>`}<div class="obody"><b>${esc(d.title)}</b>${d.meta.length ? `<small>${esc(d.meta.join(" · "))}</small>` : ""}${desc ? `<p>${esc(desc)}</p>` : ""}
+        <div class="orow"><strong>${esc(d.price || (d.each != null ? money(d.each) : "Ask"))}</strong>${d.addBtn}</div></div></article>`; }).join("")}</div></section>`; }).join("");
+  const empty = !shop && !linkBtns && !vidHTML && !phHTML;
+  return empty ? `<div class="msg">${LINKS.loaded ? "Nothing here yet. Check back soon!" : "Loading…"}</div>`
+    : `${linkBtns ? `<section class="osec"><h2>Find me</h2><div class="olinks">${linkBtns}${CONTACT_EMAIL ? `<a class="olink" href="mailto:${esc(CONTACT_EMAIL)}"><span class="oic">✉️</span><span><b>Email</b><small>${esc(CONTACT_EMAIL)}</small></span><span class="oar">↗</span></a>` : ""}</div></section>` : ""}
+      ${shop}
+      ${vidHTML ? `<section class="osec"><h2>Videos</h2><div class="ovids">${vidHTML}</div></section>` : ""}
+      ${phHTML ? `<section class="osec"><h2>Photos</h2><div class="ophs">${phHTML}</div></section>` : ""}
+      ${shop ? `<p class="rrnote">Merch ships tracked. Shipping is confirmed with your total before you pay.</p>` : ""}`;
+}
+
 function render(){
   const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin"), ws = words(q);
   ["--cta", "--ctaText", "--titleShadow"].forEach(p => document.body.style.removeProperty(p));   // team pages set their own colours below
   if (binName !== null){
-    const b = bins.find(x => x.name.toLowerCase() === binName.toLowerCase());
+    const b = bins.concat(merch).find(x => x.name.toLowerCase() === binName.toLowerCase());
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
     if (!b){ $("#title").textContent = binName; $("#sub").textContent = ""; $("#out").innerHTML = `<div class="msg">No bin with that name.</div>`; return; }
     document.title = b.name + (BRAND ? " — " + BRAND : " — Card Bin"); $("#title").textContent = b.name; $("#sub").textContent = isEbay(b.name) ? "Listed on eBay — tap View to see the listing and buy there" : "Contents"; stats(count(b.items));
@@ -1072,6 +1151,13 @@ function render(){
       : isStar(name) ? showcase(entries, name) : browse(entries, { key: "player:" + low, showBin: true }));
     return;
   }
+  if (params.has("other") && OTHER_PAGE){
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
+    $("#title").textContent = OTHER_PAGE; $("#sub").textContent = "Merch, prints, links and more.";
+    document.title = OTHER_PAGE + (BRAND ? " — " + BRAND : "");
+    $("#out").innerHTML = otherPage();
+    return;
+  }
   if (params.has("stats") && RINK_REPORT){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
     $("#title").textContent = RINK_REPORT; $("#sub").textContent = "Stats for the players in my bins, plus scores and standings. Updated every hour from NHL.com.";
@@ -1106,7 +1192,7 @@ function render(){
   }
   if (!ws.length) html += freshStrip() + hotStrip();
   const pics = (window.__pics ??= artFor(bins.map(b => b.name)));
-  html += bins.length ? `<div class="grid">${bins.map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
+  html += bins.length ? `<div class="grid">${bins.map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}${hasOther() && !ws.length ? `<a class="bin othertile" href="?other"><div class="art"><span>🎁</span></div><div class="bt"><div class="bn">${esc(OTHER_PAGE)}</div>Merch, prints &amp; links</div></a>` : ""}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
   $("#out").innerHTML = html;
 }
 
@@ -1216,22 +1302,24 @@ function register(bin, it, info){
 }
 const cartQty = k => (cart.find(c => c.k === k) || {}).qty || 0;
 function saveCart(){ try { localStorage.setItem("cart_v1", JSON.stringify(cart)); } catch {} drawBar(); }
-function registerAll(){ for (const b of bins) listView(b.items, b.name); }    // so cart items on any page are known
+function registerAll(){ for (const b of bins.concat(merch)) listView(b.items, b.name); }    // so cart items on any page are known
 function reconcile(){                    // drop sold-out cards, cap quantities at what's in stock
   cart = cart.filter(c => items.has(c.k)).map(c => ({ k: c.k, qty: Math.min(c.qty, items.get(c.k).stock) })).filter(c => c.qty > 0);
   saveCart();
 }
 const shipOn = () => SHIP_TRACKED > 0 || SHIP_PWE > 0;
-const shipFor = sum => sum > SHIP_TRACKED_OVER ? { cost: SHIP_TRACKED, label: "Tracked, flat rate" } : { cost: SHIP_PWE, label: "PWE, no tracking" };
+const shipFor = sum => sum > SHIP_TRACKED_OVER ? { cost: SHIP_TRACKED, label: "Tracked & insured" } : { cost: SHIP_PWE, label: "PWE, no tracking" };
 function shipNote(){
   if (!shipOn()) return "";
-  return `<div class="shipnote">📦 <b>Shipping:</b> orders over ${esc(money(SHIP_TRACKED_OVER))} ship <b>tracked, flat ${esc(money(SHIP_TRACKED))}</b>. Orders ${esc(money(SHIP_TRACKED_OVER))} and under ship <b>PWE</b> (plain white envelope, no tracking)${SHIP_PWE ? ` for ${esc(money(SHIP_PWE))}` : ", free"}. Picking up at a show? Say so in your message and there's no shipping.</div>`;
+  return `<div class="shipnote">📦 <b>Shipping:</b> orders over ${esc(money(SHIP_TRACKED_OVER))} ship <b>tracked &amp; insured for ${esc(money(SHIP_TRACKED))}</b>${SHIP_HOW ? ` (${esc(SHIP_HOW)})` : ""}. Orders ${esc(money(SHIP_TRACKED_OVER))} and under ship <b>PWE</b> (plain white envelope, no tracking)${SHIP_PWE ? ` for ${esc(money(SHIP_PWE))}` : ", free"}. Picking up at a show? Say so in your message and there's no shipping.</div>`;
 }
 function totals(){
   let n = 0, sum = 0, ask = 0;
   for (const c of cart){ const it = items.get(c.k); if (!it) continue; n += c.qty; if (it.price == null) ask += c.qty; else sum += c.qty * it.price; }
-  return { n, sum, ask };
+  const disc = BUNDLE_OFF > 0 && n >= BUNDLE_QTY ? Math.round(sum * BUNDLE_OFF * 100) / 100 : 0;
+  return { n, sum, ask, disc, net: Math.round((sum - disc) * 100) / 100 };
 }
+const bundleLabel = () => `${BUNDLE_QTY}+ cards, ${Math.round(BUNDLE_OFF * 100)}% off`;
 const bar = document.createElement("div"); bar.className = "cartbar"; bar.hidden = true; document.body.appendChild(bar);
 function drawBar(){
   const t = totals();
@@ -1275,8 +1363,9 @@ function drawCart(msg){
       <div class="pr">${it.price == null ? `<span class="fine">Ask</span>` : esc(money(it.price * c.qty))}</div>
       <div class="ctl"><button type="button" data-d="-1" data-k="${esc(c.k)}" aria-label="One less">−</button><b>${c.qty}</b><button type="button" data-d="1" data-k="${esc(c.k)}" aria-label="One more"${c.qty >= it.stock ? " disabled" : ""}>+</button>
       <span class="fine">${it.stock > 1 ? it.stock + " available" : ""}</span><button type="button" class="rm" data-rm data-k="${esc(c.k)}">Remove</button></div></li>`; }).join("")}</ul>
-    ${(() => { const sh = shipOn() ? shipFor(t.sum) : null, all = t.sum + (sh ? sh.cost : 0);
-      return (sh ? `<div class="cbreak"><div><span>Cards (${t.n})</span><span>${esc(money(t.sum))}${t.ask ? "+" : ""}</span></div><div><span>Shipping <small>${esc(sh.label)}</small></span><span>${sh.cost ? esc(money(sh.cost)) : "Free"}</span></div></div>` : "")
+    ${(() => { const sh = shipOn() ? shipFor(t.net) : null, all = t.net + (sh ? sh.cost : 0);
+      const deal = BUNDLE_OFF > 0 && !t.disc && t.n >= BUNDLE_QTY - 2 ? `<p class="cnudge">🎁 Add ${BUNDLE_QTY - t.n} more card${BUNDLE_QTY - t.n === 1 ? "" : "s"} and save ${Math.round(BUNDLE_OFF * 100)}% on your cards.</p>` : "";
+      return deal + (sh ? `<div class="cbreak"><div><span>Cards (${t.n})</span><span>${esc(money(t.sum))}${t.ask ? "+" : ""}</span></div>${t.disc ? `<div class="cdeal"><span>🎁 Bundle deal <small>${esc(bundleLabel())}</small></span><span>−${esc(money(t.disc))}</span></div>` : ""}<div><span>Shipping <small>${esc(sh.label)}</small></span><span>${sh.cost ? esc(money(sh.cost)) : "Free"}</span></div></div>` : "")
         + `<div class="ctotal"><span>Total<small>${t.n} card${t.n === 1 ? "" : "s"}${t.ask ? ` · ${t.ask} priced on request` : ""}</small></span><span>${esc(money(Math.round(all * 100) / 100))}${t.ask ? "+" : ""}</span></div>`; })()}
     ${shipNote()}
     ${checkoutSoon()}
@@ -1308,6 +1397,51 @@ function payBlock(j){
   return `<a class="paypal" href="${esc(href)}" target="_blank" rel="noopener">Pay ${esc(money(Math.round(due * 100) / 100))} with PayPal</a>
     <p class="fine">In PayPal, choose <b>paying for goods or services</b> (that's what gives you buyer protection) and put <b>#${esc(j.id)}</b> in the note.${Number(j.shipping) ? ` Includes ${esc(money(Number(j.shipping)))} shipping.` : ""}</p>`;
 }
+/* Make offer: one card, priced OFFER_MIN and up. The script checks the price and the floor again. */
+const odlg = document.createElement("div"); odlg.className = "ibox odlg"; odlg.hidden = true; document.body.appendChild(odlg);
+let offerK = null;
+function openOffer(k, msg){
+  const it = items.get(k); if (!it) return; offerK = k;
+  const floor = Math.ceil(it.price * OFFER_FLOOR * 100) / 100;
+  odlg.innerHTML = `<form class="icard ocardf" role="dialog" aria-modal="true" aria-labelledby="otitle" novalidate><button type="button" class="x" data-ox aria-label="Close">×</button>
+    <h3 id="otitle">Make an offer</h3><p class="oit"><b>${esc(it.title)}</b><br><span>${esc(it.meta)}</span><br>Asking <b>${esc(money(it.price))}</b></p>
+    <label for="oAmt">Your offer</label><div class="oamt"><span>$</span><input id="oAmt" inputmode="decimal" autocomplete="off" placeholder="${esc(String(Math.round(it.price * 0.85)))}" value="${esc(draft.offer || "")}"></div>
+    <p class="fine">Offers of ${esc(money(floor))} or more go straight to the seller.</p>
+    <label for="oName">Your name</label><input id="oName" autocomplete="name" maxlength="60" value="${esc(draft.name)}">
+    <label for="oContact">Phone or email</label><input id="oContact" autocomplete="email" maxlength="100" value="${esc(draft.contact)}">
+    <label for="oMsg">Message <span style="font-weight:400">(optional)</span></label><textarea id="oMsg" maxlength="500"></textarea>
+    <div class="trap" aria-hidden="true"><input id="oWeb" tabindex="-1" autocomplete="off"></div>
+    ${msg ? `<p class="cerr">${esc(msg)}</p>` : ""}
+    <button class="send" type="submit">Send offer</button>
+    <p class="fine">Nothing is charged. If the seller accepts, you'll get a PayPal link for your offer${shipOn() ? " plus shipping" : ""}.</p></form>`;
+  odlg.hidden = false; setTimeout(() => odlg.querySelector("#oAmt").focus(), 30);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-offer]"); if (b){ e.preventDefault(); openOffer(b.dataset.offer); return; }
+  if (!odlg.hidden && (e.target === odlg || e.target.closest("[data-ox]"))) odlg.hidden = true;
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !odlg.hidden) odlg.hidden = true; });
+odlg.addEventListener("submit", async e => {
+  e.preventDefault();
+  const it = items.get(offerK); if (!it) return;
+  const v = id => (odlg.querySelector("#" + id) || {}).value || "";
+  const amt = Math.round((parseFloat(v("oAmt").replace(/[^\d.]/g, "")) || 0) * 100) / 100, floor = Math.ceil(it.price * OFFER_FLOOR * 100) / 100;
+  draft.name = v("oName").trim(); draft.contact = v("oContact").trim(); draft.offer = v("oAmt");
+  if (!(amt >= floor)) return openOffer(offerK, `Offers on this card need to be at least ${money(floor)}.`);
+  if (!draft.name) return openOffer(offerK, "Please enter your name.");
+  if (draft.contact.length < 5 || !/[@\d]/.test(draft.contact)) return openOffer(offerK, "Please enter a phone number or email so the seller can reach you.");
+  const btn = odlg.querySelector(".send"); btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const r = await fetch(REQUEST_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "request", name: draft.name, contact: draft.contact, message: v("oMsg").trim(), website: v("oWeb"), offer: amt, items: [{ ...it.card, qty: 1 }] }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "Something went wrong");
+    draft.offer = "";
+    odlg.querySelector("form").innerHTML = `<button type="button" class="x" data-ox aria-label="Close">×</button><h3>Offer sent!</h3>
+      <p>Thanks, ${esc(draft.name)}. Your offer of <b>${esc(money(amt))}</b> on <b>${esc(it.title)}</b> went to the seller, who will reply at <b>${esc(draft.contact)}</b>.</p>
+      <p class="fine">Offer #${esc(j.id)}</p><button type="button" class="send" data-ox>Done</button>`;
+  } catch (err){ openOffer(offerK, "Couldn't send: " + err.message); }
+});
 panel.addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, btn = f.querySelector(".send");
@@ -1333,7 +1467,7 @@ panel.addEventListener("submit", async e => {
 
 /* ---------------- wide screens: top bar, docked cart, footer ---------------- */
 const topbar = document.createElement("nav"); topbar.className = "topbar"; topbar.setAttribute("aria-label", "Site");
-topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>${RINK_REPORT ? `<a class="tl" href="?stats">${esc(RINK_REPORT)}</a>` : ""}
+topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>${RINK_REPORT ? `<a class="tl" href="?stats">${esc(RINK_REPORT)}</a>` : ""}${OTHER_PAGE ? `<a class="tl" href="?other">${esc(OTHER_PAGE)}</a>` : ""}
   <input id="tq" type="search" placeholder="Search all cards…" aria-label="Search"><kbd title="Press / to search">/</kbd>
   ${REQUEST_URL ? `<button type="button" class="tcart">🛒 Cart <span>0</span></button>` : ""}</div>`;
 document.body.prepend(topbar);
@@ -1365,7 +1499,7 @@ const sitefoot = document.createElement("footer"); sitefoot.className = "sitefoo
   sitefoot.innerHTML = `<div class="wrap fgrid">
     <div>${BRAND ? `<div class="fbrand">${brandWords()}</div>` : ""}${ABOUT ? `<p>${esc(ABOUT)}</p>` : ""}</div>
     <div><h4>Buying</h4><p>Add cards to your cart and send a request. ${PAYPAL_ME ? "Pay person-to-person with PayPal; secure checkout is coming soon." : "The seller will contact you to arrange payment."}</p>${mail ? `<p><a href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ""}</div>
-    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}<a href="?labels">QR labels</a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
+    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}${OTHER_PAGE ? `<a href="?other">${esc(OTHER_PAGE)}</a><br>` : ""}<a href="?labels">QR labels</a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
   </div>`; }
 document.querySelector("main").after(sitefoot);
 WIDE.addEventListener("change", () => { render(); syncDock(); drawBar(); });
@@ -1374,11 +1508,11 @@ WIDE.addEventListener("change", () => { render(); syncDock(); drawBar(); });
     let csv = SAMPLE;
     if (SHEET_CSV_URL){ const r = await fetch(SHEET_CSV_URL, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); csv = await r.text(); }
     else $("#demo").hidden = false;
-    bins = toBins(csv);
+    const all = toBins(csv); bins = all.filter(b => !isMerch(b.name)); merch = all.filter(b => isMerch(b.name));
     $("#foot").textContent = "Updated " + new Date().toLocaleString();
     if (REQUEST_URL){ registerAll(); reconcile(); }
     render();
-    loadNHL();
+    loadNHL(); loadLinks();
   } catch (e){
     $("#out").innerHTML = `<div class="msg">Couldn't load the inventory right now. Try again in a minute.</div>`;
   }
