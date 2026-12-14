@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v7.8 (December 14, 2026) -->
+<!-- Card Bin Inventory v8.0 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -378,6 +378,8 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 .top>.wrap{z-index:1}
 @media(max-width:600px){.top::before{background:linear-gradient(180deg,rgb(22 30 42/.45),rgb(22 30 42/.8))!important}}
 /* Other Stuff page */
+.tierall{font:400 22px "Alfa Slab One",serif;margin:26px 0 12px}.tierback{color:inherit;font-weight:700;text-decoration:none;border-bottom:1.5px solid currentColor}
+.tiertile .bn{font-size:1.15em}
 .othertile .art{display:grid;place-items:center;align-content:start;padding-top:8px}.othertile .art span{font-size:64px;opacity:.55}
 .osec{margin:0 0 28px}.osec h2{font:400 22px "Alfa Slab One",serif;margin:0 0 12px}
 .olinks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
@@ -1111,14 +1113,39 @@ function otherPage(){
       ${shop ? `<p class="rrnote">Merch ships tracked. Shipping is confirmed with your total before you pay.</p>` : ""}`;
 }
 
+/* Price tiers: bins named "Tier › Category" (also > or |), e.g. "$3-$5 › Sizzle Reels" or "$3-$5 › Inserts $5".
+   The home page shows one tile per tier; a tier page shows its bins. Only the part after › sets a bin's price. */
+const TIER_SEP = /\s*[›>|]\s*/;
+const tierOf = name => { const p = String(name).split(TIER_SEP); return p.length > 1 ? p[0].trim() : ""; };
+const subOf = name => String(name).split(TIER_SEP).slice(1).join(" › ").trim() || String(name);
+const tierSort = (a, b) => (parseFloat((a.match(/\d+(?:\.\d+)?/) || [1e9])[0]) - parseFloat((b.match(/\d+(?:\.\d+)?/) || [1e9])[0])) || a.localeCompare(b);
 function render(){
   const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin"), ws = words(q);
+  const tierName = params.get("tier");
+  if (tierName !== null && binName === null){
+    const t = tierName.trim(), inT = bins.filter(b => tierOf(b.name).toLowerCase() === t.toLowerCase());
+    const label = inT.length ? tierOf(inT[0].name) : t;
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
+    ["--cta", "--ctaText", "--titleShadow"].forEach(p => document.body.style.removeProperty(p));
+    $("#title").textContent = label; document.title = label + (BRAND ? " — " + BRAND : "");
+    const n = inT.reduce((a, b) => a + count(b.items), 0); stats(n, inT.length);
+    $("#sub").textContent = inT.length ? `${n} card${n === 1 ? "" : "s"} in ${inT.length} bin${inT.length === 1 ? "" : "s"}` : "";
+    if (!inT.length){ $("#out").innerHTML = `<div class="msg">No bins in “${esc(t)}”. <a href="./">All bins</a></div>`; return; }
+    const pics = (window.__pics ??= artFor(bins.map(b => b.name)));
+    const tiles = `<div class="grid">${inT.map(b => { const c = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(subOf(b.name))}</div><b>${c}</b> card${c === 1 ? "" : "s"}</div></a>`; }).join("")}</div>`;
+    const entries = inT.flatMap(b => b.items.map((it, i) => { it.__i = i; return { it, bin: b.name }; })).filter(x => !ws.length || matches(x.it, ws));
+    $("#q").placeholder = "Search these bins…";
+    $("#out").innerHTML = (ws.length ? "" : tiles) + (WIDE.matches ? `<h2 class="tierall">All ${esc(label)} cards</h2>` + browse(entries, { key: "tier:" + label, showBin: true })
+      : ws.length ? (entries.length ? `<div class="hits">${entries.slice(0, 300).map(x => `<div><a class="hit" href="?bin=${encodeURIComponent(x.bin)}&card=${x.it.__i}">${esc(text(x.it))}</a><a href="?bin=${encodeURIComponent(x.bin)}">${esc(subOf(x.bin))}</a></div>`).join("")}</div>` : `<div class="msg">Nothing matches.</div>`) : "");
+    return;
+  }
   ["--cta", "--ctaText", "--titleShadow"].forEach(p => document.body.style.removeProperty(p));   // team pages set their own colours below
   if (binName !== null){
     const b = bins.concat(merch).find(x => x.name.toLowerCase() === binName.toLowerCase());
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
     if (!b){ $("#title").textContent = binName; $("#sub").textContent = ""; $("#out").innerHTML = `<div class="msg">No bin with that name.</div>`; return; }
-    document.title = b.name + (BRAND ? " — " + BRAND : " — Card Bin"); $("#title").textContent = b.name; $("#sub").textContent = isEbay(b.name) ? "Listed on eBay — tap View to see the listing and buy there" : "Contents"; stats(count(b.items));
+    document.title = b.name + (BRAND ? " — " + BRAND : " — Card Bin"); $("#title").textContent = tierOf(b.name) ? subOf(b.name) : b.name; $("#sub").textContent = isEbay(b.name) ? "Listed on eBay — tap View to see the listing and buy there" : "Contents"; stats(count(b.items));
+    if (tierOf(b.name)) $("#sub").innerHTML = `<a class="tierback" href="?tier=${encodeURIComponent(tierOf(b.name))}">‹ ${esc(tierOf(b.name))}</a> · Contents`;
     $("#q").placeholder = "Filter this bin…";
     b.items.forEach((it, i) => it.__i = i);          // stable card number, so search results can link to a card
     const list = b.items.filter(it => !ws.length || matches(it, ws));
@@ -1215,7 +1242,10 @@ function render(){
   }
   if (!ws.length) html += freshStrip() + hotStrip();
   const pics = (window.__pics ??= artFor(bins.map(b => b.name)));
-  html += bins.length ? `<div class="grid">${bins.map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}${hasOther() && !ws.length ? `<a class="bin othertile" href="?other"><div class="art"><span>🎁</span></div><div class="bt"><div class="bn">${esc(OTHER_PAGE)}</div>Merch, prints &amp; links</div></a>` : ""}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
+  const tiers = [...new Set(bins.map(b => tierOf(b.name)).filter(Boolean))].sort(tierSort);
+  const tierTiles = tiers.map(t => { const inT = bins.filter(b => tierOf(b.name) === t), n = inT.reduce((a, b) => a + count(b.items), 0);
+    return `<a class="bin tiertile" href="?tier=${encodeURIComponent(t)}"><div class="art">${hockeyArt(pics[inT[0].name])}</div><div class="bt"><div class="bn">${esc(t)}</div><b>${n}</b> card${n === 1 ? "" : "s"} · ${inT.length} bin${inT.length === 1 ? "" : "s"}</div></a>`; }).join("");
+  html += bins.length ? `<div class="grid">${tierTiles}${bins.filter(b => !tierOf(b.name)).map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}${hasOther() && !ws.length ? `<a class="bin othertile" href="?other"><div class="art"><span>🎁</span></div><div class="bt"><div class="bn">${esc(OTHER_PAGE)}</div>Merch, prints &amp; links</div></a>` : ""}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
   $("#out").innerHTML = html;
 }
 
@@ -1312,7 +1342,7 @@ $("#out").addEventListener("touchend", e => {
 });
 /* ---------------- cart: buyers request cards (no payment here) ---------------- */
 // A bin has one fixed price only if its name has a single $ amount and no range: "A1 - $5" yes; "$20+", "H2 - $100 & Up", "H1 - $20 - $100" no.
-const flatPrice = (b => { const s = String(b || ""), all = s.match(/\$\s*\d+(?:\.\d+)?/g) || []; if (all.length !== 1 || /\+|&|\bup\b|\bplus\b|\bor more\b|\bover\b|\bunder\b/i.test(s)) return null; return parseFloat(all[0].replace(/[^\d.]/g, "")); });
+const flatPrice = (b => { const s = String(b || "").split(/\s*[›>|]\s*/).pop(), all = s.match(/\$\s*\d+(?:\.\d+)?/g) || []; if (all.length !== 1 || /\+|&|\bup\b|\bplus\b|\bor more\b|\bover\b|\bunder\b/i.test(s)) return null; return parseFloat(all[0].replace(/[^\d.]/g, "")); });
 const money = n => "$" + (n % 1 ? n.toFixed(2) : n);
 const KEYS = ["Year", "Set", "Player", "Card #"];
 const items = new Map();                 // key -> { card, title, meta, price, stock }
@@ -1569,6 +1599,11 @@ function seo(){
     title = `${t} Cards for Sale${tail}`;
     desc = `${list.length} ${t} card${list.length === 1 ? "" : "s"} in stock${from(list)}${who.length ? ", including " + who.join(", ") : ""}.${ship}`;
     canon = "?team=" + encodeURIComponent(t);
+  } else if (p.get("tier") && !p.get("bin")){
+    const t = p.get("tier"); list = all.filter(x => eq(tierOf(x.b.name), t));
+    title = `${t} Cards — ${list.length} cards${tail}`;
+    desc = `${list.length} cards in the ${t} bins${from(list)}: ${[...new Set(list.map(x => subOf(x.b.name)))].slice(0, 5).join(", ")}.${ship}`;
+    canon = "?tier=" + encodeURIComponent(t);
   } else if (p.get("bin")){
     const bn = p.get("bin"); list = bins.concat(merch).flatMap(b => b.items.filter(inStock).map(it => ({ it, b }))).filter(x => eq(x.b.name, bn));
     title = `${bn} — ${list.length} card${list.length === 1 ? "" : "s"}${tail}`;

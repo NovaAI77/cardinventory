@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v7.8 (December 14, 2026) -->
+<!-- Card Bin Inventory v8.0 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -333,7 +333,8 @@ const store = { get(k, d=""){ try { return localStorage.getItem("csai_"+k) ?? d;
                 set(k, v){ try { localStorage.setItem("csai_"+k, v); } catch {} } };
 const FIELDS = ["Bin","Year","Set","Player","Team","Card #","Qty","Price","Notes","Video"];
 const KEYS = ["Bin","Year","Set","Player","Card #"];
-const SITE_URL = "https://no-breakers.com";   // your site's address, for the sitemap (no slash at the end)
+const SITE_URL = "https://no-breakers.com";   // your site's address, for the sitemap (no slash at the end). "" hides the sitemap tool
+const REQUESTS_TAB = true;                     // false hides the Requests tab (for setups without a shop cart)
 const photos = [null, null, null, null];        // front, back, extra, extra — front & back are used to identify
 let run = 0, countT = null, inv = [], selling = null, photoSet = 0;   // photoSet changes when the photos are cleared
 
@@ -342,7 +343,7 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const money = n => "$" + (Number(n) || 0).toFixed(2).replace(/\.00$/, "");
 const cleanPrice = p => String(p || "").replace(/[^\d.]/g, "");
 // A bin has one fixed price only if its name has a single $ amount and no range: "A1 - $5" yes; "$20+", "H2 - $100 & Up", "H1 - $20 - $100" no.
-const flatPriceOf = (b => { const s = String(b || ""), all = s.match(/\$\s*\d+(?:\.\d+)?/g) || []; if (all.length !== 1 || /\+|&|\bup\b|\bplus\b|\bor more\b|\bover\b|\bunder\b/i.test(s)) return null; return parseFloat(all[0].replace(/[^\d.]/g, "")); });
+const flatPriceOf = (b => { const s = String(b || "").split(/\s*[›>|]\s*/).pop(), all = s.match(/\$\s*\d+(?:\.\d+)?/g) || []; if (all.length !== 1 || /\+|&|\bup\b|\bplus\b|\bor more\b|\bover\b|\bunder\b/i.test(s)) return null; return parseFloat(all[0].replace(/[^\d.]/g, "")); });
 const binPrice = b => { const p = flatPriceOf(b); return p == null ? "" : String(p); };
 
 /* Shrink photos: a 1200px copy for the AI, a 600px copy to store. */
@@ -376,6 +377,8 @@ function tab(which){
   if (which === "sold"){ loadInventory(); loadToday(); }
   if (which === "req") loadRequests();
 }
+if (!REQUESTS_TAB) $("tabReq").classList.add("hide");
+if (!SITE_URL) $("smBox").classList.add("hide");
 $("tabAdd").onclick = () => tab("add"); $("tabSold").onclick = () => tab("sold"); $("tabReq").onclick = () => tab("req"); $("tabBatch").onclick = () => tab("batch");
 
 /* ---------------- buyer requests ---------------- */
