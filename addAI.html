@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v6.6 (December 13, 2026) -->
+<!-- Card Bin Inventory v6.7 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -605,15 +605,17 @@ async function findVideo(file){
       try { for (const x of await new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp)) if (VIDEO_RE.test(x.rawValue.trim())) return x.rawValue.trim(); } catch {}
     }
     const jsQR = await loadQR();
-    // Whole photo at a few sizes, then each quarter blown up (a QR code is small on a card back), then with extra contrast (glare, toploaders).
+    // Sharp scans can fail: the card's printed dot pattern confuses the reader, and a slight blur fixes it.
+    // So: whole photo (sharp, then softened), then overlapping windows (a QR code is small on a card back), then extra contrast for glare.
     const W = bmp.width, H = bmp.height, tries = [];
-    for (const max of [1600, 1000, 2400]) tries.push({ sx: 0, sy: 0, sw: W, sh: H, max });
-    for (const [fx, fy] of [[0, 0], [.45, 0], [0, .45], [.45, .45]]) tries.push({ sx: W * fx, sy: H * fy, sw: W * .55, sh: H * .55, max: 1400 });
-    for (const contrast of [false, true]) for (const t of tries){
+    for (const f of ["", "blur(1px)", "blur(2px)"]) for (const max of [1600, 1000]) tries.push({ sx: 0, sy: 0, sw: W, sh: H, max, f });
+    for (const f of ["blur(1px)", ""]) for (const fy of [0, .25, .5]) for (const fx of [0, .25, .5]) tries.push({ sx: W * fx, sy: H * fy, sw: W * .5, sh: H * .5, max: 1000, f });
+    tries.push({ sx: 0, sy: 0, sw: W, sh: H, max: 1600, f: "grayscale(1) contrast(1.8) blur(1px)" }, { sx: 0, sy: 0, sw: W, sh: H, max: 2400, f: "" });
+    for (const t of tries){
       const k = Math.min(2.5, t.max / Math.max(t.sw, t.sh)), c = document.createElement("canvas");
       c.width = Math.max(1, Math.round(t.sw * k)); c.height = Math.max(1, Math.round(t.sh * k));
       const x = c.getContext("2d", { willReadFrequently: true });
-      if (contrast) x.filter = "grayscale(1) contrast(1.8)";
+      if (t.f) x.filter = t.f;
       x.drawImage(bmp, t.sx, t.sy, t.sw, t.sh, 0, 0, c.width, c.height);
       const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "attemptBoth" });
       if (r && VIDEO_RE.test(r.data.trim())) return r.data.trim();
