@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.5 (December 14, 2026) -->
+<!-- Card Bin Inventory v8.6 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -646,7 +646,7 @@ function toBins(csv){
     let rowNo = 0;
     for (const r of rows.slice(1)){
       rowNo++;
-      const name = r[bi]; if (!name) continue;
+      const name = String(r[bi] || "").trim().replace(/\s+/g, " "); if (!name) continue;   // "Bin " and "Bin" are the same bin
       const item = keep.map(i => r[i] || ""); item.row = rowNo;   // sheet order: later rows were usually added later
       if (!item.some(Boolean)) continue;
       if (qtyCol >= 0 && /^0+$/.test(item[qtyCol])) continue;      // sold out: hide it
@@ -873,7 +873,15 @@ $("#out").addEventListener("click", e => {
 const moreObs = "IntersectionObserver" in window ? new IntersectionObserver(es => { for (const x of es) if (x.isIntersecting) x.target.click(); }, { rootMargin: "400px" }) : null;
 new MutationObserver(() => { const b = document.querySelector(".bmore"); if (b && moreObs) moreObs.observe(b); }).observe($("#out"), { childList: true });
 /* ---------------- showcase pages for star players ---------------- */
-const isStar = name => STARS.some(x => x.trim().toLowerCase() === String(name || "").trim().toLowerCase());
+// Showcase stars: the STARS list, plus every player in a "SuperStars › …" bin (a tier named like STARS_PAGE)
+const isStarTier = t => !!STARS_PAGE && String(t || "").trim().toLowerCase() === STARS_PAGE.trim().toLowerCase();
+function starNames(){
+  const C = colIx(), out = [], seen = new Set(), add = n => { n = String(n || "").trim(); const k = n.toLowerCase(); if (n && !seen.has(k)){ seen.add(k); out.push(n); } };
+  STARS.forEach(add);
+  if (C.P >= 0) bins.filter(b => isStarTier(tierOf(b.name))).forEach(b => b.items.forEach(it => add(it[C.P])));
+  return out;
+}
+const isStar = name => { const k = String(name || "").trim().toLowerCase(); return !!k && starNames().some(x => x.toLowerCase() === k); };
 const SC = { key: "", sel: 0, ph: 0 };
 const noteParts = t => String(t || "").split(/\n|;\s*|(?<=[.!?])\s+(?=[A-Z0-9"(])/).map(x => x.trim().replace(/^[-•*]\s*/, "")).filter(Boolean);
 function showcase(entries, name){
@@ -1170,7 +1178,7 @@ const cssUrl = u => `url('${String(u).replace(/['"()\s]/g, c => "%" + c.charCode
 // Cards for one player across all bins, as [{ it, bin }]
 const playerCards = name => { const C = colIx(), low = String(name).trim().toLowerCase(); return C.P < 0 ? [] : bins.flatMap(b => b.items.filter(it => String(it[C.P] || "").trim().toLowerCase() === low).map(it => ({ it, bin: b.name }))); };
 // Stars that have cards in stock, in your STARS order
-const starList = () => STARS.map(n => n.trim()).filter(Boolean).map(n => ({ n, all: playerCards(n) })).filter(x => x.all.length);
+const starList = () => starNames().map(n => ({ n, all: playerCards(n) })).filter(x => x.all.length);
 /* SuperStars page (?stars): one wide row per star, with their header picture, stat line and last 5, linking to the showcase */
 function starsPage(){
   const list = starList();
@@ -1207,7 +1215,7 @@ function render(){
   const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin"), ws = words(q);
   starHeader(null);
   { const cr = $("#crumb"); cr.href = "./"; cr.innerHTML = "&larr; All bins"; }
-  if (params.has("stars") && STARS_PAGE){
+  if (STARS_PAGE && (params.has("stars") || (params.get("tier") !== null && params.get("bin") === null && isStarTier(params.get("tier"))))){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
     ["--cta", "--ctaText", "--titleShadow"].forEach(p => document.body.style.removeProperty(p));
     const list = starList();
@@ -1236,11 +1244,11 @@ function render(){
   }
   ["--cta", "--ctaText", "--titleShadow"].forEach(p => document.body.style.removeProperty(p));   // team pages set their own colours below
   if (binName !== null){
-    const b = bins.concat(merch).find(x => x.name.toLowerCase() === binName.toLowerCase());
+    const bn = binName.trim().replace(/\s+/g, " ").toLowerCase(), b = bins.concat(merch).find(x => x.name.toLowerCase() === bn);
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
     if (!b){ $("#title").textContent = binName; $("#sub").textContent = ""; $("#out").innerHTML = `<div class="msg">No bin with that name.</div>`; return; }
     document.title = b.name + (BRAND ? " — " + BRAND : " — Card Bin"); $("#title").textContent = tierOf(b.name) ? subOf(b.name) : b.name; $("#sub").textContent = isEbay(b.name) ? "Listed on eBay — tap View to see the listing and buy there" : "Contents"; stats(count(b.items));
-    if (tierOf(b.name)) $("#sub").innerHTML = `<a class="tierback" href="?tier=${encodeURIComponent(tierOf(b.name))}">‹ ${esc(tierOf(b.name))}</a> · Contents`;
+    if (tierOf(b.name)) $("#sub").innerHTML = `<a class="tierback" href="${isStarTier(tierOf(b.name)) ? "?stars" : "?tier=" + encodeURIComponent(tierOf(b.name))}">‹ ${esc(tierOf(b.name))}</a> · Contents`;
     $("#q").placeholder = "Filter this bin…";
     b.items.forEach((it, i) => it.__i = i);          // stable card number, so search results can link to a card
     const list = b.items.filter(it => !ws.length || matches(it, ws));
@@ -1338,7 +1346,7 @@ function render(){
   }
   if (!ws.length) html += freshStrip() + hotStrip();
   const pics = (window.__pics ??= artFor(bins.map(b => b.name)));
-  const tiers = [...new Set(bins.map(b => tierOf(b.name)).filter(Boolean))].sort(tierSort);
+  const tiers = [...new Set(bins.map(b => tierOf(b.name)).filter(Boolean))].filter(t => !isStarTier(t)).sort(tierSort);   // the SuperStars tile stands in for a "SuperStars › …" tier
   const tierTiles = tiers.map(t => { const inT = bins.filter(b => tierOf(b.name) === t), n = inT.reduce((a, b) => a + count(b.items), 0);
     return `<a class="bin tiertile" href="?tier=${encodeURIComponent(t)}"><div class="art">${hockeyArt(pics[inT[0].name])}</div><div class="bt"><div class="bn">${esc(t)}</div><b>${n}</b> card${n === 1 ? "" : "s"} · ${inT.length} bin${inT.length === 1 ? "" : "s"}</div></a>`; }).join("");
   const stl = STARS_PAGE && !ws.length ? starList() : [];
