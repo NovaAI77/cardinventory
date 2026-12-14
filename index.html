@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v7.1 (December 14, 2026) -->
+<!-- Card Bin Inventory v7.6 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -165,6 +165,8 @@ body.hasCart main{padding-bottom:90px}
 .odlg .icard{max-width:420px;display:flex;flex-direction:column;gap:6px}.odlg label{font-weight:700;font-size:14px;margin-top:4px}.odlg input,.odlg textarea{font:inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .odlg textarea{min-height:60px;resize:vertical}.oit{margin:0 0 6px;line-height:1.4}.oit span{color:var(--mute);font-size:14px}
 .oamt{display:flex;align-items:center;gap:6px}.oamt span{font:400 24px "Alfa Slab One",serif}.oamt input{flex:1;font:400 22px "Alfa Slab One",serif}
+.sgrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 12px}.sgrow small{color:var(--mute);font-size:12px}
+.sgrade{font-weight:700;border:1.5px solid var(--line);border-radius:99px;padding:6px 14px;background:var(--card);color:var(--ink)}.sgrade:hover{border-color:var(--ink)}
 .shipnote{font-size:13.5px;line-height:1.45;background:color-mix(in srgb,var(--ink) 5%,var(--card));border:1.5px solid var(--line);border-radius:10px;padding:9px 12px}
 .cform{display:grid;gap:10px}
 .cform label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
@@ -672,6 +674,22 @@ function colIx(){
 }
 /* Everything the pages need to show one card: text, price, photo button, Add button, Info button.
    collect = this card is on screen, so its photos join the swipeable viewer (window.__deck). */
+// The scanner app's "Grade check" column, e.g. "AI est. PSA 8-9 (medium confidence) · Centering front 60/40 left-right, 53/47 top-bottom ·
+// back 55/45… · Corners: front top-left slight wear · 2026-12-14 · by Claude Sonnet 5.5" → Info rows
+const gradeCol = () => cols.findIndex(c => /^grade check$/i.test(String(c).trim()));
+function gradeRows(text){
+  const s = String(text || "").trim(); if (!s) return [];
+  const parts = s.split(/\s+·\s+/), est = parts.find(p => /^AI est/i.test(p)), m = est && est.match(/PSA\s*([\d]+(?:-\d+)?)\s*(?:\(([^)]*)\))?/i);
+  if (!m) return [["AI guess grade", s + " (AI estimate from photos, not a professional grade)"]];
+  const pick = re => parts.find(p => re.test(p)) || "";
+  const front = pick(/^Centering front/i).replace(/^Centering front\s*/i, ""), back = pick(/^back\s/i).replace(/^back\s*/i, "");
+  const corners = pick(/^Corners/i).replace(/^Corners:?\s*/i, ""), date = pick(/^\d{4}-\d\d-\d\d$/), model = pick(/^by\s/i).replace(/^by\s+/i, "");
+  const when = date ? new Date(date + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+  return [["AI guess grade", `PSA ${m[1].replace("-", "–")}${m[2] ? ` (${m[2]})` : ""}. An AI estimate from photos, not a professional grade`],
+    ["Centering", [front && "front " + front, back && "back " + back].filter(Boolean).join("; ")],
+    ["Corners", corners],
+    ["Graded with", [model ? model + " (AI)" : "AI", "code-measured centering", when].filter(Boolean).join(", ")]];
+}
 function cardData(it, binName, collect, C, big){
   const { P, Y, S, N, T, PR, TM, AD, used } = C;
   const title = P >= 0 && it[P] ? it[P] : (it.find((v, i) => v && !used.has(i)) || it.find(Boolean) || "");
@@ -694,7 +712,8 @@ function cardData(it, binName, collect, C, big){
   const note = T >= 0 ? String(it[T] || "").trim() : "";
   // Everything except player + year lives behind ⓘ Info: set, number, price, stock, other columns, AI notes.
   const det = [["Team", TM >= 0 && it[TM]], ["This season", RINK_REPORT && P >= 0 && seasonLine(it[P])], ["Set", S >= 0 && it[S]], ["Card #", N >= 0 && it[N]], ["Year", Y >= 0 && it[Y]], ["Bin", binName], ["Price", price || (flat != null ? "$" + flat : "")], ["In stock", q], ["Added", AD >= 0 && it[AD]]]
-    .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count)$/i.test(c)))
+    .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count|grade check)$/i.test(c)))
+    .concat(gradeRows(gradeCol() >= 0 ? it[gradeCol()] : ""))
     .filter(([, v]) => v !== false && v !== null && v !== undefined && String(v).trim() !== "");
   const info = `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-det="${esc(JSON.stringify(det))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>`;
   const yr = Y >= 0 && it[Y] ? it[Y] : "";
@@ -839,6 +858,9 @@ function showcase(entries, name){
   const priceTxt = d.price || (d.each != null ? money(d.each) : "Ask");
   const rows = [["Set", d.set], ["Year", d.yr], ["Card #", d.num], ["Team", d.team], ["Bin", d.bin], ["In stock", d.q]].filter(([, v]) => v !== "" && v != null);
   const initials = esc(name.split(" ").map(w => w[0] || "").join("").slice(0, 3));
+  // AI grade check (from the scanner app): a button that opens the same popup as ⓘ Info, with just the grade details
+  const gc = gradeCol(), gRows = gc >= 0 ? gradeRows(e.it[gc]) : [], gEst = (String(gc >= 0 ? e.it[gc] : "").match(/PSA\s*(\d+(?:-\d+)?)/i) || [])[1];
+  const gradeBtn = gRows.length ? `<button type="button" class="info sgrade" data-note="" data-title="AI grade check · ${esc(d.title)}" data-det="${esc(JSON.stringify(gRows))}" aria-label="AI grade check for ${esc(d.title)}">🔎 AI grade${gEst ? `: PSA ${esc(gEst.replace("-", "–"))}` : ""}</button>` : "";
   return `<div class="show">
     <div class="sstage">
       <div class="sbig">${big ? `<button type="button" class="pic" data-ix="${d.ix}" data-start="${SC.ph}" aria-label="Open larger photo"><img alt="${esc(d.title)}" src="${esc(big)}"></button>` : `<div class="snone">${initials}<small>No photo yet</small></div>`}</div>
@@ -849,6 +871,7 @@ function showcase(entries, name){
         <div class="seyebrow">⭐ Showcase${list.length > 1 ? ` · card ${SC.sel + 1} of ${list.length}` : ""}</div>
         <h2>${esc([d.yr, d.set].filter(Boolean).join(" "))}${d.num ? ` <span>#${esc(d.num)}</span>` : ""}</h2>
         <div class="sbuy"><strong>${esc(priceTxt)}</strong>${d.addBtn}</div>
+        ${gradeBtn ? `<div class="sgrow">${gradeBtn}<small>AI estimate, not a professional grade</small></div>` : ""}
         ${d.video ? `<a class="svid" href="${esc(d.video)}" target="_blank" rel="noopener">▶ Watch the highlight <small>${/nhl\.com/i.test(d.video) ? "on NHL.com" : ""}</small></a>` : ""}
         <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === "Bin" ? `<a class="blink" href="?bin=${encodeURIComponent(v)}">${esc(v)}</a>` : k === "Team" ? tlink(v) : esc(v)}</dd>`).join("")}</dl>
         ${note.length ? `<div class="snotes"><div class="ai">🤖 These are AI notes</div><ul>${note.map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("")}</ul></div>` : ""}
