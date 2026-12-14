@@ -51,7 +51,7 @@ const SHIP_HOW = "penny sleeve, toploader and team bag, secured in a bubble mail
 /* Cart switch. Turn the cart off from the sheet (🏒 Cards > Turn cart off) — no upload needed. CART_ON is the default
    when the sheet has no Settings tab. While off, prices still show but Add / Make offer / Cart are hidden. */
 const CART_ON = true;
-const CART_OFF_TEXT = "🚧 Feel free to browse! The cart is turned off for now while the site is under construction. Check back soon.";
+const CART_OFF_TEXT = "🚧 Feel free to browse! ...\nCheck back soon.\nQuestions? Email me any time, or reach out on [Instagram](https://www.instagram.com/no_breakers_official/).\n...\nCheck out the [Rink Report](?stats)!";
 let cartOff = (() => { try { const v = localStorage.getItem("cartOff"); return v == null ? !CART_ON : v === "1"; } catch { return !CART_ON; } })();
 const CONTACT_EMAIL = "vinnie@no-breakers.com";
 /* Footer text (leave "" to hide a line). */
@@ -148,7 +148,7 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 a.add{display:inline-flex;align-items:center;text-decoration:none}.add.view{background:var(--blue2);color:#fff}
 .held{font:600 13px Alfa Slab One,Barlow,sans-serif;padding:4px 12px;border-radius:99px;background:#fff1bf;color:#6b5200;white-space:nowrap}
 .add:disabled{opacity:.45;cursor:default}
-.cartnote{max-width:1260px;margin:14px auto 16px;padding:12px 16px;border-radius:12px;background:#fff7d6;border:1.5px solid #f2d36b;color:#5b4500;font-weight:600;text-align:center}
+.cartnote{white-space:pre-line;max-width:1260px;margin:14px auto 16px;padding:12px 16px;border-radius:12px;background:#fff7d6;border:1.5px solid #f2d36b;color:#5b4500;font-weight:600;text-align:center}
 @media(max-width:1300px){.cartnote{margin:14px 20px 0}}
 body.cartoff .add:not(.view),body.cartoff .offerb,body.cartoff .tcart,body.cartoff .cartbar,body.cartoff .cov,body.cartoff .zadd,body.cartoff .held{display:none!important}
 .cartbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:14px;background:#0f1d4a;color:#fff;border-radius:99px;padding:8px 8px 8px 18px;box-shadow:0 8px 24px rgb(5 10 30/.35);max-width:calc(100vw - 24px)}
