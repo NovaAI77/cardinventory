@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v6.4 (December 13, 2026) -->
+<!-- Card Bin Inventory v6.8 (December 13, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1337,7 +1337,8 @@ topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl
   <input id="tq" type="search" placeholder="Search all cards…" aria-label="Search"><kbd title="Press / to search">/</kbd>
   ${REQUEST_URL ? `<button type="button" class="tcart">🛒 Cart <span>0</span></button>` : ""}</div>`;
 document.body.prepend(topbar);
-{ const tl = topbar.querySelector(".tlogo"), b = $("#brand"); if (b) tl.innerHTML = b.innerHTML || (BRAND ? `<span>${brandWords()}</span>` : "Cards"); }
+{ const tl = topbar.querySelector(".tlogo"), b = $("#brand"); if (b) tl.innerHTML = b.innerHTML || (BRAND ? `<span>${brandWords()}</span>` : "Cards");
+  const ti = tl.querySelector("img.badge"); if (ti){ const fall = () => { ti.outerHTML = PUCK; }; ti.onerror = fall; if (ti.complete && !ti.naturalWidth) fall(); } }   // logo didn't load → built-in puck
 const tq = $("#tq");
 tq.addEventListener("input", () => { $("#q").value = tq.value; render(); });
 $("#q").addEventListener("input", () => { tq.value = $("#q").value; });
