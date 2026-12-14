@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v7.3 (December 14, 2026) -->
+<!-- Card Bin Inventory v7.7 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1266,7 +1266,8 @@ function gradeSummary(r){
   return [`AI est. PSA ${r.low === r.high ? r.low : r.low + "-" + r.high} (${g.confidence} confidence)`,
     r.mf.lr ? `Centering front ${cenText(r.mf)}` : "", r.mb && r.mb.lr ? `back ${cenText(r.mb)}` : "",
     g.inHolder ? "checked in a holder" : "",
-    bad.length ? "Corners: " + bad.join(", ") : g.corners.length && g.corners.every(c => c.condition === "sharp") ? "Corners sharp" : "Corners: couldn't tell", r.date].filter(Boolean).join(" · ").slice(0, 480);
+    bad.length ? "Corners: " + bad.join(", ") : g.corners.length && g.corners.every(c => c.condition === "sharp") ? "Corners sharp" : "Corners: couldn't tell", r.date,
+    g.model ? "by " + g.model : ""].filter(Boolean).join(" · ").slice(0, 480);
 }
 function gradeHTML(r){
   const g = r.g, why = { toploader: "the card is in a toploader or holder: take it out for a real measurement", shape: "couldn't find the card's edges cleanly", border: "no printed border to measure (full-bleed design or busy background)" };
@@ -1281,6 +1282,7 @@ function gradeHTML(r){
     ${g.photoQuality !== "good" ? `<p class="gwarn">📷 Photo quality: ${esc(g.photoQuality)}${g.photoNote ? ". " + esc(g.photoNote) : ""}</p>` : ""}
     ${p ? `<div class="gworth"><h3>Worth grading?</h3><div class="gp"><span>Raw<b>${v(p.raw)}</b></span><span>PSA 9<b>${v(p.p9)}</b></span><span>PSA 10<b>${v(p.p10)}</b></span><span>Grading<b>~${esc(money(GRADING_COST))}</b></span></div>
       <p><b>${esc(gradeVerdict(r))}</b></p><p class="opt">Medians of current eBay asking prices, not sold prices. Check eBay sold listings before sending it in.</p></div>` : ""}
+    ${g.model ? `<p class="gdisc">Graded with <b>${esc(g.model)}</b> (AI) and code-measured centering.</p>` : ""}
     <p class="gdisc">An estimate from photos, for your own decisions only. Real graders see things photos can't (surface scratches, dimples, print lines), so don't put this in a listing.</p>`;
 }
 const gradeOv = document.createElement("div"); gradeOv.className = "ov hide"; gradeOv.id = "gradeOv";
@@ -1290,7 +1292,7 @@ let gradeDone = null, gradeSaveTo = null;
 $("gClose").onclick = () => gradeOv.classList.add("hide");
 $("gSave").onclick = () => { if (gradeDone && gradeSaveTo) gradeSaveTo(gradeSummary(gradeDone)); gradeOv.classList.add("hide"); };
 async function openGrade(getSources, query, saveTo){
-  gradeDone = null; gradeSaveTo = saveTo; $("gSave").disabled = true; gradeOv.classList.remove("hide");
+  gradeDone = null; gradeSaveTo = saveTo; $("gSave").disabled = true; $("gSave").textContent = "Save to card"; gradeOv.classList.remove("hide");
   const say = t => $("gBody").innerHTML = `<p class="gwait"><span class="spin"></span> ${esc(t)}</p><p class="opt">For the best read: card out of the toploader, flat, straight-on, even light, no glare. Flatbed scans are ideal.</p>`;
   say("Getting the photos…");
   try {
@@ -1501,7 +1503,7 @@ function drawGa(){
 }
 $("gaList").addEventListener("click", e => {
   const b = e.target.closest("[data-gai]"); if (!b) return; const x = gaResults[+b.dataset.gai]; if (!x || !x.res) return;
-  gradeDone = x.res; gradeSaveTo = null; $("gBody").innerHTML = gradeHTML(x.res); $("gSave").disabled = true; gradeOv.classList.remove("hide");
+  gradeDone = x.res; gradeSaveTo = null; $("gBody").innerHTML = gradeHTML(x.res); $("gSave").disabled = true; $("gSave").textContent = "✓ Already saved"; gradeOv.classList.remove("hide");
 });
 
 $("vfList").addEventListener("click", e => {
