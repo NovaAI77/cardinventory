@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.2 (December 14, 2026) -->
+<!-- Card Bin Inventory v8.3 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -60,6 +60,10 @@ const HOME_TITLE = "Bin Diving";
 const HOME_SUB = "Hockey singles from {min} and up.";
 const OTHER_PAGE = "Other Stuff";   // page for merch (bins named "Merch - Prints", "Merch - Jerseys"…) and the sheet's Links tab. "" hides it.
 const RINK_REPORT = "Rink Report";   // NHL stats page + stat boxes on player pages. Needs 🏒 Cards > Turn on hourly NHL stats in the sheet. "" turns it off.
+/* Showcase headers: your own wide image (about 1600 × 500) per star, uploaded to GitHub, e.g. headers/bedard.jpg.
+   Stars without one get an automatic header: their priciest card photo, blurred and tinted in team colours.
+   Use images you have the rights to (your own photos or art), not NHL/news photos. */
+const STAR_HEADERS = { /* "Connor Bedard": "headers/bedard.jpg" */ };
 const STARS = ["Macklin Celebrini", "Cole Caufield", "Sidney Crosby", "Emmitt Finnie", "Lane Hutson", "Connor Bedard"];
 /* Your handle / shop name, shown as a logo on every page and on the QR labels. Leave empty for none.
    An underscore is drawn as two crossed hockey sticks (a "no" X). */
@@ -380,6 +384,11 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 /* Other Stuff page */
 .tierall{font:400 22px "Alfa Slab One",serif;margin:26px 0 12px}.tierback{color:inherit;font-weight:700;text-decoration:none;border-bottom:1.5px solid currentColor}
 .tiertile .bn{font-size:1.15em}
+/* Showcase header picture (starHeader) */
+.tophdr{position:absolute;inset:0;z-index:0;background:var(--hdrimg) center 30%/cover no-repeat}
+.tophdr.auto{inset:-30px;filter:blur(14px) saturate(1.25);transform:scale(1.08)}
+.tophdr.auto::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,color-mix(in srgb,var(--t1) 82%,transparent),color-mix(in srgb,var(--t1) 45%,transparent) 55%,color-mix(in srgb,var(--t2) 55%,transparent))}
+.top.hashdr::before{z-index:1}.top.hashdr::after{z-index:1}.top.hashdr>.wrap{z-index:2}
 .othertile .art{display:grid;place-items:center;align-content:start;padding-top:8px}.othertile .art span{font-size:64px;opacity:.55}
 .osec{margin:0 0 28px}.osec h2{font:400 22px "Alfa Slab One",serif;margin:0 0 12px}
 .olinks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
@@ -1126,8 +1135,28 @@ const TIER_SEP = /\s*[›>|]\s*/;
 const tierOf = name => { const p = String(name).split(TIER_SEP); return p.length > 1 ? p[0].trim() : ""; };
 const subOf = name => String(name).split(TIER_SEP).slice(1).join(" › ").trim() || String(name);
 const tierSort = (a, b) => (parseFloat((a.match(/\d+(?:\.\d+)?/) || [1e9])[0]) - parseFloat((b.match(/\d+(?:\.\d+)?/) || [1e9])[0])) || a.localeCompare(b);
+// Header picture for showcase pages (see STAR_HEADERS). Every other page keeps the usual rink.
+function starHeader(name, all, team){
+  const top = document.querySelector(".top"); if (!top) return;
+  let h = top.querySelector(".tophdr"); if (!h){ h = document.createElement("div"); h.className = "tophdr"; h.setAttribute("aria-hidden", "true"); top.prepend(h); }
+  if (!name){ h.hidden = true; top.classList.remove("hashdr"); return; }
+  const own = Object.entries(STAR_HEADERS).find(([k]) => k.trim().toLowerCase() === String(name).trim().toLowerCase());
+  let src = own ? own[1] : "", auto = false;
+  if (!src){   // automatic: the priciest card that has a photo
+    const C = colIx(), price = x => { const v = C.PR >= 0 ? parseFloat(String(x.it[C.PR] || "").replace(/[^\d.]/g, "")) : NaN; return isNaN(v) ? (flatPrice(x.bin) || 0) : v; };
+    const best = all.filter(x => (x.it.photos || []).length).sort((a, b) => price(b) - price(a))[0];
+    if (best){ src = best.it.photos[0].replace(/sz=w\d+/, "sz=w1600"); auto = true; }
+  }
+  if (!src){ h.hidden = true; top.classList.remove("hashdr"); return; }
+  const tc = team ? teamColor(team) : null;
+  h.hidden = false; h.classList.toggle("auto", auto); top.classList.add("hashdr");
+  h.style.setProperty("--hdrimg", `url("${String(src).replace(/"/g, "%22")}")`);
+  const light = c => { const m = String(c || "").match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i); return m ? (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255 > .7 : false; };
+  h.style.setProperty("--t1", tc ? tc[1] : "#2f3a4a"); h.style.setProperty("--t2", tc && tc[2] && !light(tc[2]) ? tc[2] : "#0d1117");   // keep the white title readable
+}
 function render(){
   const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin"), ws = words(q);
+  starHeader(null);
   const tierName = params.get("tier");
   if (tierName !== null && binName === null){
     const t = tierName.trim(), inT = bins.filter(b => tierOf(b.name).toLowerCase() === t.toLowerCase());
@@ -1201,6 +1230,7 @@ function render(){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
     $("#title").textContent = name; $("#sub").textContent = all.length ? [teams.join(" · "), `${n} card${n === 1 ? "" : "s"} in ${nb} bin${nb === 1 ? "" : "s"}`].filter(Boolean).join(" — ") : "";
     document.title = name + (BRAND ? " — " + BRAND : ""); stats(n);
+    if (all.length && isStar(name)) starHeader(name, all, teams[0]);
     $("#q").placeholder = `Filter ${name}'s cards…`;
     const sb = all.length && RINK_REPORT ? statBox(name) : "", bc = all.length && RINK_REPORT ? bioCard(name) : "";
     $("#out").innerHTML = (sb || bc ? `<div class="pwrap${sb && bc ? " two" : ""}">${sb}${bc}</div>` : "") + (!all.length ? `<div class="msg">No cards for “${esc(who)}” right now. <a href="?all">See all cards</a></div>`
