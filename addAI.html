@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v6.7 (December 13, 2026) -->
+<!-- Card Bin Inventory v7.3 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -137,9 +137,19 @@ input.filled{border-color:var(--blue)}
 .eph .x,.eph .mv{position:absolute;top:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgb(0 0 0/.65);color:#fff;font-size:14px;line-height:24px;padding:0;cursor:pointer}.eph .x{right:3px}.eph .mv{left:3px}
 .eph .addp{width:78px;height:106px;border-radius:8px;border:2px dashed var(--line);background:none;color:var(--mute);font:600 13px inherit;cursor:pointer}
 .emsg{min-height:1em}
+.gradeRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}.gradeRow .opt{flex:1;min-width:160px;font-size:13px}
+.gdlg{max-height:calc(100dvh - 32px);overflow:auto}.gdlg h3{font-size:15px;margin:14px 0 4px}.gdlg h3 small{font-weight:400;color:var(--mute)}.gdlg ul{margin:0;padding-left:18px}.gdlg li,.gdlg p{font-size:14px;line-height:1.45}
+.ghead{background:var(--bg);border-radius:12px;padding:12px 14px}.ghead>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ghead p{margin:6px 0 0}
+.gest{font-size:28px;font-weight:800}.gconf{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:99px;background:var(--line)}
+.gc-high{background:#d1fae5;color:#065f46}.gc-medium{background:#fef3c7;color:#92400e}.gc-low{background:#fee2e2;color:#991b1b}
+.gcap{font-weight:600}.gov{margin:12px 0 0;text-align:center}.gov img{max-width:100%;max-height:360px;border-radius:8px}.gov figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.gworth{margin-top:14px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}.gworth h3{margin-top:0}
+.gp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:12px;color:var(--mute)}.gp b{display:block;font-size:17px;color:var(--ink)}
+.gwarn{color:#b45309;font-weight:600}.gdisc{font-size:12px;color:var(--mute);margin-top:14px}.gwait{display:flex;align-items:center;gap:10px;font-weight:600}
 .vfind{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}.vfind summary{font-weight:700;cursor:pointer}
 .vfind p{font-size:14px;color:var(--mute);margin:8px 0}.vfchk{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600;margin:0 0 10px}.vfchk input{width:20px;height:20px;min-height:0;flex:none;margin:1px 0 0;padding:0}
 .vfrow{display:flex;gap:8px}.vfrow .btn{flex:1}
+.garow{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:14px;font-weight:600}.garow input{width:80px;min-height:36px;padding:4px 8px}
 .vflist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.vflist li{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
 .vflist .ok{color:var(--ok);font-weight:700}.vflist .no{color:var(--mute)}.vflist .btn{min-height:32px;padding:0 10px;font-size:13px}
 .eph .rot{position:absolute;bottom:22px;right:3px;width:28px;height:28px;border-radius:50%;border:0;background:rgb(0 0 0/.65);color:#fff;font-size:17px;line-height:28px;padding:0;cursor:pointer}.eph .ep:not(.cover) .rot{bottom:3px}
@@ -187,6 +197,7 @@ input.filled{border-color:var(--blue)}
     <div><label for="Qty">Qty</label><div class="qty"><button class="btn" type="button" data-q="-1" aria-label="One less">−</button><input id="Qty" name="Qty" inputmode="numeric" value="1"><button class="btn" type="button" data-q="1" aria-label="One more">+</button></div></div>
     <div><label for="Price">Price $ <span style="font-weight:400">(optional)</span></label><input id="Price" name="Price" inputmode="decimal" placeholder="For $20+ bins"></div>
     <div class="full ebay"><span id="ebayInfo"></span><a id="soldLink" class="btn" target="_blank" rel="noopener" href="https://www.ebay.com/">eBay sold ↗</a></div>
+    <div class="full gradeRow"><button class="btn" type="button" id="gradeBtn">🔎 Grade check</button><span id="gradeNote" class="opt">AI condition estimate + centering + is it worth grading?</span></div>
     <div class="full"><label for="Notes">Notes</label><input id="Notes" name="Notes" placeholder="RC, /99, PSA 9…"></div>
     <div class="full"><label for="Video">Highlight video <span class="opt">(read from the card's QR code)</span></label><input id="Video" name="Video" inputmode="url" placeholder="Filled in automatically on Sizzle Reel cards"></div>
   </form>
@@ -252,6 +263,14 @@ input.filled{border-color:var(--blue)}
     <div class="status" id="vfStatus"></div>
     <ul class="vflist" id="vfList"></ul>
   </details>
+  <details class="vfind" id="gaBox"><summary>🔎 Grade check all</summary>
+    <p>Runs a grade check on your existing cards that have photos and lists which ones look worth sending to PSA. Each card is one AI check (a few cents). Keep this screen open while it runs.</p>
+    <div class="garow"><label for="gaMin">Cards priced</label><span>$</span><input id="gaMin" inputmode="decimal" value="25"><span>and up</span></div>
+    <label class="vfchk"><input type="checkbox" id="gaRedo"> Include cards that already have a grade check</label>
+    <div class="vfrow"><button class="btn pri" type="button" id="gaGo">Find cards</button><button class="btn hide" type="button" id="gaStop">Stop</button></div>
+    <div class="status" id="gaStatus"></div>
+    <ul class="vflist" id="gaList"></ul>
+  </details>
   <div class="status" id="sStatus"></div>
   <ul class="res" id="res"></ul>
 </main>
@@ -283,6 +302,7 @@ input.filled{border-color:var(--blue)}
   <label>Photos <span class="opt">(tap to replace · ↻ rotate · ★ cover · ✕ remove · up to 4)</span></label>
   <div class="eph" id="ePh"></div>
   <input id="ePick" type="file" accept="image/*" multiple class="hide">
+  <div class="gradeRow"><button class="btn" type="button" id="eGrade">🔎 Grade check</button><span id="eGradeNote" class="opt"></span></div>
   <div class="two">
     <div class="full"><label for="ePlayer">Player</label><input id="ePlayer" autocapitalize="words"></div>
     <div><label for="eYear">Year</label><input id="eYear"></div>
@@ -663,6 +683,7 @@ async function save(){
   if (saving) return;
   stopCount();
   const card = {}; for (const k of FIELDS) card[k] = $(k).value.trim();
+  if (pendingGrade && pendingGradeSet === photoSet) card["Grade check"] = pendingGrade;
   if (!card.Bin){ toast("Pick a bin first", true); $("Bin").focus(); return; }
   if (!card.Player && !card["Card #"] && !card.Notes){ toast("Add at least a player or card #", true); return; }
   card.Qty = String(Math.max(1, parseInt(card.Qty) || 1));
@@ -677,6 +698,7 @@ async function save(){
     store.set("bin", card.Bin);
     for (const k of ["Year","Set","Player","Team","Card #","Price","Notes","Video"]){ $(k).value = ""; $(k).classList.remove("filled"); }
     $("Qty").value = 1; resetPhotos(); inv = []; $("ebayInfo").textContent = ""; updateSoldLink();
+    pendingGrade = ""; $("gradeNote").textContent = "AI condition estimate + centering + is it worth grading?";
   } catch (e){
     toast("Not saved: " + e.message, true);
   } finally { saving = false; $("saveBtn").disabled = false; $("saveBtn").textContent = "Add to sheet"; }
@@ -1117,6 +1139,177 @@ document.querySelectorAll("[data-sq]").forEach(b => b.onclick = () => {
   $("sellQty").value = Math.min(max, Math.max(1, (parseInt($("sellQty").value) || 1) + +b.dataset.sq));
 });
 $("sellCancel").onclick = () => $("sellOv").classList.add("hide");
+/* ---------------- AI grade check: an estimate for your own decisions (which cards to send in), never for listings ----------------
+   Centering is measured by code from the borders; the AI reads corners, edges and surface from the photos and corner close-ups. */
+const GRADING_COST = 25;   // what grading one card costs you all-in (PSA fee + shipping), for "Worth grading?"
+/* Centering: find the card's border on each side of a straight-on scan or photo (code, not AI).
+   Going in from each side, a column (or row) is "solid" when its colour stays the same along the middle of the card:
+   a printed border, a coloured frame, a scanner lid or a table. Artwork isn't solid.
+   From where the artwork starts, walk back out collecting solid stretches (skipping thin printed lines). The outermost
+   stretch is background if it touches the picture's edge and matches the picture's corners; the card border is the
+   outermost stretch left (a coloured frame inside a white border counts as design, like graders measure it). */
+function measureCentering(img){
+  const S = Math.min(1, 1000 / Math.max(img.width, img.height)), W = Math.round(img.width * S), H = Math.round(img.height * S);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H);
+  const px = x.getImageData(0, 0, W, H).data;
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  // background colour: the very corners of the picture (outside a card's rounded corners)
+  const cp = Math.max(2, Math.round(Math.min(W, H) * .006)), corners = [];
+  for (const [cx, cy] of [[0, 0], [W - cp, 0], [0, H - cp], [W - cp, H - cp]]){ let r = 0, g = 0, b = 0, n = 0;
+    for (let yy = cy; yy < cy + cp; yy++) for (let xx = cx; xx < cx + cp; xx++){ const o = (yy * W + xx) * 4; r += px[o]; g += px[o + 1]; b += px[o + 2]; n++; }
+    corners.push([r / n, g / n, b / n]); }
+  const bgSame = corners.every(q => dist(q, corners[0]) < 30), bgCol = corners[0];
+  let toploader = false;
+  function axis(horizontal){
+    const N = horizontal ? W : H, M = horizontal ? H : W, a = Math.round(M * .3), b = Math.round(M * .7), n = b - a;
+    const R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N), V = new Float32Array(N);
+    for (let i = 0; i < N; i++){
+      let r = 0, g = 0, bl = 0, r2 = 0, g2 = 0, b2 = 0;
+      for (let j = a; j < b; j++){ const o = (horizontal ? j * W + i : i * W + j) * 4; r += px[o]; g += px[o + 1]; bl += px[o + 2]; r2 += px[o] ** 2; g2 += px[o + 1] ** 2; b2 += px[o + 2] ** 2; }
+      R[i] = r / n; G[i] = g / n; B[i] = bl / n;
+      V[i] = Math.sqrt(Math.max(0, r2 / n - R[i] ** 2) + Math.max(0, g2 / n - G[i] ** 2) + Math.max(0, b2 / n - B[i] ** 2));
+    }
+    function side(from){
+      const lim = Math.round(N * .25), at = k => from ? k : N - 1 - k, col = k => [R[at(k)], G[at(k)], B[at(k)]];
+      const solid = k => V[at(k)] < 16, line = Math.max(3, Math.round(N * .007)), artRun = Math.max(4, Math.round(N * .015));
+      let k = 0, artAt = -1;                                   // where the artwork starts
+      while (k < lim){ if (solid(k)) { k++; continue; } let e = k; while (e < lim && !solid(e)) e++; if (e - k >= artRun && k > 0) { artAt = k; break; } k = e; }
+      if (artAt < 0) return null;
+      const segs = []; let j = artAt - 1;                      // solid stretches, from the artwork outward
+      while (j >= 0){
+        if (!solid(j)){ let t = j; while (t >= 0 && !solid(t)) t--; if (j - t > line) break; j = t; continue; }   // thin printed line: step over it
+        const ref = col(j); let t = j; while (t >= 0 && solid(t) && dist(col(t), ref) < 30) t--;
+        segs.push({ k0: t + 1, k1: j + 1, col: ref }); j = t;
+      }
+      let real = segs.filter(s => s.k1 - s.k0 >= line);
+      if (!real.length) return null;
+      const last = real[real.length - 1];
+      if (real.length >= 2 && last.k0 <= 1 && bgSame && dist(last.col, bgCol) < 30) real = real.slice(0, -1);   // background outside the card
+      if (real.length >= 3) { toploader = true; return null; }                                                  // rims of a toploader or holder
+      const border = real[real.length - 1];
+      // the card's own border runs from its outer edge to where the next thing (frame, line or artwork) starts
+      const inner = real.length === 2 ? real[0].k0 : (() => { let q = border.k1; while (q < artAt && solid(q) && dist(col(q), border.col) < 30) q++; return q; })();
+      const w = inner - border.k0;
+      return w >= N * .006 && w <= N * .16 ? { outer: border.k0, inner } : null;
+    }
+    return { a: side(true), b: side(false), N };
+  }
+  const h = axis(true), v = axis(false);
+  const pair = (s1, s2) => { if (!s1 || !s2) return null; const w1 = s1.inner - s1.outer, w2 = s2.inner - s2.outer, t = w1 + w2;
+    if (w1 / t < .15 || w1 / t > .85) return null;
+    return { first: Math.round(w1 / t * 100), second: 100 - Math.round(w1 / t * 100), w1, w2 }; };
+  let lr = pair(h.a, h.b), tb = pair(v.a, v.b);
+  // Only trust it when all four sides were found and their outer edges make a card-shaped box (2.5 × 3.5, either way up)
+  let why = toploader ? "toploader" : "";
+  if (lr && tb){ const cw = W - h.a.outer - h.b.outer, ch = H - v.a.outer - v.b.outer, ar = cw / ch;
+    if (!((ar > .66 && ar < .77) || (ar > 1.3 && ar < 1.52))) { lr = tb = null; why = "shape"; } }
+  else { lr = tb = null; why = why || "border"; }
+  const toPx = (s, horizontal, fromStart) => s && lr ? (fromStart ? [s.outer, s.inner] : [(horizontal ? W : H) - 1 - s.outer, (horizontal ? W : H) - 1 - s.inner]).map(q => q / S) : null;
+  return { lr, tb, toploader, why, lines: { left: toPx(h.a, true, true), right: toPx(h.b, true, false), top: toPx(v.a, false, true), bottom: toPx(v.b, false, false) } };
+}
+
+const loadImg = src => new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => bad(new Error("Couldn't read the photo")); im.src = src; });
+const toJpeg = (im, max) => { const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+  c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.92); };
+function cornerCrops(im, side){
+  const W = im.naturalWidth, H = im.naturalHeight, s = Math.round(Math.min(W, H) * .2), out = [];
+  for (const [n, x, y] of [["top-left", 0, 0], ["top-right", W - s, 0], ["bottom-left", 0, H - s], ["bottom-right", W - s, H - s]]){
+    const c = document.createElement("canvas"); c.width = c.height = Math.min(480, s * 2); c.getContext("2d").drawImage(im, x, y, s, s, 0, 0, c.width, c.height);
+    out.push({ label: side + " " + n, data: c.toDataURL("image/jpeg", 0.9) }); }
+  return out;
+}
+function overlay(im, m){
+  const s = Math.min(1, 520 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+  c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+  const x = c.getContext("2d"); x.drawImage(im, 0, 0, c.width, c.height); x.lineWidth = 2;
+  for (const [k, vert] of [["left", 1], ["right", 1], ["top", 0], ["bottom", 0]]){ const v = m.lines[k]; if (!v) continue;
+    v.forEach((p, i) => { x.strokeStyle = i ? "#22c55e" : "#ef4444"; x.beginPath(); if (vert){ x.moveTo(p * s, 0); x.lineTo(p * s, c.height); } else { x.moveTo(0, p * s); x.lineTo(c.width, p * s); } x.stroke(); }); }
+  return c.toDataURL("image/jpeg", 0.85);
+}
+const worst = m => m && m.lr && m.tb ? Math.max(m.lr.first, m.lr.second, m.tb.first, m.tb.second) : null;
+const cenText = m => m && m.lr && m.tb ? `${Math.max(m.lr.first, m.lr.second)}/${Math.min(m.lr.first, m.lr.second)} left-right, ${Math.max(m.tb.first, m.tb.second)}/${Math.min(m.tb.first, m.tb.second)} top-bottom` : "";
+function centeringCap(f, b){      // highest PSA grade the measured centering allows
+  let cap = 10;
+  if (f != null) cap = Math.min(cap, f <= 55 ? 10 : f <= 60 ? 9 : f <= 65 ? 8 : f <= 70 ? 7 : f <= 80 ? 6 : 5);
+  if (b != null) cap = Math.min(cap, b <= 75 ? 10 : b <= 90 ? 9 : 8);
+  return cap;
+}
+async function runGradeCheck(frontSrc, backSrc, query, say){
+  say("Measuring centering…");
+  const fi = await loadImg(frontSrc), bi = backSrc ? await loadImg(backSrc) : null;
+  const mf = measureCentering(fi), mb = bi ? measureCentering(bi) : null;
+  say("Looking at corners, edges and surface…");
+  const j = await call({ action: "gradeCheck", front: toJpeg(fi, 1600), back: bi ? toJpeg(bi, 1600) : "",
+    corners: cornerCrops(fi, "front").concat(bi ? cornerCrops(bi, "back") : []), centering: { front: cenText(mf), back: cenText(mb) } });
+  const g = j.grade;
+  if (g.inHolder){ mf.lr = mf.tb = null; mf.why = "toploader"; if (mb){ mb.lr = mb.tb = null; mb.why = "toploader"; } }
+  const fW = worst(mf), bW = worst(mb), cap = centeringCap(fW, bW);
+  const r = { g, mf, mb, cap, low: Math.min(g.low, cap), high: Math.min(g.high, cap), ov: mf.lr ? overlay(fi, mf) : "", prices: null, date: new Date().toISOString().slice(0, 10) };
+  if (query){
+    say("Checking eBay prices…");
+    const get = (q, graded) => call({ action: "ebay", query: q, graded }).then(x => x.count ? x.median : null).catch(() => null);
+    const [raw, p9, p10] = await Promise.all([get(query, false), get(query + " PSA 9", true), get(query + " PSA 10", true)]);
+    if (raw != null || p9 != null || p10 != null) r.prices = { raw, p9, p10 };
+  }
+  return r;
+}
+function gradeVerdict(r){
+  const p = r.prices; if (!p) return "";
+  const net = v => v == null ? null : v - GRADING_COST, raw = p.raw || 0;
+  if (r.high >= 9 && net(p.p9) != null && net(p.p9) > raw * 1.2) return "✅ Worth grading: even a PSA 9 should beat selling it raw.";
+  if (r.high >= 10 && net(p.p10) != null && net(p.p10) > raw * 1.3) return "🤔 Only worth it if you're confident it's a 10. A 9 or lower probably won't pay for the grading.";
+  return "❌ Probably not worth grading: it should do as well or better sold raw.";
+}
+function gradeSummary(r){
+  const g = r.g, bad = g.corners.filter(c => c.condition !== "sharp" && c.condition !== "can't tell").map(c => `${c.where} ${c.condition}`);
+  return [`AI est. PSA ${r.low === r.high ? r.low : r.low + "-" + r.high} (${g.confidence} confidence)`,
+    r.mf.lr ? `Centering front ${cenText(r.mf)}` : "", r.mb && r.mb.lr ? `back ${cenText(r.mb)}` : "",
+    g.inHolder ? "checked in a holder" : "",
+    bad.length ? "Corners: " + bad.join(", ") : g.corners.length && g.corners.every(c => c.condition === "sharp") ? "Corners sharp" : "Corners: couldn't tell", r.date].filter(Boolean).join(" · ").slice(0, 480);
+}
+function gradeHTML(r){
+  const g = r.g, why = { toploader: "the card is in a toploader or holder: take it out for a real measurement", shape: "couldn't find the card's edges cleanly", border: "no printed border to measure (full-bleed design or busy background)" };
+  const cen = (m, side) => !m ? "" : m.lr ? `<li><b>${side}:</b> ${esc(cenText(m))}</li>` : `<li><b>${side}:</b> not measured (${esc(why[m.why] || why.border)})</li>`;
+  const p = r.prices, v = x => x == null ? "—" : esc(money(x));
+  return `<div class="ghead"><div><span class="gest">PSA ${r.low === r.high ? r.low : r.low + "–" + r.high}</span><span class="gconf gc-${esc(g.confidence)}">${esc(g.confidence)} confidence</span></div>
+      <p>${esc(g.summary)}</p>${r.cap < 10 ? `<p class="gcap">Centering limits this card to a <b>PSA ${r.cap}</b> at best.</p>` : ""}</div>
+    ${r.ov ? `<figure class="gov"><img src="${r.ov}" alt="Front with the measured border lines"><figcaption>Red = card edge, green = inside of the border. If the lines aren't on the border, ignore the centering numbers.</figcaption></figure>` : ""}
+    <h3>Centering <small>(measured)</small></h3><ul>${cen(r.mf, "Front")}${cen(r.mb, "Back")}</ul>
+    <h3>Corners</h3><ul>${g.corners.map(c => `<li><b>${esc(c.where)}:</b> ${esc(c.condition)}${c.note ? ` · ${esc(c.note)}` : ""}</li>`).join("") || "<li>—</li>"}</ul>
+    <h3>Edges</h3><p>${esc(g.edges)}</p><h3>Surface</h3><p>${esc(g.surface)}</p>
+    ${g.photoQuality !== "good" ? `<p class="gwarn">📷 Photo quality: ${esc(g.photoQuality)}${g.photoNote ? ". " + esc(g.photoNote) : ""}</p>` : ""}
+    ${p ? `<div class="gworth"><h3>Worth grading?</h3><div class="gp"><span>Raw<b>${v(p.raw)}</b></span><span>PSA 9<b>${v(p.p9)}</b></span><span>PSA 10<b>${v(p.p10)}</b></span><span>Grading<b>~${esc(money(GRADING_COST))}</b></span></div>
+      <p><b>${esc(gradeVerdict(r))}</b></p><p class="opt">Medians of current eBay asking prices, not sold prices. Check eBay sold listings before sending it in.</p></div>` : ""}
+    <p class="gdisc">An estimate from photos, for your own decisions only. Real graders see things photos can't (surface scratches, dimples, print lines), so don't put this in a listing.</p>`;
+}
+const gradeOv = document.createElement("div"); gradeOv.className = "ov hide"; gradeOv.id = "gradeOv";
+gradeOv.innerHTML = `<div class="dlg gdlg"><h2>🔎 Grade check</h2><div id="gBody"></div><div class="row"><button class="btn" type="button" id="gClose">Close</button><button class="btn pri" type="button" id="gSave">Save to card</button></div></div>`;
+document.body.appendChild(gradeOv);
+let gradeDone = null, gradeSaveTo = null;
+$("gClose").onclick = () => gradeOv.classList.add("hide");
+$("gSave").onclick = () => { if (gradeDone && gradeSaveTo) gradeSaveTo(gradeSummary(gradeDone)); gradeOv.classList.add("hide"); };
+async function openGrade(getSources, query, saveTo){
+  gradeDone = null; gradeSaveTo = saveTo; $("gSave").disabled = true; gradeOv.classList.remove("hide");
+  const say = t => $("gBody").innerHTML = `<p class="gwait"><span class="spin"></span> ${esc(t)}</p><p class="opt">For the best read: card out of the toploader, flat, straight-on, even light, no glare. Flatbed scans are ideal.</p>`;
+  say("Getting the photos…");
+  try {
+    const [front, back] = await getSources();
+    if (!front) throw new Error("Add a front photo first");
+    gradeDone = await runGradeCheck(front, back, query, say);
+    $("gBody").innerHTML = gradeHTML(gradeDone); $("gSave").disabled = !saveTo;
+  } catch (err){ $("gBody").innerHTML = `<p class="gwarn">Couldn't finish the grade check: ${esc(err.message)}</p>`; }
+}
+// Add tab: uses the photos you just took; saved with the card when you tap Add
+let pendingGrade = "", pendingGradeSet = -1;
+$("gradeBtn").onclick = () => openGrade(async () => [photos[0] && photos[0].thumb, photos[1] && photos[1].thumb], ebayQuery(),
+  s => { pendingGrade = s; pendingGradeSet = photoSet; $("gradeNote").textContent = "✓ Grade check will be saved with this card: " + s; });
+// Card editor: uses the card's saved photos (front, back)
+let eGrade = "";
+$("eGrade").onclick = () => openGrade(async () => Promise.all(ePhotos.slice(0, 2).map(async p => p ? (p.data || (await call({ action: "photoData", url: p.keep })).data) : "")),
+  [editing.Year, editing.Set, editing.Player, editing["Card #"] && "#" + editing["Card #"]].filter(Boolean).join(" "),
+  s => { eGrade = s; $("eGradeNote").textContent = "✓ Saved when you tap Save changes: " + s; });
+
 /* ---------------- edit a card: photos and details ---------------- */
 let editing = null, ePhotos = [], eSlot = -1;          // ePhotos: [{ keep: url } | { data, url }]
 const EF = { Player: "ePlayer", Year: "eYear", Set: "eSet", "Card #": "eNum", Bin: "eBin", Team: "eTeam", Price: "ePrice", Qty: "eQty", Notes: "eNotes", Video: "eVideo" };
@@ -1129,6 +1322,7 @@ $("sellEdit").onclick = () => {
   if (!selling) return; editing = selling; $("sellOv").classList.add("hide");
   Object.entries(EF).forEach(([k, id]) => $(id).value = editing[k] || (k === "Qty" ? "1" : ""));
   ePhotos = String(editing.Photo || "").split(/\s+/).filter(Boolean).map(u => ({ keep: u }));
+  eGrade = ""; $("eGradeNote").textContent = editing["Grade check"] ? "Last check: " + editing["Grade check"] : "";
   $("eMsg").textContent = ""; drawEPh(); $("editOv").classList.remove("hide");
 };
 $("eCancel").onclick = () => $("editOv").classList.add("hide");
@@ -1182,6 +1376,7 @@ $("ePick").addEventListener("change", async e => {
 $("eSave").onclick = async () => {
   if (!editing) return;
   const changes = Object.fromEntries(Object.entries(EF).map(([k, id]) => [k, $(id).value.trim()]));
+  if (eGrade) changes["Grade check"] = eGrade;
   if (!changes.Bin) { $("eMsg").textContent = "A card needs a bin."; return; }
   if (changes.Video && !/^https?:\/\/\S+$/i.test(changes.Video)) { $("eMsg").textContent = "The video link should start with https://"; return; }
   const match = Object.fromEntries(KEYS.map(k => [k, editing[k] || ""]));
@@ -1260,6 +1455,55 @@ $("vfGo").onclick = async () => {
   } catch (err){ say("Couldn't finish: " + esc(err.message)); }
   finally { vfBusy = false; $("vfGo").disabled = false; $("vfStop").classList.add("hide"); }
 };
+/* Grade check all: existing cards with photos, priced GA min and up, one after another. Asks before spending. */
+const GRADE_COST_EST = 0.05;     // rough AI cost per card, only for the "about $X" estimate
+let gaStop = false, gaBusy = false, gaTodo = null; const gaResults = [];
+const priceOf = r => { const v = parseFloat(String(r.Price || "").replace(/[^\d.]/g, "")); return isNaN(v) ? flatPriceOf(r.Bin) : v; };
+$("gaStop").onclick = () => { gaStop = true; $("gaStop").textContent = "Stopping…"; };
+$("gaGo").onclick = async () => {
+  if (gaBusy) return;
+  const say = h => $("gaStatus").innerHTML = h;
+  if (!gaTodo){                                                    // step 1: find the cards and show the cost
+    say(`<span class="spin"></span> Loading your cards…`);
+    inv = []; await loadInventory();
+    const min = parseFloat($("gaMin").value) || 0, redo = $("gaRedo").checked;
+    gaTodo = inv.filter(r => String(r.Photo || "").trim() && (redo || !String(r["Grade check"] || "").trim()) && (priceOf(r) ?? 0) >= min)
+      .sort((a, b) => (priceOf(b) || 0) - (priceOf(a) || 0));
+    if (!gaTodo.length){ gaTodo = null; say(`No cards to check (with photos, priced ${esc(money(min))}+${redo ? "" : ", not checked yet"}).`); return; }
+    say(`<span><b>${gaTodo.length} card${gaTodo.length === 1 ? "" : "s"}</b> to check, about <b>${esc(money(gaTodo.length * GRADE_COST_EST))}</b> in AI credits. Most expensive first.</span>`);
+    $("gaGo").textContent = `Yes, check ${gaTodo.length} card${gaTodo.length === 1 ? "" : "s"}`; return;
+  }
+  // step 2: run them
+  gaBusy = true; gaStop = false; $("gaGo").disabled = true; $("gaStop").classList.remove("hide"); $("gaStop").textContent = "Stop"; $("gaList").innerHTML = ""; gaResults.length = 0;
+  let done = 0, failed = 0;
+  for (const r of gaTodo){
+    if (gaStop) break;
+    const name = [r.Year, r.Set, r.Player, r["Card #"] && "#" + r["Card #"]].filter(Boolean).join(" ") || "Card";
+    try {
+      const ph = String(r.Photo).split(/\s+/).filter(Boolean).slice(0, 2);
+      const src = await Promise.all(ph.map(async u => (await call({ action: "photoData", url: u })).data));
+      const res = await runGradeCheck(src[0], src[1] || "", name, t => say(`<span class="spin"></span> ${done + 1} of ${gaTodo.length}: ${esc(r.Player || name)} · ${esc(t)}`));
+      const sum = gradeSummary(res);
+      await call({ action: "updateCard", match: Object.fromEntries(KEYS.map(k => [k, r[k] || ""])), changes: { "Grade check": sum } });
+      r["Grade check"] = sum; gaResults.push({ r, res, name });
+    } catch (err){ failed++; gaResults.push({ r, err: err.message, name }); }
+    done++; drawGa();
+  }
+  say(`<span>${gaStop ? "Stopped. " : ""}Checked ${done - failed} card${done - failed === 1 ? "" : "s"}${failed ? `, ${failed} couldn't be checked` : ""}. Saved to the Grade check column. Best candidates first.</span>`);
+  gaTodo = null; gaBusy = false; $("gaGo").disabled = false; $("gaGo").textContent = "Find cards"; $("gaStop").classList.add("hide");
+};
+["gaMin", "gaRedo"].forEach(id => $(id).addEventListener("change", () => { if (!gaBusy){ gaTodo = null; $("gaGo").textContent = "Find cards"; $("gaStatus").textContent = ""; } }));
+function drawGa(){
+  const rank = x => x.err ? 9 : /^✅/.test(gradeVerdict(x.res)) ? 0 : /^🤔/.test(gradeVerdict(x.res)) ? 1 : x.res.prices ? 3 : 2;
+  $("gaList").innerHTML = gaResults.map((x, i) => ({ x, i })).sort((a, b) => rank(a.x) - rank(b.x) || (b.x.res ? b.x.res.high : 0) - (a.x.res ? a.x.res.high : 0)).map(({ x, i }) => x.err
+    ? `<li><span>${esc(x.name)}<br><small>Couldn't check: ${esc(x.err)}</small></span></li>`
+    : `<li><span>${esc(x.name)}<br><small><b>PSA ${x.res.low === x.res.high ? x.res.low : x.res.low + "–" + x.res.high}</b> (${esc(x.res.g.confidence)})${x.res.prices ? " · " + esc(gradeVerdict(x.res).split(":")[0]) : ""}</small></span><button class="btn" type="button" data-gai="${i}">Details</button></li>`).join("");
+}
+$("gaList").addEventListener("click", e => {
+  const b = e.target.closest("[data-gai]"); if (!b) return; const x = gaResults[+b.dataset.gai]; if (!x || !x.res) return;
+  gradeDone = x.res; gradeSaveTo = null; $("gBody").innerHTML = gradeHTML(x.res); $("gSave").disabled = true; gradeOv.classList.remove("hide");
+});
+
 $("vfList").addEventListener("click", e => {
   const b = e.target.closest("[data-vfedit]"); if (!b) return;
   const r = inv[+b.closest("li").dataset.i]; if (!r) return;
