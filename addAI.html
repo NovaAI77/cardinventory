@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.0 (December 14, 2026) -->
+<!-- Card Bin Inventory v8.1 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1526,13 +1526,14 @@ $("smGo").onclick = async () => {
   const uniq = f => [...new Set(inv.map(f).map(v => String(v || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const merch = b => /^merch\b/i.test(b);
   const players = uniq(r => merch(r.Bin) ? "" : r.Player), teams = uniq(r => merch(r.Bin) ? "" : r.Team), binsL = uniq(r => r.Bin);
+  const tiers = uniq(r => { const parts = String(r.Bin || "").split(/\s*[›>|]\s*/); return parts.length > 1 ? parts[0] : ""; });   // "$3-$5 › Inserts" → "$3-$5"
   const today = new Date().toISOString().slice(0, 10), x = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const u = (q, pr) => `  <url><loc>${x(site + "/" + q)}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`;
   const lines = [u("", "1.0"), u("?all", "0.8"), u("?stats", "0.5"), u("?other", "0.5"),
-    ...players.map(v => u("?player=" + encodeURIComponent(v), "0.7")), ...teams.map(v => u("?team=" + encodeURIComponent(v), "0.6")), ...binsL.map(v => u("?bin=" + encodeURIComponent(v), "0.5"))];
+    ...tiers.map(v => u("?tier=" + encodeURIComponent(v), "0.8")), ...players.map(v => u("?player=" + encodeURIComponent(v), "0.7")), ...teams.map(v => u("?team=" + encodeURIComponent(v), "0.6")), ...binsL.map(v => u("?bin=" + encodeURIComponent(v), "0.5"))];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lines.join("\n")}\n</urlset>\n`;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([xml], { type: "application/xml" })); a.download = "sitemap.xml"; document.body.appendChild(a); a.click(); a.remove();
-  say(`<span>✅ <b>sitemap.xml</b> downloaded: ${lines.length} pages (${players.length} players, ${teams.length} teams, ${binsL.length} bins). Upload it to GitHub next to index.html. Google Search Console will pick it up.</span>`);
+  say(`<span>✅ <b>sitemap.xml</b> downloaded: ${lines.length} pages (${tiers.length ? tiers.length + " tiers, " : ""}${players.length} players, ${teams.length} teams, ${binsL.length} bins). Upload it to GitHub next to index.html. Google Search Console will pick it up.</span>`);
 };
 
 $("vfList").addEventListener("click", e => {
