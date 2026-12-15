@@ -263,7 +263,21 @@ body.jersey .shead{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}body.jersey .
 .ib.xmas .ibface span,.ib.xmas .ibback span{text-shadow:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
 .ib.xmas .ibprize{background:linear-gradient(180deg,#1b7a43,#0c3b20);border-color:#ffd43b}.ib.xmas .ibprize.good{background:linear-gradient(170deg,#b8860b,#5c3d00)}.ib.xmas .ibprize.banger{background:linear-gradient(160deg,#d42426,#7a0c0f 60%,#0f5132)}.ib.xmas .ibprize.claimed{background:linear-gradient(180deg,#3a4250,#1e242d)}
 .ibsign.xmas{border-color:#c8102e;box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 12px #1b7a43}.ibsign.xmas .iblogo{color:#c8102e}
-@media(max-width:400px){.ibtop img,.ibnoimg{width:64px;height:90px}.ibback{min-height:240px}.iblogo{font-size:32px}.ibname{font-size:13px}}
+body.ibmode main .tools,body.ibmode #cartnote{display:none!important}
+@media(max-width:600px){   /* phones: the game fills the screen, with bigger cards and text */
+.ib{margin-left:-8px;margin-right:-8px;padding:14px 8px 22px;gap:16px;border-radius:16px}
+.ibvs{gap:4px}.ibvsx{font-size:18px}.ibcard{padding:8px 6px 10px}
+.ibtop img,.ibnoimg{width:100px;height:140px}.ibtop .utovr{width:40px;height:44px;font-size:19px}
+.ibname{font-size:17px}.ibteam{font-size:13px}.ibbasis{font-size:12px}
+.ibstats{gap:3px}.ibstats div{font-size:15px;padding:4px 7px}
+.ibback{min-height:340px}.ibback span{font-size:64px}
+.ibpick{gap:12px}.ibpick button{padding:18px 8px}.ibpick button span{font-size:16px}.ibpick button b{font-size:34px}
+.ibask,.ibhero p{font-size:17px}.ibround{font-size:15px}.ibdots i{width:64px;height:10px}
+.ibbtn{font-size:22px;padding:18px;max-width:none}.ibbtn.ghost{font-size:17px}.ibfine{font-size:13px}
+.ibres b{font-size:22px}.ibres span{font-size:16px}.ibface span{font-size:56px}.ibwon{font-size:36px}
+.ibprize img{width:190px}.ibcode b{font-size:44px}.ibclock>b{font-size:30px}.ibpickbox b{font-size:26px}
+}
+@media(max-width:400px){.iblogo{font-size:34px}}
 .trvtile{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:10px 0 22px;border-radius:14px;background:linear-gradient(110deg,#0d1117,#1f2a44);color:#fff;text-decoration:none;border:1.5px solid var(--line);transition:transform .12s}.trvtile:hover{transform:translateY(-2px)}
 .trvtile .ti{font-size:34px}.trvtile b{display:block;font-size:19px}.trvtile small{color:#c9d1d9;font-size:14px}.trvtile em{margin-left:auto;font-style:normal;font-weight:800;padding:6px 14px;border-radius:999px;background:var(--yel);color:#1a1a1a;white-space:nowrap}
 .trv{max-width:720px;margin:10px auto 0;display:grid;gap:14px}
@@ -2343,7 +2357,7 @@ function render(){
   if (params.has("battle") && ICE_BATTLES){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
     if (OTHER_PAGE){ const cr = $("#crumb"); cr.href = "?other"; cr.innerHTML = "&larr; " + esc(OTHER_PAGE); }
-    const sign = params.has("sign"); document.body.classList.toggle("ibsignmode", sign);
+    const sign = params.has("sign"); document.body.classList.toggle("ibsignmode", sign); document.body.classList.add("ibmode");   // the game page: no search box or cart note, so the game sits near the top
     $("#title").textContent = ICE_BATTLES; $("#sub").textContent = sign ? "Table sign: print it and stand it at your table." : "Upper Deck MVP cards, head to head. Pick the stat, flip the card.";
     document.title = ICE_BATTLES + (SITE_TEXT ? " — " + SITE_TEXT : "");
     if (sign){ $("#out").innerHTML = ibSign(); return; }
