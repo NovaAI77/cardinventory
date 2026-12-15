@@ -1995,6 +1995,8 @@ const SHOW = { on: false, plays: 1 };
 const ibDay = () => new Date().toLocaleDateString("en-CA");
 const ibDevice = () => { try { let d = localStorage.getItem("ib_dev"); if (!d){ d = "d" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("ib_dev", d); } return d; } catch { return "d" + Math.random().toString(36).slice(2, 14); } };
 const ibSaved = () => { try { const s = JSON.parse(localStorage.getItem("ib_prize") || "null"); return s && s.day === ibDay() ? s : null; } catch { return null; } };
+// Test copy only (/dev/?battle&reset): forget today's prize and get a new phone id, so you can play for a prize again
+if (/^\/dev\//.test(location.pathname) && params.has("battle") && params.has("reset")) { try { localStorage.removeItem("ib_prize"); localStorage.removeItem("ib_dev"); } catch {} history.replaceState(null, "", location.pathname + "?battle"); params.delete("reset"); }
 const ibSave = p => { try { localStorage.setItem("ib_prize", JSON.stringify({ ...p, day: ibDay() })); } catch {} };
 const ibXmas = () => { const d = new Date(), m = d.getMonth(); return BATTLE_HOLIDAY === "on" || (BATTLE_HOLIDAY === "auto" && (m === 11 || (m === 0 && d.getDate() <= 6))); };
 const ibIsPick = p => !!p && ((p.card && p.card.pick) || p.tier === "base");   // base prize: pick any card from the prize box
