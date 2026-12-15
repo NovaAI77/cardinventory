@@ -2,5 +2,6 @@
 User-agent: *
 Allow: /
 Disallow: /addAI.html
+Disallow: /dev/   # test copy of the site
 
 Sitemap: https://no-breakers.com/sitemap.xml

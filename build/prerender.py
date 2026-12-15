@@ -49,7 +49,7 @@ def main():
     for r in rows:
         r = {k.strip(): (v or "").strip() for k, v in r.items() if k}
         b = re.sub(r"\s+", " ", r.get("Bin", ""))
-        if not b or r.get("Qty", "") == "0" or re.search(r"\bebay\b", b, re.I):
+        if not b or r.get("Qty", "") == "0" or re.search(r"\bebay\b", b, re.I) or re.match(r"winner", b, re.I):   # Winner bin = Ice Battles prizes, not for sale
             continue
         if not (r.get("Player") or r.get("Card #") or r.get("Notes")):
             continue
@@ -88,7 +88,7 @@ def main():
     uniq = lambda vals: sorted({v.strip() for v in vals if v and v.strip()}, key=str.lower)
     players, teams = uniq(r.get("Player") for r in cards_only), uniq(r.get("Team") for r in cards_only)
     tiers = uniq(SEP.split(r["Bin"])[0] for r in cards if len(SEP.split(r["Bin"])) > 1)
-    urls = [("", "1.0"), ("?all", "0.8"), ("?stats", "0.5"), ("?stats&tab=team", "0.5"), ("?stats&tab=predict", "0.5"), ("?other", "0.5"), ("?trivia", "0.4"), ("?stars", "0.7")]
+    urls = [("", "1.0"), ("?all", "0.8"), ("?stats", "0.5"), ("?stats&tab=team", "0.5"), ("?stats&tab=predict", "0.5"), ("?other", "0.5"), ("?trivia", "0.4"), ("?battle", "0.4"), ("?stars", "0.7")]
     urls += [(q("tier", v), "0.8") for v in tiers] + [(q("player", v), "0.7") for v in players] + [(q("team", v), "0.6") for v in teams] + [(q("bin", v), "0.6") for v in bins]
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(
         f"  <url><loc>{html.escape(site + '/' + u)}</loc><priority>{p}</priority></url>" for u, p in urls) + "\n</urlset>\n"
