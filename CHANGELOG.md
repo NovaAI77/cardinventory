@@ -10,6 +10,13 @@
   show schedule + table photos, pull/new-adds videos (YouTube Shorts), a want-list service, supplies
   (sleeves/toploaders/team bags), a graded-cards section. Separate merch shipping for jerseys/big prints (asked, not decided).
 
+## v8.9 — December 15, 2026
+
+- **Current league on player stat boxes:** a pill next to the season label.
+  - It shows **NHL**, the league and team for players in the minors, juniors or Europe (e.g. "AHL · Rockford IceHogs"), or **🏁 Retired**.
+  - The script adds a `League` column to the Stats tab.
+  - Before the script is updated, NHL and Retired still show, worked out from the Active and Team columns.
+
 ## v8.8 — December 15, 2026
 
 - **Hockey Trivia:** a new page with a tile at the top of the Other Stuff page.

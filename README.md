@@ -1,4 +1,4 @@
-# Card Bin Inventory — v8.8
+# Card Bin Inventory — v8.9
 
 *Released December 13, 2026. See `CHANGELOG.md` for what's new.*
 
@@ -375,6 +375,11 @@ Player pages also get a season stat box with the last 5 games, plus a bio "card 
 
 No NHL logos or player photos are used. The feed is unofficial, so if the NHL changes it someday, the script may need a fix.
 
+
+**Current league:** the stat box on player pages shows where the player is now.
+- **NHL**, or the league and team for players in the minors, juniors or Europe (e.g. "AHL · Rockford IceHogs", "OHL · Saginaw Spirit").
+- **🏁 Retired** for players who are no longer active.
+- It comes from the Stats tab's `League` column, which the hourly update fills in.
 ## Settings in one place
 
 **Top of `index.html`** (edit on GitHub; keep each setting on one line, with quotes at both ends):

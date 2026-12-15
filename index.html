@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.8 (December 15, 2026) -->
+<!-- Card Bin Inventory v8.9 (December 15, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -476,6 +476,7 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 .ophs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.oph{margin:0}.oph .pic{display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:12px;overflow:hidden;cursor:zoom-in}.oph img{width:100%;height:100%;object-fit:cover;display:block}
 /* Rink Report (NHL stats) */
 .pstat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 18px 14px;margin:0 0 18px}
+.lgpill{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;letter-spacing:.04em;vertical-align:1px;text-transform:none;font-weight:800}.lgpill.nhl{background:#0d1117;color:#fff}.lgpill.minor{background:light-dark(#e7eefc,#1d2a4a);color:light-dark(#1f43c9,#9cb4ff)}.lgpill.ret{background:light-dark(#eceef2,#2a313c);color:var(--mute)}
 .psh{display:flex;justify-content:space-between;gap:10px;font-weight:700;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.05em}.psh a{color:var(--blue2);text-transform:none;letter-spacing:0;text-decoration:none}.psh a:hover{text-decoration:underline}
 .psn{display:flex;flex-wrap:wrap;gap:6px 28px;margin:6px 0 2px}.psn div{display:flex;flex-direction:column;line-height:1.15}.psn b{font:400 28px "Alfa Slab One",serif}.psn span{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.06em}
 .l5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}.l5>span{color:var(--mute);font-weight:700;margin-right:2px;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
@@ -1050,6 +1051,10 @@ function seasonLine(name){
   return r.Pos === "G" ? `${r.W}-${r.L}-${r.OTL} · ${r.GAA} GAA · ${svp(r["SV%"])} SV% (${r.Season})` : `${r.G} G · ${r.A} A · ${r.PTS} PTS in ${r.GP} GP (${r.Season})`;
 }
 // Stat box on a player's page
+// "NHL", "AHL · Rockford IceHogs", "Retired"… (League column; older sheets fall back to Active/Team)
+const leagueOf = r => String(r.League || "").trim() || (r.Active === "no" ? "Retired" : r.Active === "yes" && r.Team ? "NHL" : "");
+const leaguePill = r => { const l = leagueOf(r); if (!l) return ""; const k = /^retired$/i.test(l) ? "ret" : /^nhl$/i.test(l) ? "nhl" : "minor";
+  return `<span class="lgpill ${k}" title="${k === "ret" ? "Retired" : "Current league"}">${k === "ret" ? "🏁 Retired" : k === "nhl" ? "NHL" : esc(l)}</span>`; };
 function statBox(name){
   const r = nstat(name); if (!r) return "";
   const g = r.Pos === "G", cur = isCur(r);
@@ -1060,7 +1065,7 @@ function statBox(name){
   if (!cells.length) return "";
   const l5 = cur && r.l5.length ? `<div class="l5"><span>Last ${r.l5.length}</span>${r.l5.map(x => `<i class="${(g ? x.dec === "W" : x.p > 0) ? "hot" : ""}" title="${esc(x.d)}"><small>${x.h === "H" ? "vs" : "@"} ${esc(x.o)}</small>${g ? esc(x.dec || "–") + (x.sv != null && x.sv !== "" ? ` <em>${svp(Number(x.sv).toFixed(3))}</em>` : "") : x.p ? [x.g && x.g + "G", x.a && x.a + "A"].filter(Boolean).join(" ") : "–"}</i>`).join("")}</div>` : "";
   const car = cur && r["Career GP"] ? `<div class="pcar">Career: ${career.filter(([, v]) => v).map(([k, v]) => `${Number(v).toLocaleString()} ${k}`).join(" · ")}</div>` : "";
-  return `<section class="pstat"><div class="psh"><span>🏒 ${cur ? `${esc(r.Season)} season${r.Team ? " · " + esc(r.Team) : ""}` : "Career"}</span>${r.Link ? `<a href="${esc(r.Link)}" target="_blank" rel="noopener">NHL.com ↗</a>` : ""}</div>
+  return `<section class="pstat"><div class="psh"><span>🏒 ${cur ? `${esc(r.Season)} season${r.Team ? " · " + esc(r.Team) : ""}` : "Career"}${leaguePill(r)}</span>${r.Link ? `<a href="${esc(r.Link)}" target="_blank" rel="noopener">NHL.com ↗</a>` : ""}</div>
     <div class="psn">${cells.map(([k, v]) => `<div><b>${esc(v)}</b><span>${k}</span></div>`).join("")}</div>${l5}${car}</section>`;
 }
 // Bio "card back" next to the stat box (Upper Deck style): number, position, height, weight, age, birthplace, draft
