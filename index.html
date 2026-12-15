@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.10 (December 15, 2026) -->
+<!-- Card Bin Inventory v8.11 (December 15, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -168,6 +168,36 @@ body.jersey .jbg{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden
 .jbg .fold2{position:absolute;inset:0;mix-blend-mode:multiply;background:linear-gradient(104deg,transparent 12.5%,rgba(0,0,0,.35) 14%,transparent 16%,transparent 31.5%,rgba(0,0,0,.32) 33%,transparent 35%,transparent 51.5%,rgba(0,0,0,.36) 53%,transparent 55%,transparent 72.5%,rgba(0,0,0,.34) 74%,transparent 76%),radial-gradient(ellipse 30% 40% at 15% 95%,rgba(0,0,0,.35),transparent 70%),radial-gradient(ellipse 30% 35% at 92% 8%,rgba(0,0,0,.30),transparent 70%)}
 .jbg .tex{position:absolute;inset:0;background:radial-gradient(circle at 1.5px 1.5px,rgba(0,0,0,.28) 0 1.1px,transparent 1.5px) 0 0/5px 5px,radial-gradient(circle at 1.5px 1.5px,rgba(0,0,0,.20) 0 1.1px,transparent 1.5px) 2.5px 2.5px/5px 5px,repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,rgba(0,0,0,.06) 0 1px,transparent 1px 3px),radial-gradient(60% 45% at 20% 30%,rgba(255,255,255,.10),transparent 70%),radial-gradient(50% 60% at 80% 75%,rgba(0,0,0,.28),transparent 70%)}
 body.jersey .shead{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}body.jersey .shead span{color:#e3e8ee}body.jersey #foot{color:rgba(255,255,255,.75)}
+.rrtabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}.rrtabs a{padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;text-decoration:none}.rrtabs a[aria-current]{background:var(--cta);color:var(--ctaText);border-color:var(--cta)}
+.ut,.mp{display:grid;gap:16px;max-width:980px;margin:0 auto}
+.utbar{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:space-between;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px}
+.utbud{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.utbud span{font-weight:700;color:var(--mute);font-size:13px;margin-right:4px}.utbud button,.mpchips button{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.utbud button[aria-pressed=true],.mpchips button[aria-pressed=true]{background:var(--cta);color:var(--ctaText);border-color:var(--cta)}
+.utsum{display:grid;gap:4px;min-width:170px;flex:1;max-width:280px}.utsum span{font-size:13px;font-weight:700}.utmeter{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.utmeter i{display:block;height:100%;background:#2e9e5b;border-radius:5px}.utmeter i.over{background:#d64545}
+.utteam{display:flex;align-items:center;gap:10px}.utteam small{color:var(--mute);font-weight:600;max-width:180px}
+.utovr{display:inline-grid;place-items:center;width:42px;height:46px;border-radius:8px 8px 14px 14px;font:400 19px/1 "Alfa Slab One",serif;color:#1a1300;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}.utovr small{font:800 9px/1 system-ui,sans-serif;letter-spacing:.06em;margin-top:-6px}
+.utovr.gold{background:linear-gradient(160deg,#ffe27a,#d4a017)}.utovr.silver{background:linear-gradient(160deg,#f1f3f6,#a9b1bb)}.utovr.bronze{background:linear-gradient(160deg,#f0c39a,#b26e3c)}.utovr.big{width:64px;height:70px;font-size:30px}
+.utrink{display:grid;gap:14px;padding:20px 12px;border-radius:18px;border:1.5px solid var(--line);background:radial-gradient(circle at 50% 50%,rgba(214,69,69,.0) 0 58px,rgba(214,69,69,.35) 58px 61px,transparent 61px),linear-gradient(90deg,transparent calc(50% - 1.5px),rgba(214,69,69,.4) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(0deg,transparent 0 33%,rgba(47,107,255,.35) 33% calc(33% + 4px),transparent calc(33% + 4px)),light-dark(#eef4fb,#1a2230)}
+.utrow{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.utslot{position:relative;width:170px;border-radius:14px;background:var(--card);border:2px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.12)}.utslot.open{outline:3px solid var(--cta);outline-offset:2px}
+.utslot.empty{display:grid;place-items:center;gap:2px;min-height:230px;border-style:dashed;cursor:pointer;color:var(--mute);font:inherit;padding:10px}.utslot.empty b{font-size:20px;color:var(--ink)}.utplus{font-size:34px;line-height:1;font-weight:300}
+.utcard{display:grid;gap:3px;width:100%;padding:0 0 10px;border:0;border-radius:12px;background:linear-gradient(180deg,var(--c1) 0 92px,var(--card) 92px);color:var(--ink);font:inherit;text-align:center;cursor:pointer;overflow:hidden}
+.utcard .utovr{position:absolute;top:8px;left:8px;z-index:1}.utcard img,.utnoimg{width:84px;height:118px;object-fit:cover;justify-self:center;margin-top:10px;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.3);background:#fff}.utnoimg{display:grid;place-items:center;font-weight:900;color:#fff;background:var(--c2)}
+.utcard b{font-size:15px;line-height:1.15;padding:0 8px}.utcard small{color:var(--mute);font-size:12px;padding:0 6px}.utcard em{font-style:normal;font-weight:800;font-size:13px}
+.utx{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:16px;line-height:1;cursor:pointer;z-index:2}
+.utpick{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}.utpickh{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}.utpickh span{color:var(--mute);font-weight:700;margin-left:auto}.utclose{border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--ink)}
+.utpick ul{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}.utpick li button{display:flex;gap:12px;align-items:center;width:100%;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.utpick li button:hover:not(:disabled){background:var(--bg)}.utpick li button.cur{background:light-dark(#fff7d6,#3a3214)}.utpick li button:disabled{opacity:.45;cursor:not-allowed}
+.utn{display:grid;flex:1;min-width:0}.utn small{color:var(--mute);font-size:13px}.utp{font-weight:800;text-align:right;display:grid}.utp small{font-size:11px;color:#d64545;font-weight:700}
+.utact{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+@media(max-width:600px){.utslot{width:calc(33.3% - 8px);min-width:104px}.utrow:nth-child(2) .utslot,.utrow:nth-child(3) .utslot{width:calc(40% - 8px)}.utslot.empty{min-height:170px}.utcard{background:linear-gradient(180deg,var(--c1) 0 70px,var(--card) 70px)}.utcard img,.utnoimg{width:60px;height:84px}.utcard b{font-size:13px}.utcard .utovr{width:34px;height:38px;font-size:16px;top:4px;left:4px}.utrink{padding:14px 6px;gap:10px}.utrow{gap:8px}}
+.mpchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mpchips span{font-weight:700;color:var(--mute);font-size:13px;margin-right:4px}.mpchips small{font-weight:500;opacity:.8}
+.mpsel{display:flex;gap:10px;align-items:end;justify-content:center;flex-wrap:wrap}.mpsel label{display:grid;gap:4px;flex:1;min-width:200px;max-width:340px}.mpsel small{font-weight:700;color:var(--mute)}.mpsel select{padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}.mpswap{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.mpcard{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px}
+.mphead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center}.mphead>div:not(.mpscore){display:grid;justify-items:center;gap:4px}.mphead b{font-size:17px}.mppct{font:400 34px/1 "Alfa Slab One",serif}
+.mpscore{display:grid;gap:2px}.mpscore small{color:var(--mute);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em}.mphead .mpscore b{font:400 40px/1 "Alfa Slab One",serif;white-space:nowrap}
+.mpbar{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:3px}.mpbar i{display:block;height:100%}
+.mpxg{margin:0;text-align:center;color:var(--mute);font-weight:600}
+.mpt{width:100%;border-collapse:collapse}.mpt thead th{font-weight:800;padding:6px;border-bottom:2px solid var(--line)}.mpt tbody tr{border-bottom:1px solid var(--line)}.mpt td,.mpt th{text-align:center;padding:8px 6px;vertical-align:top}.mpt tbody th{font-size:13px;color:var(--mute);font-weight:700;width:34%}.mpt td small{display:block;color:var(--mute);font-size:12px}.mpt td.edge{background:light-dark(#e6f6ec,#123222);font-weight:700}
+@media(max-width:600px){.mppct{font-size:26px}.mphead .mpscore b{font-size:30px}.mphead b{font-size:14px}.mpcard{padding:14px}}
 .trvtile{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:10px 0 22px;border-radius:14px;background:linear-gradient(110deg,#0d1117,#1f2a44);color:#fff;text-decoration:none;border:1.5px solid var(--line);transition:transform .12s}.trvtile:hover{transform:translateY(-2px)}
 .trvtile .ti{font-size:34px}.trvtile b{display:block;font-size:19px}.trvtile small{color:#c9d1d9;font-size:14px}.trvtile em{margin-left:auto;font-style:normal;font-weight:800;padding:6px 14px;border-radius:999px;background:var(--yel);color:#1a1a1a;white-space:nowrap}
 .trv{max-width:720px;margin:10px auto 0;display:grid;gap:14px}
@@ -1032,7 +1062,8 @@ function tabRows(csv, need){
 async function loadNHL(){
   if (!RINK_REPORT || !SHEET_CSV_URL) { NHLD.loaded = true; return; }
   const get = async (name, need) => { try { const r = await fetch(tabURL(name), { cache: "no-store" }); return r.ok ? tabRows(await r.text(), need) : []; } catch { return []; } };
-  const [st, sd, sc, nw] = await Promise.all([get("Stats", ["Player", "NHL ID", "PTS"]), get("Standings", ["Abbr", "PTS"]), get("Scores", ["Away", "Home", "State"]), get("News", ["Headline"])]);
+  const [st, sd, sc, nw, tm] = await Promise.all([get("Stats", ["Player", "NHL ID", "PTS"]), get("Standings", ["Abbr", "PTS"]), get("Scores", ["Away", "Home", "State"]), get("News", ["Headline"]), get("Teams", ["Abbr", "Skaters"])]);
+  NHLD.teams = tm;
   st.forEach(r => { try { r.l5 = r["Last 5"] ? JSON.parse(r["Last 5"]) : []; } catch { r.l5 = []; } if (/^\d+$/.test(r["NHL ID"]) && r.Updated) NHLD.stats.set(plainName(r.Player), r); });
   NHLD.standings = sd; NHLD.scores = sc;
   NHLD.news = nw.filter(r => r.Headline).map((r, i) => ({ ...r, i, t: Date.parse(r.Date) || 0 })).sort((a, b) => b.t - a.t || b.i - a.i);
@@ -1161,6 +1192,217 @@ function rinkReport(){
   </div></div>
   <p class="rrnote">Stats from NHL.com${NHLD.updated ? `, last updated ${esc(updatedText(NHLD.updated))}` : ""}. Not affiliated with the NHL.</p>`;
 }
+/* ===== Rink Report tabs: Report | Ultimate Team (budget draft from my cards) | Matchup Predictor ===== */
+const RR_TABS = [["", "📊 Report"], ["team", "🏆 Ultimate Team"], ["predict", "🔮 Matchup Predictor"]];
+const rrTab = () => { const t = params.get("tab") || ""; return RR_TABS.some(x => x[0] === t) ? t : ""; };
+const rrTabsHTML = () => `<nav class="rrtabs" aria-label="${esc(RINK_REPORT)} sections">${RR_TABS.map(([k, l]) => `<a href="?stats${k ? "&tab=" + k : ""}"${rrTab() === k ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>`;
+
+/* --- Ultimate Team: draft a starting six (LW C RW / D D / G) from cards in stock, within a budget. Each card costs its price. --- */
+const UT_SLOTS = [["LW", "L"], ["C", "C"], ["RW", "R"], ["D1", "D"], ["D2", "D"], ["G", "G"]];
+const UT_BUDGETS = [25, 50, 100, 250, 0];   // 0 = no limit
+const UT = (() => { try { const s = JSON.parse(localStorage.getItem("ut_v1") || "null"); if (s && s.picks) return { budget: s.budget ?? 50, picks: s.picks, open: null }; } catch {} return { budget: 50, picks: {}, open: null }; })();
+const utSave = () => { try { localStorage.setItem("ut_v1", JSON.stringify({ budget: UT.budget, picks: UT.picks })); } catch {} };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// Overall rating 40–99 from NHL stats: points per game (+/- a little) for skaters, save % and wins for goalies. Not in the NHL now: career numbers, minus 8.
+function utRating(r){
+  const cur = isCur(r), g = r.Pos === "G";
+  if (g){
+    if (cur && +r.GP >= 1){ const sv = parseFloat(r["SV%"]) || .89, w = (+r.W || 0) / Math.max(1, +r.GP);
+      const raw = 60 + (sv - .88) * 700 + (w - .5) * 10; return Math.round(clamp(65 + (raw - 65) * Math.min(1, +r.GP / 12), 45, 99)); }
+    const cw = +r["Career W"] || 0; return cw ? Math.round(clamp(58 + Math.log10(cw + 1) * 8 - 8, 45, 90)) : 50;
+  }
+  const D = r.Pos === "D", ovr = ppg => (D ? 52 + ppg * 45 : 50 + ppg * 32);
+  if (cur && +r.GP >= 1){ const gp = +r.GP, raw = ovr((+r.PTS || 0) / gp) + clamp((+r["+/-"] || 0) / gp * 8, -3, 3);
+    return Math.round(clamp(65 + (raw - 65) * Math.min(1, gp / 15), 45, 99)); }
+  const cgp = +r["Career GP"] || 0;
+  if (cgp >= 20) return Math.round(clamp(ovr((+r["Career PTS"] || 0) / cgp) - 8, 45, 92));
+  return 50;
+}
+const UT_POS = { L: "LW", R: "RW", C: "C", D: "D", G: "G" };
+// Penalty for playing out of position: forwards can fill any forward spot
+const utFit = (slotPos, pos) => slotPos === pos ? 0 : slotPos === "D" || slotPos === "G" || pos === "D" || pos === "G" ? null : pos === "C" ? -2 : -3;
+function utPool(){
+  const C = colIx(); if (C.P < 0) return [];
+  const out = [];
+  bins.filter(b => !isEbay(b.name)).forEach(b => b.items.forEach(it => {
+    const q = qtyCol >= 0 ? parseInt(it[qtyCol]) || 1 : 1, free = q - (it.held || 0); if (free <= 0) return;
+    const name = String(it[C.P] || "").trim(), r = name && nstat(name); if (!r || !UT_POS[r.Pos]) return;
+    const pv = C.PR >= 0 ? parseFloat(String(it[C.PR] || "").replace(/[^\d.]/g, "")) : NaN, price = isNaN(pv) ? flatPrice(b.name) : pv; if (price == null) return;
+    const meta = [C.Y >= 0 && it[C.Y], C.S >= 0 && it[C.S], C.N >= 0 && it[C.N] && "#" + it[C.N]].filter(Boolean).join(" · ");
+    const key = JSON.stringify([b.name, name, meta]);
+    const ck = REQUEST_URL ? register(b.name, it, { title: name, meta, price, stock: free }) : null;
+    out.push({ key, ck, name: r.Player || name, pk: plainName(name), pos: r.Pos, ovr: utRating(r), price, meta, bin: b.name, photo: it.photo || "", team: r["Team name"] || abbrTeam(r.Team) || (C.TM >= 0 ? it[C.TM] : ""), r });
+  }));
+  return out;
+}
+const utSpent = (picks, pool) => Object.values(picks).reduce((a, k) => a + ((pool.find(c => c.key === k) || {}).price || 0), 0);
+function utScore(picks, pool){
+  const cards = UT_SLOTS.map(([s, p]) => { const c = pool.find(x => x.key === picks[s]); return c ? { s, c, v: c.ovr + (utFit(p, c.pos) || 0) } : null; }).filter(Boolean);
+  if (!cards.length) return { ovr: 0, chem: 0, note: "" };
+  const teams = {}; cards.forEach(x => { const t = x.c.team; if (t) teams[t] = (teams[t] || 0) + 1; });
+  const best = Object.entries(teams).sort((a, b) => b[1] - a[1])[0], chem = best && best[1] >= 2 ? Math.min(3, best[1] - 1) : 0;
+  const ovr = Math.round(cards.reduce((a, x) => a + x.v, 0) / cards.length + chem);   // average of the players picked so far
+  return { ovr, chem, note: chem ? `+${chem} chemistry: ${best[1]} ${best[0]}` : "", full: cards.length === 6 };
+}
+// Best six for the budget: branch and bound over each slot's best-value cards
+function utAuto(pool, budget){
+  const lim = budget || Infinity, slots = [["G", "G"], ["D1", "D"], ["D2", "D"], ["C", "C"], ["LW", "L"], ["RW", "R"]];
+  const cand = slots.map(([s, p]) => { const list = pool.map(c => ({ c, v: utFit(p, c.pos) == null ? null : c.ovr + utFit(p, c.pos) })).filter(x => x.v != null && x.c.price <= lim).sort((a, b) => b.v - a.v || a.c.price - b.c.price);
+    const keep = []; let cheapest = Infinity;   // keep cards that are cheaper than every better one (Pareto), plus the top few
+    list.forEach((x, i) => { if (i < 8 || x.c.price < cheapest){ keep.push(x); cheapest = Math.min(cheapest, x.c.price); } }); return keep.slice(0, 40); });
+  const maxRest = cand.map((_, i) => cand.slice(i).reduce((a, l) => a + (l[0] ? l[0].v : 0), 0));
+  let best = null, bestV = -1, steps = 0;
+  const pick = [], used = new Set();
+  (function go(i, spent, sum){
+    if (++steps > 400000) return;
+    if (i === slots.length){ if (sum > bestV){ bestV = sum; best = pick.slice(); } return; }
+    if (sum + maxRest[i] <= bestV) return;
+    for (const x of cand[i]){ if (spent + x.c.price > lim || used.has(x.c.pk)) continue;
+      used.add(x.c.pk); pick[i] = x.c; go(i + 1, spent + x.c.price, sum + x.v); used.delete(x.c.pk); }
+    pick[i] = null; go(i + 1, spent, sum);   // or leave this spot empty (a cheaper full lineup can beat one star)
+  })(0, 0, 0);
+  const out = {}; (best || []).forEach((c, i) => { if (c) out[slots[i][0]] = c.key; }); return out;
+}
+const ovrClass = v => v >= 85 ? "gold" : v >= 75 ? "silver" : "bronze";
+function utSlotHTML(s, p, c){
+  const lab = { D1: "D", D2: "D" }[s] || s;
+  if (!c) return `<button type="button" class="utslot empty${UT.open === s ? " open" : ""}" data-utslot="${s}"><span class="utplus">+</span><b>${lab}</b><small>Pick a ${UT_POS[p] === "G" ? "goalie" : UT_POS[p] === "D" ? "defenseman" : UT_POS[p]}</small></button>`;
+  const fit = utFit(p, c.pos), tc = teamColor(c.team) || [0, "#2f3a4a", "#0d1117"];
+  return `<div class="utslot${UT.open === s ? " open" : ""}" style="--c1:${tc[1]};--c2:${tc[2] || "#0d1117"}"><button type="button" class="utcard" data-utslot="${s}" aria-label="Change ${esc(lab)}: ${esc(c.name)}">
+    <span class="utovr ${ovrClass(c.ovr + (fit || 0))}">${c.ovr + (fit || 0)}<small>${lab}</small></span>${c.photo ? `<img alt="" loading="lazy" src="${esc(c.photo)}">` : `<span class="utnoimg">${esc(teamAbbr(c.team))}</span>`}
+    <b>${esc(c.name)}</b><small>${esc(c.meta)}</small><em>${money(c.price)}${fit ? ` · <span title="Playing out of position">${fit} off-pos</span>` : ""}</em></button><button type="button" class="utx" data-utdrop="${s}" aria-label="Remove ${esc(c.name)}">×</button></div>`;
+}
+function utStatLine(r){ return !isCur(r) ? (leagueOf(r) && !/^nhl$/i.test(leagueOf(r)) ? leagueOf(r).replace(/^Last: /, "") + " · career" : "career") : r.Pos === "G" ? `${r.W}-${r.L}-${r.OTL} · ${svp(r["SV%"])} SV%` : `${r.GP} GP · ${r.G} G · ${r.A} A · ${r.PTS} PTS`; }
+function utPickerHTML(pool){
+  const s = UT.open; if (!s) return "";
+  const p = UT_SLOTS.find(x => x[0] === s)[1], left = UT.budget ? UT.budget - utSpent(Object.fromEntries(Object.entries(UT.picks).filter(([k]) => k !== s)), pool) : Infinity;
+  const usedP = new Set(Object.entries(UT.picks).filter(([k]) => k !== s).map(([, key]) => (pool.find(c => c.key === key) || {}).pk));
+  const list = pool.filter(c => utFit(p, c.pos) != null).map(c => ({ c, v: c.ovr + utFit(p, c.pos) })).sort((a, b) => b.v - a.v || a.c.price - b.c.price);
+  const lab = { D1: "D", D2: "D" }[s] || s;
+  return `<div class="utpick" id="utPick"><div class="utpickh"><b>Pick your ${esc(lab)}</b><span>${UT.budget ? `${money(Math.max(0, left))} left` : "No budget limit"}</span><button type="button" class="utclose" data-utclose="1" aria-label="Close">×</button></div>
+    ${list.length ? `<ul>${list.map(({ c, v }) => { const off = c.price > left, dup = usedP.has(c.pk), cur = UT.picks[s] === c.key;
+      return `<li><button type="button" data-utpick="${esc(c.key)}"${off || dup ? " disabled" : ""} class="${cur ? "cur" : ""}"><span class="utovr ${ovrClass(v)}">${v}</span>
+        <span class="utn"><b>${esc(c.name)}</b><small>${esc(UT_POS[c.pos])} · ${esc(c.team)} · ${esc(utStatLine(c.r))}</small><small>${esc(c.meta)}</small></span>
+        <span class="utp">${money(c.price)}${dup ? "<small>on team</small>" : off ? "<small>over budget</small>" : ""}</span></button></li>`; }).join("")}</ul>` : `<p class="rrnote">No ${esc(lab)} cards in stock right now.</p>`}</div>`;
+}
+function utHTML(){
+  const pool = utPool();
+  if (!pool.length) return `<div class="msg">The Ultimate Team needs player stats from the ${esc(RINK_REPORT)}. Check back soon!</div>`;
+  Object.keys(UT.picks).forEach(s => { if (!pool.some(c => c.key === UT.picks[s])) delete UT.picks[s]; });   // sold since
+  const spent = utSpent(UT.picks, pool), sc = utScore(UT.picks, pool), over = UT.budget && spent > UT.budget;
+  const row = slots => `<div class="utrow">${slots.map(s => { const sl = UT_SLOTS.find(x => x[0] === s); return utSlotHTML(s, sl[1], pool.find(c => c.key === UT.picks[s])); }).join("")}</div>`;
+  const canCart = REQUEST_URL && !cartOff && Object.keys(UT.picks).length;
+  return `<div class="ut" id="utBody">
+    <div class="utbar"><div class="utbud"><span>Budget</span>${UT_BUDGETS.map(b => `<button type="button" data-utbud="${b}" aria-pressed="${UT.budget === b}">${b ? money(b) : "No limit"}</button>`).join("")}</div>
+      <div class="utsum"><div class="utmeter"><i style="width:${UT.budget ? clamp(spent / UT.budget * 100, 0, 100) : 0}%" class="${over ? "over" : ""}"></i></div><span>${money(spent)}${UT.budget ? ` of ${money(UT.budget)}` : " spent"}</span></div>
+      <div class="utteam"><span class="utovr big ${ovrClass(sc.ovr)}">${sc.ovr || "–"}<small>TEAM</small></span><small>${sc.note || (sc.full ? "Full lineup" : `${Object.keys(UT.picks).length}/6 picked`)}</small></div></div>
+    <div class="utrink">${row(["LW", "C", "RW"])}${row(["D1", "D2"])}${row(["G"])}</div>
+    ${utPickerHTML(pool)}
+    <div class="utact"><button type="button" class="trvbtn" data-utauto="1">🪄 Auto-draft best team</button>${canCart ? `<button type="button" class="trvbtn" data-utcart="1">🛒 Add team to cart</button>` : ""}<button type="button" class="trvbtn ghost" data-utshare="1" id="utShareBtn">📤 Share team</button><button type="button" class="trvbtn ghost" data-utclear="1">↺ Clear</button></div>
+    <p class="rrnote">Draft a starting six from cards I have in stock. Each card costs its price. Ratings come from this season's NHL stats (points per game and +/- for skaters, save % and wins for goalies). Players not in the NHL right now use career stats, minus 8. Forwards can play any forward spot (−2 or −3 off position). Two or more teammates add chemistry, up to +3.</p></div>`;
+}
+function utRedraw(){ const b = $("#utBody"); if (b) b.outerHTML = utHTML(); }
+
+/* --- Matchup Predictor: two teams → win %, expected score and why. Standings + Teams tab (top scorers, goalies, last game lineup). --- */
+const MP = { away: "", home: "" };
+function mpTeams(){
+  const T = new Map((NHLD.teams || []).map(t => [t.Abbr, t]));
+  return NHLD.standings.filter(s => s.Abbr).map(s => ({ s, t: T.get(s.Abbr) || null })).sort((a, b) => a.s.Team.localeCompare(b.s.Team));
+}
+const mpJSON = v => { try { return JSON.parse(v || "[]"); } catch { return []; } };
+function mpSide(x, lg){
+  const s = x.s, gp = Math.max(1, +s.GP), gf = +s.GF / gp, ga = +s.GA / gp, pct = parseFloat(s["P%"]) || .5;
+  const [w, l, o] = String(s.L10 || "").split("-").map(Number), l10 = isNaN(w) ? pct : (2 * w + (o || 0)) / 20;
+  const sk = x.t ? mpJSON(x.t.Skaters) : [], gl = x.t ? mpJSON(x.t.Goalies) : [], dressed = new Set(x.t ? mpJSON(x.t.Dressed) : []);
+  const lastDate = x.t && x.t["Last game date"] ? new Date(x.t["Last game date"] + "T12:00") : null, recent = lastDate && Date.now() - lastDate < 10 * 864e5;
+  const totPPG = sk.reduce((a, p) => a + p[6] / Math.max(1, p[3]), 0) || 1;
+  const missing = recent && dressed.size ? sk.slice(0, 9).filter(p => p[3] >= 5 && !dressed.has(p[0])) : [];
+  const lost = missing.reduce((a, p) => a + p[6] / Math.max(1, p[3]), 0) / totPPG;
+  // Probable goalie: the one with the most starts, unless he started yesterday (back-to-back) and there's a backup with starts
+  let g = gl[0] || null, note = "most starts";
+  const nx = x.t ? mpJSON(x.t["Next game"] || "{}") : {}, b2b = nx && nx.d && x.t["Last game date"] && (new Date(nx.d + "T12:00") - new Date(x.t["Last game date"] + "T12:00")) / 864e5 === 1;
+  if (b2b && gl[1] && String(gl[0][0]) === String(x.t.Starter) && +gl[1][3] >= 3){ g = gl[1]; note = "back-to-back, backup likely"; }
+  const teamSv = gl.reduce((a, p) => a + (parseFloat(p[8]) || 0) * (+p[3] || 0), 0) / Math.max(1, gl.reduce((a, p) => a + (+p[3] || 0), 0)) || .9;
+  const gsv = g ? parseFloat(g[8]) || teamSv : teamSv;
+  const att = (gf / lg) * (1 - 0.6 * lost) * (1 + (l10 - pct) * 0.3);
+  const def = (ga / lg) * (0.5 + 0.5 * ((1 - gsv) / Math.max(.05, 1 - teamSv)));
+  return { s, gf, ga, pct, l10, missing, lost, g, gnote: note, gsv, att, def, top: sk.slice(0, 3) };
+}
+const poisson = (k, l) => { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; };
+function mpPredict(A, H){
+  const lg = NHLD.standings.reduce((a, s) => a + +s.GF, 0) / Math.max(1, NHLD.standings.reduce((a, s) => a + +s.GP, 0)) || 3;
+  const a = mpSide(A, lg), h = mpSide(H, lg);
+  const lh = lg * h.att * a.def * 1.04, la = lg * a.att * h.def * 0.96;
+  let ph = 0, pa = 0, pt = 0;
+  for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++){ const p = poisson(i, lh) * poisson(j, la); if (i > j) ph += p; else if (j > i) pa += p; else pt += p; }
+  const otH = clamp(.5 + (h.pct - a.pct) * .5 + .02, .35, .65);
+  let pH = ph + pt * otH; pH = clamp(pH / (ph + pa + pt), .2, .8);
+  let sh = Math.round(lh), sa = Math.round(la), ot = false;
+  if (sh === sa){ ot = true; pH >= .5 ? sh++ : sa++; } else if ((sh > sa) !== (pH >= .5)){ if (pH >= .5) sh = sa + 1; else sa = sh + 1; }
+  return { a, h, la, lh, pH, sa, sh, ot };
+}
+function mpHTML(){
+  const list = mpTeams(); if (list.length < 2) return `<div class="msg">The predictor needs the ${esc(RINK_REPORT)} standings. Check back soon!</div>`;
+  const by = ab => list.find(x => x.s.Abbr === ab);
+  const upcoming = (NHLD.scores || []).filter(g => /^(FUT|PRE)$/.test(g.State) && by(g.Away) && by(g.Home));
+  if (!by(MP.away) || !by(MP.home) || MP.away === MP.home){ const g0 = upcoming[0]; MP.away = g0 ? g0.Away : list[0].s.Abbr; MP.home = g0 ? g0.Home : list[1].s.Abbr; }
+  const P = mpPredict(by(MP.away), by(MP.home)), A = P.a, H = P.h;
+  const nameA = A.s.Team, nameH = H.s.Team, cA = (teamColor(nameA) || [0, "#555"])[1], cH = (teamColor(nameH) || [0, "#999"])[1];
+  const opt = sel => list.map(x => `<option value="${esc(x.s.Abbr)}"${x.s.Abbr === sel ? " selected" : ""}>${esc(x.s.Team)}</option>`).join("");
+  const when = g => { const t = g.Start ? new Date(g.Start) : null; return t && !isNaN(t) ? t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""; };
+  const chips = upcoming.slice(0, 10).map(g => `<button type="button" data-mpgame="${esc(g.Away)}|${esc(g.Home)}" aria-pressed="${g.Away === MP.away && g.Home === MP.home}">${esc(g.Away)} @ ${esc(g.Home)}${when(g) ? ` <small>${when(g)}</small>` : ""}</button>`).join("");
+  const edge = (va, vh, better) => { if (va === vh || va == null || vh == null) return ["", ""]; const aWins = better === "high" ? va > vh : va < vh; return aWins ? ["edge", ""] : ["", "edge"]; };
+  const f = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d);
+  const goalie = x => x.g ? `${esc(x.g[1])}<small>${svp(x.g[8])} SV% · ${esc(x.gnote)}</small>` : "–";
+  const miss = x => x.missing.length ? x.missing.map(p => `${esc(p[1])} <small>(${p[6]} PTS)</small>`).join("<br>") : "None";
+  const rows = [
+    ["Points %", svp(f(A.pct, 3)), svp(f(H.pct, 3)), edge(A.pct, H.pct, "high")],
+    ["Goals for / game", f(A.gf), f(H.gf), edge(A.gf, H.gf, "high")],
+    ["Goals against / game", f(A.ga), f(H.ga), edge(A.ga, H.ga, "low")],
+    ["Last 10", esc(A.s.L10 || "–"), esc(H.s.L10 || "–"), edge(A.l10, H.l10, "high")],
+    ["Streak", esc(A.s.Streak || "–"), esc(H.s.Streak || "–"), ["", ""]],
+    ["Probable goalie", goalie(A), goalie(H), edge(A.g ? A.gsv : null, H.g ? H.gsv : null, "high")],
+    ["Missed last game", miss(A), miss(H), edge(A.lost, H.lost, "low")],
+    ["Home ice", "", "✓", ["", "edge"]]];
+  const pA = Math.round((1 - P.pH) * 100), pH = 100 - pA;
+  const share = `${BRAND ? BRAND.replace(/_/g, " ") + " " : ""}Matchup Predictor: ${A.s.Abbr} @ ${H.s.Abbr}\n${pA > pH ? A.s.Abbr : H.s.Abbr} ${Math.max(pA, pH)}% · Predicted ${A.s.Abbr} ${P.sa}–${P.sh} ${H.s.Abbr}${P.ot ? " (OT)" : ""}\n${location.origin + location.pathname.replace(/index\.html$/, "")}?stats&tab=predict`;
+  return `<div class="mp" id="mpBody">
+    ${chips ? `<div class="mpchips"><span>Upcoming</span>${chips}</div>` : ""}
+    <div class="mpsel"><label><small>Away</small><select data-mpside="away">${opt(MP.away)}</select></label><button type="button" class="mpswap" data-mpswap="1" aria-label="Swap teams">⇄</button><label><small>Home</small><select data-mpside="home">${opt(MP.home)}</select></label></div>
+    <div class="mpcard">
+      <div class="mphead"><div>${teamPuck(nameA, 64)}<b>${esc(nameA)}</b><span class="mppct">${pA}%</span></div><div class="mpscore"><small>Predicted</small><b>${P.sa} – ${P.sh}</b>${P.ot ? "<small>after OT/SO</small>" : ""}</div><div>${teamPuck(nameH, 64)}<b>${esc(nameH)}</b><span class="mppct">${pH}%</span></div></div>
+      <div class="mpbar" role="img" aria-label="${esc(nameA)} ${pA}%, ${esc(nameH)} ${pH}%"><i style="width:${pA}%;background:${cA}"></i><i style="width:${pH}%;background:${cH}"></i></div>
+      <p class="mpxg">Expected goals: ${esc(A.s.Abbr)} ${f(P.la, 1)} · ${esc(H.s.Abbr)} ${f(P.lh, 1)}</p>
+      <table class="mpt"><thead><tr><th>${esc(A.s.Abbr)}</th><th></th><th>${esc(H.s.Abbr)}</th></tr></thead><tbody>${rows.map(([k, va, vh, [ea, eh]]) => `<tr><td class="${ea}">${va}</td><th>${k}</th><td class="${eh}">${vh}</td></tr>`).join("")}</tbody></table>
+      <div class="utact"><button type="button" class="trvbtn ghost" id="mpShareBtn" data-mpshare="${esc(share)}">📤 Share prediction</button></div>
+    </div>
+    <p class="rrnote">Just for fun, not betting advice. The prediction blends each team's scoring and goals against, its last 10 games, the probable goalie's save %, home ice, and top scorers who didn't dress in the team's last game (injured or scratched). ${NHLD.updated ? `Data updated ${esc(updatedText(NHLD.updated))}.` : ""}</p></div>`;
+}
+function mpRedraw(){ const b = $("#mpBody"); if (b) b.outerHTML = mpHTML(); }
+function copyShare(text, btnId){
+  const b = $("#" + btnId), lab = b ? b.textContent : "";
+  const done = () => { if (b){ b.textContent = "✓ Copied"; setTimeout(() => b.textContent = lab, 1800); } };
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({ text }).catch(() => {});
+  else navigator.clipboard?.writeText(text).then(done, () => prompt("Copy:", text));
+}
+$("#out").addEventListener("click", e => {
+  const t = e.target;
+  const bud = t.closest("[data-utbud]"); if (bud){ UT.budget = +bud.dataset.utbud; utSave(); utRedraw(); return; }
+  const sl = t.closest("[data-utslot]"); if (sl){ UT.open = UT.open === sl.dataset.utslot ? null : sl.dataset.utslot; utRedraw(); $("#utPick")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+  if (t.closest("[data-utclose]")){ UT.open = null; utRedraw(); return; }
+  const pk = t.closest("[data-utpick]"); if (pk && !pk.disabled){ UT.picks[UT.open] = pk.dataset.utpick; const nxt = UT_SLOTS.find(([s]) => !UT.picks[s]); UT.open = nxt ? nxt[0] : null; utSave(); utRedraw(); return; }
+  const dr = t.closest("[data-utdrop]"); if (dr){ delete UT.picks[dr.dataset.utdrop]; utSave(); utRedraw(); return; }
+  if (t.closest("[data-utauto]")){ UT.picks = utAuto(utPool(), UT.budget); UT.open = null; utSave(); utRedraw(); return; }
+  if (t.closest("[data-utclear]")){ UT.picks = {}; UT.open = null; utSave(); utRedraw(); return; }
+  if (t.closest("[data-utcart]")){ const pool = utPool(); Object.values(UT.picks).forEach(k => { const c = pool.find(x => x.key === k); if (!c || !c.ck) return; const it = items.get(c.ck), ex = cart.find(x => x.k === c.ck); if (!it) return; if (!ex) cart.push({ k: c.ck, qty: 1 }); }); dockOff = false; saveCart(); syncDock(); if (!docked()) openCart(); return; }
+  if (t.closest("[data-utshare]")){ const pool = utPool(), sc = utScore(UT.picks, pool);
+    const lines = UT_SLOTS.map(([s]) => { const c = pool.find(x => x.key === UT.picks[s]); return c ? `${({ D1: "D", D2: "D" })[s] || s} ${c.name} ${c.ovr}` : null; }).filter(Boolean);
+    copyShare(`${BRAND ? BRAND.replace(/_/g, " ") + " " : ""}Ultimate Team · OVR ${sc.ovr}${UT.budget ? ` · ${money(utSpent(UT.picks, pool))}/${money(UT.budget)}` : ""}\n${lines.join("\n")}\n${location.origin + location.pathname.replace(/index\.html$/, "")}?stats&tab=team`, "utShareBtn"); return; }
+  if (t.closest("[data-mpswap]")){ [MP.away, MP.home] = [MP.home, MP.away]; mpRedraw(); return; }
+  const g = t.closest("[data-mpgame]"); if (g){ [MP.away, MP.home] = g.dataset.mpgame.split("|"); mpRedraw(); return; }
+  const sh = t.closest("[data-mpshare]"); if (sh){ copyShare(sh.dataset.mpshare, "mpShareBtn"); return; }
+});
+$("#out").addEventListener("change", e => { const s = e.target.closest("[data-mpside]"); if (s){ MP[s.dataset.mpside] = s.value; if (MP.away === MP.home){ const o = mpTeams().find(x => x.s.Abbr !== s.value); MP[s.dataset.mpside === "away" ? "home" : "away"] = o.s.Abbr; } mpRedraw(); } });
 $("#out").addEventListener("click", e => {
   const s = e.target.closest("[data-rs]"); if (s){ RR.sort = s.dataset.rs; render(); return; }
   if (e.target.closest("[data-rall]")){ RR.all = !RR.all; render(); }
@@ -1519,9 +1761,13 @@ function render(){
   }
   if (params.has("stats") && RINK_REPORT){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
-    $("#title").textContent = RINK_REPORT; $("#sub").textContent = "Stats for the players in my bins, plus scores and standings. Updated every hour from NHL.com.";
-    document.title = RINK_REPORT + (BRAND ? " — " + BRAND : "");
-    $("#out").innerHTML = rinkReport();
+    const tab = rrTab();
+    $("#title").textContent = tab === "team" ? "Ultimate Team" : tab === "predict" ? "Matchup Predictor" : RINK_REPORT;
+    $("#sub").textContent = tab === "team" ? "Draft a starting six from the cards in my bins. Stay under budget, build the best team." : tab === "predict" ? "Pick any two teams. Win odds and a predicted score from live stats, goalies and who's missing." : "Stats for the players in my bins, plus scores and standings. Updated every hour from NHL.com.";
+    document.title = $("#title").textContent + (BRAND ? " — " + BRAND : "");
+    if (tab && RINK_REPORT){ const cr = $("#crumb"); cr.href = "?stats"; cr.innerHTML = "&larr; " + esc(RINK_REPORT); }
+    if (tab && NHLD.loaded && $(tab === "team" ? "#utBody" : "#mpBody")) return;   // keep the builder as it is when data refreshes
+    $("#out").innerHTML = rrTabsHTML() + (!NHLD.loaded ? `<div class="msg">Loading stats…</div>` : tab === "team" ? utHTML() : tab === "predict" ? mpHTML() : rinkReport());
     return;
   }
   if (params.has("all")){
@@ -1965,6 +2211,8 @@ function seo(){
     canon = "?bin=" + encodeURIComponent(bn);
   } else if (p.has("all")){ list = all; title = `All Cards (${all.length})${tail}`; desc = `Every card in stock${from(all)}, searchable by player, team and set.${ship}`; canon = "?all"; }
   else if (p.has("stars") && STARS_PAGE){ const sl = starList(); list = sl.flatMap(x => x.all.map(y => ({ it: y.it, b: { name: y.bin } }))); title = `${STARS_PAGE}: ${sl.map(x => x.n).slice(0, 4).join(", ")} Cards${tail}`; if (title.length > 70) title = `${STARS_PAGE} Cards for Sale${tail}`; desc = `Showcase cards for ${sl.map(x => x.n).join(", ")}, with season stats.${ship}`; canon = "?stars"; }
+  else if (p.has("stats") && p.get("tab") === "team"){ title = `Ultimate Team Builder: Draft Hockey Cards on a Budget${tail}`; desc = "Draft a starting six from real hockey cards in stock, rated by live NHL stats. Stay under budget and build the best team."; canon = "?stats&tab=team"; }
+  else if (p.has("stats") && p.get("tab") === "predict"){ title = `NHL Matchup Predictor: Win Odds & Predicted Score${tail}`; desc = "Pick any two NHL teams for win odds and a predicted score from live stats, probable goalies and missing players."; canon = "?stats&tab=predict"; }
   else if (p.has("stats")){ title = `${RINK_REPORT}: NHL Stats, Scores & Standings${tail}`; desc = `Season stats for the players in the bins, plus NHL scores and standings, updated every hour.`; canon = "?stats"; }
   else if (p.has("trivia") && TRIVIA){ title = `${TRIVIA}: Daily NHL Quiz & Guess the Player${tail}`; desc = "A new 5-question NHL quiz and a mystery player to guess every day, built from live stats."; canon = "?trivia"; }
   else if (p.has("other")){ list = merch.flatMap(b => b.items.filter(inStock).map(it => ({ it, b }))); title = `${OTHER_PAGE}: Merch, Prints & Links${tail}`; desc = `Merch, prints and more${from(list)}, plus links and videos.`; canon = "?other"; }

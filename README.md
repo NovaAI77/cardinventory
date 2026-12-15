@@ -1,4 +1,4 @@
-# Card Bin Inventory — v8.10
+# Card Bin Inventory — v8.11
 
 *Released December 13, 2026. See `CHANGELOG.md` for what's new.*
 
@@ -385,6 +385,16 @@ Player pages also get a season stat box with the last 5 games, plus a bio "card 
 
 No NHL logos or player photos are used. The feed is unofficial, so if the NHL changes it someday, the script may need a fix.
 
+
+**Ultimate Team and Matchup Predictor:** two more tabs on the Rink Report page.
+- **🏆 Ultimate Team** (`?stats&tab=team`): visitors draft a starting six (LW, C, RW, two D and a G) from cards in stock, within a budget ($25, $50, $100, $250 or no limit).
+  - Each card costs its price.
+  - Players get a 45–99 rating from their NHL stats: points per game and +/- for skaters, save % and wins for goalies. Players not in the NHL right now use career stats, minus 8.
+  - Forwards can play any forward spot, at −2 or −3 off position. Two or more teammates add up to +3 chemistry.
+  - **🪄 Auto-draft** finds the best team for the budget. Visitors can also **🛒 Add team to cart** (when the cart is on) or share the team.
+- **🔮 Matchup Predictor** (`?stats&tab=predict`): pick any two teams, or tap an upcoming game, to get win odds, a predicted score and the reasons behind it.
+  - It weighs goals for and against, the last 10 games, the probable goalie's save %, home ice, and top scorers who didn't dress in the team's last game.
+  - It needs the Teams tab, which the hourly update fills in (the script adds it). Without it, the predictor uses standings only.
 
 **Current league:** the stat box on player pages shows where the player is now.
 - **NHL**, or the league and team for players in the minors, juniors or Europe (e.g. "AHL · Rockford IceHogs", "OHL · Saginaw Spirit").

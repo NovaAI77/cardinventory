@@ -10,6 +10,14 @@
   show schedule + table photos, pull/new-adds videos (YouTube Shorts), a want-list service, supplies
   (sleeves/toploaders/team bags), a graded-cards section. Separate merch shipping for jerseys/big prints (asked, not decided).
 
+## v8.11 — December 15, 2026
+
+- **Rink Report tabs:** Report · 🏆 Ultimate Team · 🔮 Matchup Predictor.
+- **Ultimate Team:** draft a starting six from the cards in stock within a budget, rated by live NHL stats.
+  - It has Auto-draft, Add team to cart and Share, and the lineup is remembered in the visitor's browser.
+- **Matchup Predictor:** win odds, a predicted score and a side-by-side breakdown for any two teams, with quick picks for upcoming games.
+- **Script:** the hourly update adds a **Teams** tab with each team's top scorers, goalies, who dressed in its last game, and its next game.
+
 ## v8.10 — December 15, 2026
 
 - **Reports in the scanner app:** Sell / Edit → 📊 Reports, downloadable for Excel / Google Sheets or printable / saveable as a PDF.
