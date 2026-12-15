@@ -1,4 +1,4 @@
-# Card Bin Inventory — v8.9
+# Card Bin Inventory — v8.10
 
 *Released December 13, 2026. See `CHANGELOG.md` for what's new.*
 
@@ -297,6 +297,16 @@ To keep a card's result off the site, clear its Grade check cell.
 **Best photos:** out of the toploader, flat, straight-on, even light, no glare. Flatbed scans are ideal.
 
 **Cost:** one AI call per check, a few cents. It uses a stronger model than identify; change it with the optional Script Property `GRADE_MODEL`. Flat photos can't show every surface flaw, so treat it as a sorting tool.
+
+## 6f5b. Reports (scanner app)
+
+In the scanner app, go to **Sell / Edit → 📊 Reports**, pick one, then tap **⬇️ Excel / Sheets** (a .csv file) or **🖨️ Print / PDF**. To save a PDF instead of printing, choose "Save as PDF" in the print window.
+
+- **Full inventory:** every card with bin, player, team, year, set, number, price, qty, value, notes and date added. Totals are at the top.
+- **Player stats + my cards:** one row per player you stock, with team, current league, season stats, points in the last 5 games, career numbers, how many of his cards you have, their total value, and the low and high price. The hottest players come first. Merch is left out. The stats come from the Rink Report's Stats tab.
+- **Card show sheet:** your cards grouped by bin (cheapest tier first) with prices and a ☐ "sold" box to tick at the table.
+
+The reports are only in the scanner app, behind your password. They're never on the public site.
 
 ## 6f6. Google (search engines)
 

@@ -10,6 +10,13 @@
   show schedule + table photos, pull/new-adds videos (YouTube Shorts), a want-list service, supplies
   (sleeves/toploaders/team bags), a graded-cards section. Separate merch shipping for jerseys/big prints (asked, not decided).
 
+## v8.10 — December 15, 2026
+
+- **Reports in the scanner app:** Sell / Edit → 📊 Reports, downloadable for Excel / Google Sheets or printable / saveable as a PDF.
+  - **Full inventory:** every card, with value totals.
+  - **Player stats + my cards:** league, season and last-5 stats next to your card count and value, hottest players first.
+  - **Card show sheet:** cards by bin with prices and sold boxes.
+
 ## v8.9 — December 15, 2026
 
 - **Current league on player stat boxes:** a pill next to the season label.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.1 (December 14, 2026) -->
+<!-- Card Bin Inventory v8.10 (December 15, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -146,6 +146,15 @@ input.filled{border-color:var(--blue)}
 .gworth{margin-top:14px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}.gworth h3{margin-top:0}
 .gp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:12px;color:var(--mute)}.gp b{display:block;font-size:17px;color:var(--ink)}
 .gwarn{color:#b45309;font-weight:600}.gdisc{font-size:12px;color:var(--mute);margin-top:14px}.gwait{display:flex;align-items:center;gap:10px;font-weight:600}
+.rplist{display:grid;gap:8px;margin:0 0 12px}.rplist label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}.rplist label:has(input:checked){border-color:var(--blue,#2f6bff)}
+.rplist input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;padding:0}.rplist b{display:block}.rplist small{color:var(--mute);font-size:13px}
+#rpView{display:none}body.rpopen>*:not(#rpView){display:none!important}body.rpopen #rpView{display:block;background:#fff;color:#111;min-height:100vh;padding:14px}
+.rpbar{display:flex;gap:8px;position:sticky;top:0;background:#fff;padding:6px 0 12px;z-index:2}.rpbar .btn{flex:1}
+.rpdoc{font:13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}.rpdoc h2{margin:0;font-size:22px}.rpdoc h3{margin:18px 0 4px;font-size:15px;break-after:avoid}.rpdoc h3 small{font-weight:500;color:#666;margin-left:6px}
+.rpdate{color:#666;margin:2px 0 10px}.rpsum{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 12px;padding:10px 12px;border:1px solid #ddd;border-radius:8px}.rpsum small{display:block;color:#666;font-size:11px;text-transform:uppercase;letter-spacing:.04em}.rpsum b{font-size:16px}
+.rpdoc table{width:100%;border-collapse:collapse;font-size:12px}.rpdoc th{text-align:left;border-bottom:2px solid #333;padding:4px 6px;white-space:nowrap}.rpdoc td{border-bottom:1px solid #e3e3e3;padding:4px 6px;vertical-align:top}.rpdoc .r{text-align:right;white-space:nowrap}.rpdoc table.fixed{table-layout:fixed}.rpdoc td:nth-child(5){white-space:nowrap}.rpdoc tr{break-inside:avoid}.rpdoc thead{display:table-header-group}
+#rpView{overflow-x:auto}
+@media print{body.rpopen #rpView{padding:0}.noprint{display:none!important}@page{margin:12mm}}
 .vfind{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}.vfind summary{font-weight:700;cursor:pointer}
 .vfind p{font-size:14px;color:var(--mute);margin:8px 0}.vfchk{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600;margin:0 0 10px}.vfchk input{width:20px;height:20px;min-height:0;flex:none;margin:1px 0 0;padding:0}
 .vfrow{display:flex;gap:8px}.vfrow .btn{flex:1}
@@ -270,6 +279,16 @@ input.filled{border-color:var(--blue)}
     <div class="vfrow"><button class="btn pri" type="button" id="gaGo">Find cards</button><button class="btn hide" type="button" id="gaStop">Stop</button></div>
     <div class="status" id="gaStatus"></div>
     <ul class="vflist" id="gaList"></ul>
+  </details>
+  <details class="vfind" id="rpBox"><summary>📊 Reports</summary>
+    <p>Pick a report, then download it for Excel / Google Sheets, or open it to print or save as a PDF.</p>
+    <div class="rplist">
+      <label><input type="radio" name="rp" value="inv" checked><span><b>Full inventory</b><small>Every card with bin, price, qty and value, plus totals.</small></span></label>
+      <label><input type="radio" name="rp" value="players"><span><b>Player stats + my cards</b><small>Each player you stock: league, season stats, last 5 games, how many cards and their value. Hottest players first.</small></span></label>
+      <label><input type="radio" name="rp" value="show"><span><b>Card show sheet</b><small>Grouped by bin with prices and a "sold" box to tick, for your table.</small></span></label>
+    </div>
+    <div class="vfrow"><button class="btn" type="button" id="rpCsv">⬇️ Excel / Sheets</button><button class="btn pri" type="button" id="rpPrint">🖨️ Print / PDF</button></div>
+    <div class="status" id="rpStatus"></div>
   </details>
   <details class="vfind" id="smBox"><summary>🗺️ Make a sitemap for Google</summary>
     <p>Lists every player, team and bin page on your site so Google can find them. Upload the file to GitHub (replace the old one) about once a month, or after adding lots of new players.</p>
@@ -1516,6 +1535,84 @@ $("gaList").addEventListener("click", e => {
 });
 
 /* Sitemap: every page of the site that has cards, as sitemap.xml to upload next to index.html */
+
+/* ---------------- Reports: Full inventory, Player stats + my cards, Card show sheet → CSV or print/PDF ---------------- */
+const rpKey = v => String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const rpPrice = r => { const v = parseFloat(String(r.Price || "").replace(/[^\d.]/g, "")); return isNaN(v) ? flatPriceOf(r.Bin) : v; };
+const rpQty = r => Math.max(1, parseInt(r.Qty) || 1);
+const rpTierMin = b => { const t = String(b || "").split(/\s*[›>|]\s*/)[0], m = t.match(/\$\s*(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 1e9; };
+const rpBinSort = (a, b) => rpTierMin(a) - rpTierMin(b) || a.localeCompare(b, undefined, { numeric: true });
+const rpDay = () => new Date().toLocaleDateString("en-CA");
+const rpM = n => n == null || isNaN(n) ? "" : money(n);
+async function rpCards(){ inv = []; await loadInventory(); return inv.filter(r => r.Bin); }
+async function rpStats(){
+  try { const t = await (await fetch(SHEET_CSV_URL + "&sheet=Stats&t=" + Date.now(), { cache: "no-store" })).text();
+    const rows = parseCSV(t).map(r => r.map(c => (c || "").trim())), head = rows.shift() || [];
+    if (!head.includes("Player") || !head.includes("GP")) return new Map();
+    return new Map(rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] || ""]))).map(o => [rpKey(o.Player), o]));
+  } catch { return new Map(); }
+}
+async function rpBuild(kind){
+  const cards = await rpCards();
+  if (kind === "inv"){
+    const list = cards.slice().sort((a, b) => rpBinSort(a.Bin, b.Bin) || (a.Player || "").localeCompare(b.Player || ""));
+    const cols = ["Bin", "Player", "Team", "Year", "Set", "Card #", "Price", "Qty", "Value", "Notes", "Added"];
+    const rows = list.map(r => { const p = rpPrice(r), q = rpQty(r); return [r.Bin, r.Player, r.Team, r.Year, r.Set, r["Card #"], rpM(p), q, rpM(p == null ? null : p * q), r.Notes, r.Added]; });
+    const qty = list.reduce((a, r) => a + rpQty(r), 0), val = list.reduce((a, r) => a + (rpPrice(r) || 0) * rpQty(r), 0), unpriced = list.filter(r => rpPrice(r) == null).length;
+    return { title: "Full inventory", file: "inventory", cols, rows, summary: [["Cards", qty], ["Listings", list.length], ["Bins", new Set(list.map(r => r.Bin)).size], ["Total value", money(val)]].concat(unpriced ? [["No price", unpriced]] : []), right: [6, 7, 8] };
+  }
+  if (kind === "players"){
+    const st = await rpStats(), by = new Map();
+    cards.filter(r => r.Player && !/^merch\b/i.test(r.Bin)).forEach(r => {   // merch (jerseys, prints) isn't a player
+    const k = rpKey(r.Player); if (!by.has(k)) by.set(k, { name: r.Player, team: r.Team, cards: [] }); by.get(k).cards.push(r); });
+    const list = [...by.values()].map(p => { const s = st.get(rpKey(p.name)) || {}, prices = p.cards.map(rpPrice).filter(v => v != null);
+      const league = s.League || (s.Active === "yes" && s.Team ? "NHL" : "");
+      return { p, s, league, qty: p.cards.reduce((a, r) => a + rpQty(r), 0), val: p.cards.reduce((a, r) => a + (rpPrice(r) || 0) * rpQty(r), 0), lo: prices.length ? Math.min(...prices) : null, hi: prices.length ? Math.max(...prices) : null, l5: s["L5 PTS"] === "" || s["L5 PTS"] == null ? -1 : +s["L5 PTS"] }; })
+      .sort((a, b) => b.l5 - a.l5 || b.val - a.val);
+    const cols = ["Player", "Team", "League", "Pos", "Season", "GP", "G", "A", "PTS", "+/-", "Last 5 PTS", "Career GP", "Career PTS", "My cards", "Value", "Low", "High"];
+    const rows = list.map(x => [x.p.name, x.s["Team name"] || x.p.team || x.s.Team || "", x.league, x.s.Pos || "", x.s.Active === "yes" ? x.s.Season : "", x.s.Active === "yes" ? x.s.GP : "", x.s.G || "", x.s.A || "", x.s.PTS || "", x.s["+/-"] || "", x.l5 < 0 ? "" : x.l5, x.s["Career GP"] || "", x.s["Career PTS"] || "", x.qty, money(x.val), rpM(x.lo), rpM(x.hi)]);
+    const found = list.filter(x => x.s.Player).length;
+    return { title: "Player stats + my cards", file: "player-stats", cols, rows, summary: [["Players", list.length], ["With NHL stats", found], ["Cards", list.reduce((a, x) => a + x.qty, 0)], ["Total value", money(list.reduce((a, x) => a + x.val, 0))]].concat(st.size ? [] : [["Note", "No Stats tab yet — turn on hourly NHL stats in the sheet"]]), right: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] };
+  }
+  // card show sheet
+  const bins = [...new Set(cards.map(r => r.Bin))].sort(rpBinSort);
+  const cols = ["Sold", "Bin", "Player", "Card", "Price", "Qty"], rows = [], groups = [];
+  bins.forEach(b => { const list = cards.filter(r => r.Bin === b).sort((a, c) => (a.Player || "").localeCompare(c.Player || ""));
+    groups.push({ name: b, n: list.reduce((a, r) => a + rpQty(r), 0), flat: flatPriceOf(b), rows: list.map(r => ["", b, r.Player || r.Notes || "Card", [r.Year, r.Set, r["Card #"] && "#" + r["Card #"]].filter(Boolean).join(" · "), rpM(rpPrice(r)), rpQty(r)]) });
+    rows.push(...groups.at(-1).rows); });
+  return { title: "Card show sheet", file: "show-sheet", cols, rows, groups, summary: [["Bins", bins.length], ["Cards", cards.reduce((a, r) => a + rpQty(r), 0)], ["Value", money(cards.reduce((a, r) => a + (rpPrice(r) || 0) * rpQty(r), 0))]], right: [4, 5] };
+}
+function rpCSV(rep){
+  const risky = v => /^[=+\-@]/.test(v) && !/^[+-]?\d+(\.\d+)?$/.test(v) && v !== "+/-";   // stop spreadsheet formulas, keep numbers like -3
+  const q = v => { v = String(v ?? ""); return /[",\n]/.test(v) || risky(v) ? '"' + (risky(v) ? "'" : "") + v.replace(/"/g, '""') + '"' : v; };
+  const text = "﻿" + [rep.cols, ...rep.rows].map(r => r.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.download = `${rep.file}-${rpDay()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+function rpHTML(rep){
+  const td = (r, cols) => r.map((v, i) => `<td class="${rep.right.includes(cols ? cols[i] : i) ? "r" : ""}">${i === 0 && rep.groups ? "☐" : esc(v)}</td>`).join("");
+  const sum = `<div class="rpsum">${rep.summary.map(([k, v]) => `<span><small>${esc(k)}</small><b>${esc(v)}</b></span>`).join("")}</div>`;
+  let body;
+  if (rep.groups){ const keep = [0, 2, 3, 4, 5];
+    body = rep.groups.map(g => `<h3>${esc(g.name)} <small>${g.n} card${g.n === 1 ? "" : "s"}${g.flat != null ? " · " + money(g.flat) + " each" : ""}</small></h3><table class="fixed"><colgroup><col style="width:44px"><col style="width:34%"><col><col style="width:70px"><col style="width:44px"></colgroup><thead><tr>${keep.map(i => `<th class="${rep.right.includes(i) ? "r" : ""}">${rep.cols[i]}</th>`).join("")}</tr></thead><tbody>${g.rows.map(r => `<tr>${keep.map(i => `<td class="${rep.right.includes(i) ? "r" : ""}">${i === 0 ? "☐" : esc(r[i])}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("");
+  } else body = `<table><thead><tr>${rep.cols.map((c, i) => `<th class="${rep.right.includes(i) ? "r" : ""}">${esc(c)}</th>`).join("")}</tr></thead><tbody>${rep.rows.map(r => `<tr>${td(r)}</tr>`).join("")}</tbody></table>`;
+  return `<div class="rpbar noprint"><button class="btn pri" type="button" id="rpGoPrint">🖨️ Print / Save PDF</button><button class="btn" type="button" id="rpClose">Close</button></div>
+    <div class="rpdoc"><h2>${esc(rep.title)}</h2><p class="rpdate">${new Date().toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })}</p>${sum}${body}</div>`;
+}
+async function rpRun(out){
+  const kind = (document.querySelector('input[name="rp"]:checked') || {}).value || "inv";
+  $("rpStatus").innerHTML = `<span class="spin"></span> Building report…`;
+  try { const rep = await rpBuild(kind);
+    if (!rep.rows.length){ $("rpStatus").textContent = "No cards found."; return; }
+    if (out === "csv"){ rpCSV(rep); $("rpStatus").innerHTML = `✅ <b>${esc(rep.file)}-${rpDay()}.csv</b> downloaded (${rep.rows.length} rows). Open it in Excel, or in Google Sheets with File › Import.`; return; }
+    let v = $("rpView"); if (!v){ v = document.createElement("div"); v.id = "rpView"; document.body.appendChild(v); }
+    v.innerHTML = rpHTML(rep); document.body.classList.add("rpopen"); window.scrollTo(0, 0); $("rpStatus").textContent = "";
+    $("rpGoPrint").onclick = () => window.print();
+    $("rpClose").onclick = () => { document.body.classList.remove("rpopen"); v.innerHTML = ""; $("rpBox").scrollIntoView(); };
+  } catch (e) { $("rpStatus").textContent = "Couldn't build the report: " + (e.message || e); }
+}
+$("rpCsv").onclick = () => rpRun("csv");
+$("rpPrint").onclick = () => rpRun("print");
+
 $("smGo").onclick = async () => {
   const say = h => $("smStatus").innerHTML = h;
   const site = String(SITE_URL || "").replace(/\/+$/, "");
