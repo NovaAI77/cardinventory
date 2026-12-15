@@ -2047,7 +2047,7 @@ function ibHTML(){
   let body = "";
   if (IB.step === "intro"){
     body = `<div class="ibhero"><div class="iblogo"><span>${ibXmas() ? "🎄" : "⚔️"}</span>${esc(ICE_BATTLES.toUpperCase())}</div>
-      <p>Three rounds. You see your card, pick the stat you think wins, then the other card flips. ${prizeOn ? `<b>Everyone ${ibXmas() ? "unwraps" : "wins"} a free card from my prize box.</b> Win 2 or more to pick a present, and sweep all 3 for a shot at a hit (a parallel or insert)!` : "Beat the deck and share your score."}</p></div>
+      <p>Three rounds. You see your card, pick the stat you think wins, then the other card flips. ${prizeOn ? `<b>Everyone ${ibXmas() ? "unwraps" : "wins"} a free card from my prize box.</b> Sweep all 3 to pick a ${ibXmas() ? "present" : "mystery card"} with a shot at a hit (a parallel or insert)!` : "Beat the deck and share your score."}</p></div>
       ${prizeOn && saved ? `<button type="button" class="ibbtn" data-ib="showprize">🎁 Show my prize</button><button type="button" class="ibbtn ghost" data-ib="practice">Play for fun</button><p class="ibfine">One prize per phone per day.</p>`
         : `<button type="button" class="ibbtn" data-ib="start">Play</button>${prizeOn ? `<p class="ibfine">Free to play, no purchase necessary. One prize per phone per day while the prize box lasts.</p>` : `<p class="ibfine">At my card show table, ${esc(ICE_BATTLES)} wins you a free card. Follow along on the ${esc(OTHER_PAGE || "Other Stuff")} page for shows.</p>`}`}`;
   } else if (IB.step === "round" || IB.step === "reveal"){
@@ -2063,9 +2063,9 @@ function ibHTML(){
     body = `${ibDots()}<div class="ibhero"><div class="ibscore">${w}–${3 - w}</div><p><b>${sweep ? "SWEEP! 🧹" : w === 2 ? "Nice win!" : w === 1 ? "Close one!" : "Tough deck!"}</b></p></div>
       ${prizeOn && !IB.practice ? (IB.err ? `<div class="ibres no"><b>${esc(IB.err)}</b></div><button type="button" class="ibbtn" data-ib="claim">Try again</button>`
           : IB.busy ? `<div class="ibspin"><span>${xm ? "🎁" : "🃏"}</span><p class="ibask">Getting your prize…</p></div>`
-          : IB.picking ? `<p class="ibask"><b>${sweep ? (xm ? "🎅 Sweep! One of these presents could be a hit." : "🎰 Sweep! One of these could be a hit.") : (xm ? "⭐ 2 wins: pick a present from the good pile." : "⭐ 2 wins: you're picking from the good pile.")}</b><br>Tap one to ${xm ? "unwrap" : "flip"} it.</p>
+          : IB.picking ? `<p class="ibask"><b>${xm ? "🎅 Sweep! One of these presents could be a hit." : "🎰 Sweep! One of these could be a hit."}</b><br>Tap one to ${xm ? "unwrap" : "flip"} it.</p>
             <div class="ibthree">${[0, 1, 2].map(i => `<button type="button" class="ibface${IB.picked === i ? " picked" : IB.picked != null ? " gone" : ""}" data-ibpick="${i}" aria-label="${xm ? "Present" : "Card"} ${i + 1}"${IB.picked != null ? " disabled" : ""}><span>${xm ? "🎀" : "?"}</span></button>`).join("")}</div>`
-          : w >= 2 ? `<p class="ibask">${sweep ? "Sweep! You unlocked a <b>hit chance</b>: a parallel or insert." : "2 wins: you get a card from the <b>good pile</b>."}</p><button type="button" class="ibbtn" data-ib="claim">${xm ? "🎁 Pick a present" : sweep ? "🎰 Pick your prize" : "🎁 Pick your prize"}</button>`
+          : sweep ? `<p class="ibask">Sweep! You unlocked a <b>hit chance</b>: a parallel or insert.</p><button type="button" class="ibbtn" data-ib="claim">${xm ? "🎁 Pick a present" : "🎰 Pick your prize"}</button>`
           : `<p class="ibask">${xm ? "🎄 Everyone wins! You get to <b>pick any card from my prize box</b>." : "Everyone wins! You get to <b>pick any card from my prize box</b>."}</p><button type="button" class="ibbtn" data-ib="claim">🎁 Get my prize code</button>`)
         : `<button type="button" class="ibbtn" data-ib="share" id="ibShare">📤 Share score</button><button type="button" class="ibbtn ghost" data-ib="practice">Play again</button>`}`;
   } else if (IB.step === "prize"){
@@ -2087,7 +2087,7 @@ function ibRedraw(){ const b = $("#ibBody"); if (b) b.outerHTML = ibHTML(); clea
 async function ibPost(body){ const r = await fetch(REQUEST_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }); return r.json(); }
 // The script picks the prize as soon as the three cards appear; tapping one flips it. (Which card you tap doesn't change the prize.)
 function ibClaim(){
-  const wins = IB.rounds.filter(x => x.win).length, direct = wins < 2;   // 0–1 wins: no pick-a-card, they pick from the prize box at the table
+  const wins = IB.rounds.filter(x => x.win).length, direct = wins < 3;   // 0–2 wins: no pick-a-card, they pick from the prize box at the table
   IB.picking = !direct; IB.busy = direct; IB.picked = null; IB.err = ""; IB.got = null; ibRedraw();
   IB.req = ibPost({ action: "battlePrize", device: ibDevice(), wins, sweep: wins === 3 })
     .then(j => { if (j.ok){ const old = ibSaved(); IB.got = { claim: j.claim, status: j.status, tier: j.tier || (j.banger ? "banger" : "base"), banger: !!j.banger, word: j.word, card: j.card && j.card.photo ? j.card : (old && old.claim === j.claim ? old.card : j.card), at: "" }; ibSave(IB.got); }
@@ -2127,7 +2127,7 @@ function ibSign(){
   const xm = ibXmas();
   return `<div class="ibsign${xm ? " xmas" : ""}"><div class="iblogo big"><span>${xm ? "🎄" : "⚔️"}</span>${esc(ICE_BATTLES.toUpperCase())}</div><h2>Scan to play.<br>Everyone ${xm ? "unwraps" : "wins"} a free card!</h2>
     ${(() => { try { return `<img class="ibqr" alt="QR code for ${esc(ICE_BATTLES)}" src="${qrImg(url, 520)}">`; } catch { return `<p class="ibfine">(QR code couldn't load. Refresh the page.)</p>`; } })()}<p class="ibsurl">${esc(url.replace(/^https?:\/\//, ""))}</p>
-    <p>3 quick rounds with Upper Deck MVP cards. Win 2 to pick a present${xm ? "" : " (a better card)"}, sweep all 3 for a shot at a hit.</p><p class="ibfine">Free to play, no purchase necessary. One prize per phone per day while the prize box lasts.</p>
+    <p>3 quick rounds with Upper Deck MVP cards. Everyone picks from the prize box. Sweep all 3 for a shot at a hit.</p><p class="ibfine">Free to play, no purchase necessary. One prize per phone per day while the prize box lasts.</p>
     <button type="button" class="ibbtn noprint" onclick="print()">🖨️ Print this sign</button></div>`;
 }
 $("#out").addEventListener("click", e => {
