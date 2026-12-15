@@ -1976,7 +1976,7 @@ $("#out").addEventListener("submit", e => {
 });
 
 /* ===== MVP Battles (?battle): 3 rounds of pick-your-stat with real cards. At shows (Show mode on in the sheet) everyone wins a free card
-   from the Winner bin; a 3-0 sweep also gets a chance at a hit (Notes "hit": a parallel or insert). The script picks the prize and logs claims; the seller redeems with a PIN. ===== */
+   from the Prizes tab; a 3-0 sweep also gets a chance at a hit (Pile "hit": a parallel or insert). The script picks the prize and logs claims; the seller redeems with a PIN. ===== */
 const IB = { step: "intro", round: 0, rounds: [], practice: false, you: null, opp: null, stat: "", prize: null, busy: false, err: "" };
 const SHOW = { on: false, plays: 1 };
 const ibDay = () => new Date().toLocaleDateString("en-CA");
@@ -2032,9 +2032,9 @@ function ibHTML(){
   let body = "";
   if (IB.step === "intro"){
     body = `<div class="ibhero"><div class="iblogo"><span>⚔️</span>${esc(ICE_BATTLES.toUpperCase())}</div>
-      <p>Three rounds. You see your card, pick the stat you think wins, then the other card flips. ${prizeOn ? "<b>Everyone wins a free card from my Winner bin.</b> Sweep all 3 for a shot at a hit (a parallel or insert)!" : "Beat the deck and share your score."}</p></div>
+      <p>Three rounds. You see your card, pick the stat you think wins, then the other card flips. ${prizeOn ? "<b>Everyone wins a free card from my prize box.</b> Sweep all 3 for a shot at a hit (a parallel or insert)!" : "Beat the deck and share your score."}</p></div>
       ${prizeOn && saved ? `<button type="button" class="ibbtn" data-ib="showprize">🎁 Show my prize</button><button type="button" class="ibbtn ghost" data-ib="practice">Play for fun</button><p class="ibfine">One prize per phone per day.</p>`
-        : `<button type="button" class="ibbtn" data-ib="start">Play</button>${prizeOn ? `<p class="ibfine">Free to play, no purchase necessary. One prize per phone per day while the Winner bin lasts.</p>` : `<p class="ibfine">At my card show table, ${esc(ICE_BATTLES)} wins you a free card. Follow along on the ${esc(OTHER_PAGE || "Other Stuff")} page for shows.</p>`}`}`;
+        : `<button type="button" class="ibbtn" data-ib="start">Play</button>${prizeOn ? `<p class="ibfine">Free to play, no purchase necessary. One prize per phone per day while the prize box lasts.</p>` : `<p class="ibfine">At my card show table, ${esc(ICE_BATTLES)} wins you a free card. Follow along on the ${esc(OTHER_PAGE || "Other Stuff")} page for shows.</p>`}`}`;
   } else if (IB.step === "round" || IB.step === "reveal"){
     const basis = ibBasis(IB.you, IB.opp), x = IB.step === "reveal" ? IB.rounds[IB.round] : null;
     body = `${ibDots()}<div class="ibround">Round ${IB.round + 1} of 3${IB.practice ? " · practice" : ""}</div>
@@ -2056,7 +2056,7 @@ function ibHTML(){
     const what = [c.year, c.set, c.num && "#" + c.num].filter(Boolean).join(" · "), claimed = p.status === "claimed";
     const tier = p.tier || (p.banger ? "banger" : "base");
     body = `<div class="ibprize ${tier}${claimed ? " claimed" : ""}"><div class="ibwon">${claimed ? "✓ CLAIMED" : tier === "banger" ? "🔥 IT'S A HIT! 🔥" : tier === "good" ? "⭐ NICE PULL! ⭐" : "YOU WON!"}</div>
-      ${c.photo ? `<img alt="" src="${esc(c.photo)}">` : ""}<b class="ibname">${esc(c.player || "A card from the Winner bin")}</b><small>${esc(what)}</small>
+      ${c.photo ? `<img alt="" src="${esc(c.photo)}">` : ""}<b class="ibname">${esc(c.player || "A card from the prize box")}</b><small>${esc(what)}</small>
       <div class="ibcode"><span>Prize code</span><b>${esc(p.claim)}</b></div>
       <div class="ibclock"><b id="ibClock">${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</b>${p.word ? `<span>Today's word: <b>${esc(p.word)}</b></span>` : ""}</div>
       ${claimed ? `<p class="ibfine">Handed over${p.at ? " at " + esc(p.at) : ""}. Enjoy the card! 🏒</p>` : `<p class="ibfine">Show this screen at the ${esc(SITE_TEXT || "card")} table to get your card.</p><button type="button" class="ibbtn ghost small" data-ib="redeem">For the seller: redeem</button>`}</div>
@@ -2108,7 +2108,7 @@ function ibSign(){
   const url = location.origin + location.pathname.replace(/index\.html$/, "") + "?battle";
   return `<div class="ibsign"><div class="iblogo big"><span>⚔️</span>${esc(ICE_BATTLES.toUpperCase())}</div><h2>Scan to play.<br>Everyone wins a free card!</h2>
     ${(() => { try { return `<img class="ibqr" alt="QR code for ${esc(ICE_BATTLES)}" src="${qrImg(url, 520)}">`; } catch { return `<p class="ibfine">(QR code couldn't load. Refresh the page.)</p>`; } })()}<p class="ibsurl">${esc(url.replace(/^https?:\/\//, ""))}</p>
-    <p>3 quick rounds with real hockey cards. Sweep all 3 for a shot at a hit.</p><p class="ibfine">Free to play, no purchase necessary. One prize per phone per day while the Winner bin lasts.</p>
+    <p>3 quick rounds with Upper Deck MVP cards. Sweep all 3 for a shot at a hit.</p><p class="ibfine">Free to play, no purchase necessary. One prize per phone per day while the prize box lasts.</p>
     <button type="button" class="ibbtn noprint" onclick="print()">🖨️ Print this sign</button></div>`;
 }
 $("#out").addEventListener("click", e => {
@@ -2323,7 +2323,7 @@ function render(){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
     if (OTHER_PAGE){ const cr = $("#crumb"); cr.href = "?other"; cr.innerHTML = "&larr; " + esc(OTHER_PAGE); }
     const sign = params.has("sign"); document.body.classList.toggle("ibsignmode", sign);
-    $("#title").textContent = ICE_BATTLES; $("#sub").textContent = sign ? "Table sign: print it and stand it at your table." : "Real hockey cards, head to head. Pick the stat, flip the card.";
+    $("#title").textContent = ICE_BATTLES; $("#sub").textContent = sign ? "Table sign: print it and stand it at your table." : "Upper Deck MVP cards, head to head. Pick the stat, flip the card.";
     document.title = ICE_BATTLES + (SITE_TEXT ? " — " + SITE_TEXT : "");
     if (sign){ $("#out").innerHTML = ibSign(); return; }
     if (!$("#ibBody") || !NHLD.loaded || $("#ibBody .msg")){ $("#out").innerHTML = ibHTML(); ibRedraw(); }
