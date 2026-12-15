@@ -1,4 +1,4 @@
-# Card Bin Inventory — v8.7
+# Card Bin Inventory — v8.8
 
 *Released December 13, 2026. See `CHANGELOG.md` for what's new.*
 
@@ -330,6 +330,16 @@ Free, no cookies, and no DNS change needed. It shows visits, top pages, where vi
 
 The token in the snippet isn't secret; it only says which site the visits belong to. Visitors with ad blockers may not be counted, so the numbers run a little low. To turn it off, delete the snippet.
 
+## 6f8. Hockey Trivia (Other Stuff page)
+
+A trivia page that runs itself. It needs the Rink Report stats (section 6g) and at least 6 active players.
+
+- **Daily 5:** five multiple-choice questions a day, made from your Stats and Standings tabs (points and goal leaders, numbers, teams, birthplaces, draft picks, division leaders). After each answer, a link goes to your cards of that player.
+- **Guess the player:** a mystery player from your bins. Each miss unlocks a clue (team colours on a jersey, position, season stats, team, number, birthplace, draft). There's a practice round for more.
+- **Same every day:** everyone gets the same puzzle each day, and it changes at midnight. Scores, "days in a row" and a **Share score** button (a Wordle-style grid) are saved in the visitor's browser. Nothing is sent to you.
+
+Rename the page with `TRIVIA`, or set it to `""` to hide it.
+
 ## 6g. Rink Report: NHL stats, scores and your news (optional)
 
 The **Rink Report** page (`?stats`, linked in the top bar and footer) shows:
@@ -381,6 +391,7 @@ No NHL logos or player photos are used. The feed is unofficial, so if the NHL ch
 | `RINK_REPORT` | Name of the NHL stats page (`"Rink Report"`); `""` hides it and the stat boxes |
 | `STAR_HEADERS` | Optional header picture per showcase star, e.g. `{ "Connor Bedard": "headers/bedard.jpg" }` (upload a wide image, about 1600 × 500, into a `headers` folder). Stars without one get an automatic header: their priciest card photo, blurred and tinted in team colours. Use your own photos or art, not NHL/news photos. |
 | `CART_ON` / `CART_OFF_TEXT` | Cart switch. Normally you flip it from the sheet: **🏒 Cards > Turn cart OFF (browse only)** / **Turn cart ON** (writes a `Settings` tab; the site picks it up within about a minute, no upload). While off, prices still show, Add / Make offer / Cart are hidden, the script refuses requests, and `CART_OFF_TEXT` is shown at the top of every page. `CART_ON` is only the default when there's no Settings tab. |
+| `TRIVIA` | Name of the trivia page (`?trivia`), shown as a tile at the top of the Other Stuff page. It has a Daily 5 quiz and Guess the player, both built from your Rink Report stats. `""` hides it. |
 | `SHOWCASE_JERSEY` | `true` gives showcase pages a jersey background in the player's team colours: two fabric halves with a stitched seam, mesh weave and cloth folds. `false` keeps the plain page. |
 | `STARS_PAGE` | Name of the home tile and page (`?stars`) that lists your showcase stars, each with their header picture, season stats and last 5 games, linking to their showcase. `""` hides it. Bins named `SuperStars › Player` (same name as this setting) are folded into it: no separate tier tile, and their players get showcases even if they're not in `STARS`. |
 | `STARS` | Players who get a showcase page, e.g. `["Sidney Crosby", "Lane Hutson"]` |

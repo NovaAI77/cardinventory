@@ -10,6 +10,14 @@
   show schedule + table photos, pull/new-adds videos (YouTube Shorts), a want-list service, supplies
   (sleeves/toploaders/team bags), a graded-cards section. Separate merch shipping for jerseys/big prints (asked, not decided).
 
+## v8.8 — December 15, 2026
+
+- **Hockey Trivia:** a new page with a tile at the top of the Other Stuff page.
+  - **Daily 5:** a new 5-question quiz every day, built from your Stats and Standings tabs.
+  - **Guess the player:** a daily mystery player from your bins. Each miss reveals another clue, and there's a practice round for more.
+  - Each answer links to your cards of that player. Visitors get a "days in a row" count and a Share score button.
+  - The page name is the new `TRIVIA` setting; `""` hides it.
+
 ## v8.7 — December 14, 2026
 
 - **Visitor stats:** Cloudflare Web Analytics added to the shop site (see README 6f7).

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.7 (December 14, 2026) -->
+<!-- Card Bin Inventory v8.8 (December 15, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -64,6 +64,7 @@ const SHOWS = "";   // e.g. "Find me Saturdays at the Laval card show, table 12.
 const SUBTITLE = "Every bin and what's in it (mostly hockey)";   // phone home subtitle
 const HOME_TITLE = "Bin Diving";
 const HOME_SUB = "Hockey singles from {min} and up.";
+const TRIVIA = "Hockey Trivia";   // trivia page (?trivia), linked from the Other Stuff page: a daily 5-question quiz + Guess the player, built from your Rink Report stats. "" hides it.
 const OTHER_PAGE = "Other Stuff";   // page for merch (bins named "Merch - Prints", "Merch - Jerseys"…) and the sheet's Links tab. "" hides it.
 const RINK_REPORT = "Rink Report";   // NHL stats page + stat boxes on player pages. Needs 🏒 Cards > Turn on hourly NHL stats in the sheet. "" turns it off.
 /* Showcase headers: your own wide image (about 1600 × 500) per star, uploaded to GitHub, e.g. headers/bedard.jpg.
@@ -161,6 +162,28 @@ body.jersey .jbg{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden
 .jbg .fold2{position:absolute;inset:0;mix-blend-mode:multiply;background:linear-gradient(104deg,transparent 12.5%,rgba(0,0,0,.35) 14%,transparent 16%,transparent 31.5%,rgba(0,0,0,.32) 33%,transparent 35%,transparent 51.5%,rgba(0,0,0,.36) 53%,transparent 55%,transparent 72.5%,rgba(0,0,0,.34) 74%,transparent 76%),radial-gradient(ellipse 30% 40% at 15% 95%,rgba(0,0,0,.35),transparent 70%),radial-gradient(ellipse 30% 35% at 92% 8%,rgba(0,0,0,.30),transparent 70%)}
 .jbg .tex{position:absolute;inset:0;background:radial-gradient(circle at 1.5px 1.5px,rgba(0,0,0,.28) 0 1.1px,transparent 1.5px) 0 0/5px 5px,radial-gradient(circle at 1.5px 1.5px,rgba(0,0,0,.20) 0 1.1px,transparent 1.5px) 2.5px 2.5px/5px 5px,repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,rgba(0,0,0,.06) 0 1px,transparent 1px 3px),radial-gradient(60% 45% at 20% 30%,rgba(255,255,255,.10),transparent 70%),radial-gradient(50% 60% at 80% 75%,rgba(0,0,0,.28),transparent 70%)}
 body.jersey .shead{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}body.jersey .shead span{color:#e3e8ee}body.jersey #foot{color:rgba(255,255,255,.75)}
+.trvtile{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:10px 0 22px;border-radius:14px;background:linear-gradient(110deg,#0d1117,#1f2a44);color:#fff;text-decoration:none;border:1.5px solid var(--line);transition:transform .12s}.trvtile:hover{transform:translateY(-2px)}
+.trvtile .ti{font-size:34px}.trvtile b{display:block;font-size:19px}.trvtile small{color:#c9d1d9;font-size:14px}.trvtile em{margin-left:auto;font-style:normal;font-weight:800;padding:6px 14px;border-radius:999px;background:var(--yel);color:#1a1a1a;white-space:nowrap}
+.trv{max-width:720px;margin:10px auto 0;display:grid;gap:14px}
+.trvtabs{display:flex;gap:8px}.trvtabs button{flex:1;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.trvtabs button[aria-selected=true]{background:var(--cta);color:var(--ctaText);border-color:var(--cta)}
+.trvcard{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px}
+.trvdots{display:flex;gap:6px}.trvdots i{width:30px;height:8px;border-radius:4px;background:var(--line)}.trvdots i.cur{background:var(--mute)}.trvdots i.ok{background:#2e9e5b}.trvdots i.no{background:#d64545}
+.trvn{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.trvq{margin:0;font-size:22px;line-height:1.25}
+.trvopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.trvopts{grid-template-columns:1fr}}
+.trvopt{padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer;transition:border-color .1s,transform .1s}.trvopt:hover{border-color:var(--cta);transform:translateY(-1px)}
+.trvfb{display:grid;gap:4px;padding:12px 14px;border-radius:12px}.trvfb.ok{background:light-dark(#e6f6ec,#123222)}.trvfb.no{background:light-dark(#fdecec,#3a1717)}.trvfb span{font-size:15px}
+.trvcards{font-weight:700;color:inherit}
+.trvbig{font-size:64px;font-weight:900;line-height:1;font-family:var(--disp,inherit)}.trvdone{text-align:center;justify-items:center}.trvdone p{margin:0}
+.trvstreak{display:flex;gap:22px;justify-content:center}.trvstreak span{color:var(--mute)}.trvstreak b{color:var(--ink);font-size:22px;margin-right:4px}
+.trvbtn{justify-self:center;padding:11px 20px;border-radius:999px;border:0;background:var(--cta);color:var(--ctaText);font:inherit;font-weight:800;cursor:pointer}.trvbtn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.trvrev{width:100%;text-align:left}.trvrev summary{cursor:pointer;font-weight:700;text-align:center}.trvr{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line)}.trvr small{color:var(--mute)}
+.trvgp{display:grid;grid-template-columns:130px 1fr;gap:18px;align-items:center}@media(max-width:560px){.trvgp{grid-template-columns:90px 1fr;gap:12px}}
+.trvjer{aspect-ratio:1;background:linear-gradient(180deg,var(--c1) 0 36%,var(--c2) 36% 41%,var(--c1) 41% 44%,var(--c2) 44% 49%,var(--c1) 49% 76%,var(--c2) 76% 82%,var(--c1) 82% 85%,var(--c2) 85% 91%,var(--c1) 91%);display:grid;place-items:center;clip-path:polygon(34% 0,66% 0,100% 10%,100% 54%,82% 54%,82% 100%,18% 100%,18% 54%,0 54%,0 10%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.trvjer span{font-size:40px;font-weight:900;color:#fff;-webkit-text-stroke:2px rgba(0,0,0,.35);font-family:var(--disp,inherit)}
+.trvclues{display:grid;gap:6px}.trvclues div{display:flex;gap:10px;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:5px}.trvclues span{color:var(--mute);font-size:14px}.trvclues b{text-align:right}.trvclues .lock b{opacity:.5}
+.trvgl{display:flex;flex-wrap:wrap;gap:6px}.trvgl span{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.trvform{display:flex;gap:8px}.trvform input{flex:1;padding:11px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .cartnote a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 .cartnote{white-space:pre-line;max-width:1260px;margin:14px auto 16px;padding:12px 16px;border-radius:12px;background:#fff7d6;border:1.5px solid #f2d36b;color:#5b4500;font-weight:600;text-align:center}
 @media(max-width:1300px){.cartnote{margin:14px 20px 0}}
@@ -1002,7 +1025,7 @@ async function loadNHL(){
   NHLD.news = nw.filter(r => r.Headline).map((r, i) => ({ ...r, i, t: Date.parse(r.Date) || 0 })).sort((a, b) => b.t - a.t || b.i - a.i);
   NHLD.updated = [...st.map(r => r.Updated), ...sd.map(r => r.Updated)].filter(Boolean).sort().at(-1) || "";
   NHLD.loaded = true;
-  if (NHLD.stats.size || NHLD.standings.length || NHLD.news.length || params.has("stats") || params.has("stars")) render();
+  if (NHLD.stats.size || NHLD.standings.length || NHLD.news.length || params.has("stats") || params.has("stars") || params.has("trivia") || params.has("other")) render();
 }
 const nstat = name => NHLD.stats.get(plainName(name));
 const svp = v => String(v || "").replace(/^0(?=\.)/, "");
@@ -1139,6 +1162,138 @@ const ytId = u => (String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed
 const SOCIAL = [[/instagram\.com/i, "📸", "Instagram"], [/ebay\./i, "🛒", "eBay"], [/youtube\.com|youtu\.be/i, "▶", "YouTube"], [/tiktok\.com/i, "🎵", "TikTok"],
   [/facebook\.com|fb\.com/i, "👥", "Facebook"], [/(twitter|x)\.com/i, "𝕏", "X"], [/whatnot\.com/i, "🔴", "Whatnot"], [/threads\.net/i, "🧵", "Threads"]];
 const hasOther = () => !!OTHER_PAGE && (merch.length > 0 || LINKS.rows.length > 0);
+
+/* ===== Hockey Trivia (?trivia): Daily 5 + Guess the player, built from the Stats/Standings tabs. Same puzzle for everyone each day. ===== */
+const TRV = { mode: "daily", practice: null };
+const trvDay = () => new Date().toLocaleDateString("en-CA");
+const trvLabel = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+function trvRng(seed){ let h = 1779033703 ^ seed.length; for (const c of seed){ h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+const trvShuffle = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const trvGet = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+const trvSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const trvPlayers = () => [...NHLD.stats.values()].filter(r => isCur(r) && r.Pos !== "G" && r.Team);
+const trvTeam = r => r["Team name"] || abbrTeam(r.Team);
+const trvDraft = r => { const [dy, dt, dr, , dov] = String(r.Draft || "").split("|"); return dy && dov ? { y: dy, t: dt, rd: dr, ov: dov } : null; };
+// Pick n others (distinct by key) to go with the answer, shuffled
+function trvOpts(ans, pool, key, n, r){ const seen = new Set([key(ans)]), out = [ans];
+  for (const x of trvShuffle(pool, r)){ const k = key(x); if (k == null || k === "" || seen.has(k)) continue; seen.add(k); out.push(x); if (out.length > n) break; }
+  return out.length === n + 1 ? trvShuffle(out, r) : null; }
+const TRV_Q = [
+  (P, S, r) => { const four = trvShuffle(P, r).slice(0, 4); if (four.length < 4) return null; const top = four.slice().sort((a, b) => b.PTS - a.PTS);
+    if (+top[0].PTS === +top[1].PTS) return null;
+    return { q: "Which of these players has the most points this season?", opts: four.map(x => x.Player), ans: top[0].Player, note: `${top[0].Player} has ${top[0].PTS} points (${top[0].G} G, ${top[0].A} A) in ${top[0].GP} games.`, who: top[0].Player }; },
+  (P, S, r) => { const four = trvShuffle(P, r).slice(0, 4); if (four.length < 4) return null; const top = four.slice().sort((a, b) => b.G - a.G);
+    if (+top[0].G === +top[1].G) return null;
+    return { q: "Which of these players has scored the most goals this season?", opts: four.map(x => x.Player), ans: top[0].Player, note: `${top[0].Player} has ${top[0].G} goals this season.`, who: top[0].Player }; },
+  (P, S, r) => { const p = trvShuffle(P.filter(x => x.Number), r)[0]; if (!p) return null;
+    const nums = new Set([p.Number]); P.forEach(x => x.Number && nums.add(x.Number)); while (nums.size < 8) nums.add(String(2 + Math.floor(r() * 97)));
+    const o = trvOpts(p.Number, [...nums], x => x, 3, r); return o && { q: `What number does ${p.Player} wear?`, opts: o.map(x => "#" + x), ans: "#" + p.Number, note: `${p.Player} wears #${p.Number} for the ${trvTeam(p)}.`, who: p.Player }; },
+  (P, S, r) => { const p = trvShuffle(P, r)[0]; if (!p) return null; const teams = S.map(x => x.Team).filter(Boolean);
+    const o = trvOpts(trvTeam(p), teams.length >= 4 ? teams : P.map(trvTeam), x => plainName(x), 3, r);
+    return o && { q: `Which team does ${p.Player} play for?`, opts: o, ans: trvTeam(p), note: `${p.Player} plays ${POS_NAME[p.Pos] || p.Pos} for the ${trvTeam(p)}.`, who: p.Player }; },
+  (P, S, r) => { const p = trvShuffle(P.filter(x => x.Birthplace), r)[0]; if (!p) return null;
+    const o = trvOpts(p, P, x => x.Birthplace, 3, r); return o && { q: `Where was ${p.Player} born?`, opts: o.map(x => x.Birthplace), ans: p.Birthplace, note: `${p.Player} was born in ${p.Birthplace}.`, who: p.Player }; },
+  (P, S, r) => { const p = trvShuffle(P.filter(trvDraft), r)[0]; if (!p) return null; const d = trvDraft(p);
+    const o = trvOpts(p, P, x => x.Player, 3, r); return o && { q: `Which player was picked #${d.ov} overall in the ${d.y} NHL Draft?`, opts: o.map(x => x.Player), ans: p.Player, note: `${p.Player} went #${d.ov} overall (round ${d.rd}) in ${d.y}.`, who: p.Player }; },
+  (P, S, r) => { const four = trvShuffle(P.filter(x => /^\d{4}-\d\d-\d\d$/.test(x["Birth date"] || "")), r).slice(0, 4); if (four.length < 4) return null;
+    const y = four.slice().sort((a, b) => a["Birth date"] < b["Birth date"] ? 1 : -1)[0];
+    return { q: "Who is the youngest of these players?", opts: four.map(x => x.Player), ans: y.Player, note: `${y.Player} was born ${new Date(y["Birth date"] + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.`, who: y.Player }; },
+  (P, S, r) => { const p = trvShuffle(P, r)[0]; if (!p || !POS_NAME[p.Pos]) return null;
+    return { q: `What position does ${p.Player} play?`, opts: ["Center", "Left Wing", "Right Wing", "Defense"], ans: POS_NAME[p.Pos], note: `${p.Player} plays ${POS_NAME[p.Pos]}.`, who: p.Player }; },
+  (P, S, r) => { const divs = [...new Set(S.map(x => x.Division).filter(Boolean))]; const dv = trvShuffle(divs, r)[0]; if (!dv) return null;
+    const rows = S.filter(x => x.Division === dv), lead = rows.find(x => +x["Div rank"] === 1); if (!lead) return null;
+    const o = trvOpts(lead, rows, x => x.Team, 3, r); return o && { q: `Which team is in first place in the ${dv} Division?`, opts: o.map(x => x.Team), ans: lead.Team, note: `The ${lead.Team} lead the ${dv} with ${lead.PTS} points (${lead.W}-${lead.L}-${lead.OTL}).` }; },
+  (P, S, r) => { const lead = S.find(x => +x["League rank"] === 1); if (!lead) return null;
+    const o = trvOpts(lead, S, x => x.Team, 3, r); return o && { q: "Which team has the most points in the NHL right now?", opts: o.map(x => x.Team), ans: lead.Team, note: `The ${lead.Team} lead the league with ${lead.PTS} points.` }; },
+  (P, S, r) => { const four = trvShuffle(P.filter(x => x["+/-"] !== ""), r).slice(0, 4); if (four.length < 4) return null; const top = four.slice().sort((a, b) => b["+/-"] - a["+/-"]);
+    if (+top[0]["+/-"] === +top[1]["+/-"]) return null;
+    return { q: "Which of these players has the best plus/minus this season?", opts: four.map(x => x.Player), ans: top[0].Player, note: `${top[0].Player} is ${pm(top[0]["+/-"])}.`, who: top[0].Player }; }
+];
+function trvDaily(day){
+  const P = trvPlayers(), S = NHLD.standings || [], r = trvRng("daily5|" + day), out = [], used = new Set();
+  for (let pass = 0; pass < 4 && out.length < 5; pass++)
+    for (const g of trvShuffle(TRV_Q.map((g, i) => [g, i]), r)){ if (out.length >= 5) break; if (pass === 0 && used.has(g[1])) continue;
+      const q = g[0](P, S, r); if (q && !out.some(x => x.q === q.q)){ out.push(q); used.add(g[1]); } }
+  return out.length === 5 ? out : null;
+}
+function trvTarget(day, practice){
+  const P = trvPlayers().filter(x => x.Pos && x.GP !== ""); if (!P.length) return null;
+  if (practice) return P.find(x => plainName(x.Player) === practice) || null;
+  return trvShuffle(P.sort((a, b) => a.Player < b.Player ? -1 : 1), trvRng("guess|" + day))[0];
+}
+const trvClues = p => { const d = trvDraft(p), born = /^\d{4}/.test(p["Birth date"] || "") ? p["Birth date"].slice(0, 4) : "";
+  return [["Position", POS_NAME[p.Pos] || p.Pos], ["This season", `${p.GP} GP · ${p.G} G · ${p.A} A · ${p.PTS} PTS`], ["Team", trvTeam(p)], ["Number", p.Number ? "#" + p.Number : "?"],
+    ["Born", [born, p.Birthplace].filter(Boolean).join(" · ") || "?"], ["Drafted", d ? `${d.y} · Round ${d.rd}, #${d.ov} overall` : "Undrafted"]]; };
+function trvShare(text){
+  const done = () => { const b = $("#trvShareBtn"); if (b){ b.textContent = "✓ Copied"; setTimeout(() => b.textContent = "Share score", 1800); } };
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({ text }).catch(() => {});
+  else navigator.clipboard?.writeText(text).then(done, () => prompt("Copy your score:", text));
+}
+const trvURL = () => location.origin + location.pathname.replace(/index\.html$/, "") + "?trivia";
+const trvCardsLink = name => { const c = cardsFor(name); return c.n ? `<a class="trvcards" href="?player=${encodeURIComponent(name)}">See my ${esc(name)} cards (${c.n}) ›</a>` : ""; };
+function triviaPage(){
+  if (!NHLD.loaded) return `<div class="msg">Loading trivia…</div>`;
+  if (trvPlayers().length < 6) return `<div class="msg">Trivia needs the Rink Report stats. Check back soon!</div>`;
+  const tabs = `<div class="trvtabs" role="tablist"><button type="button" role="tab" data-trvmode="daily" aria-selected="${TRV.mode === "daily"}">📅 Daily 5</button><button type="button" role="tab" data-trvmode="guess" aria-selected="${TRV.mode === "guess"}">🕵️ Guess the player</button></div>`;
+  return `<div class="trv">${tabs}<div id="trvBody">${TRV.mode === "daily" ? trvDailyHTML() : trvGuessHTML()}</div><p class="rrnote">New puzzles every day at midnight. Built from the players in my bins and live NHL stats.</p></div>`;
+}
+function trvStreak(key, won){ const st = trvGet(key) || { last: "", n: 0, best: 0 }, day = trvDay();
+  if (won != null && st.last !== day){ const y = new Date(Date.now() - 864e5).toLocaleDateString("en-CA"); st.n = st.last === y ? st.n + 1 : 1; /* days played in a row */ st.best = Math.max(st.best, st.n); st.last = day; trvSet(key, st); }
+  return st; }
+function trvDailyHTML(){
+  const day = trvDay(), Q = trvDaily(day); if (!Q) return `<div class="msg">Not enough stats for today's quiz yet.</div>`;
+  const ans = trvGet("trv:d:" + day) || [], i = ans.length, score = ans.filter((a, k) => a === Q[k].ans).length;
+  const dots = Q.map((q, k) => `<i class="${k < i ? (ans[k] === q.ans ? "ok" : "no") : k === i ? "cur" : ""}"></i>`).join("");
+  if (i >= 5){ const st = trvStreak("trv:ds"), grid = Q.map((q, k) => ans[k] === q.ans ? "🟩" : "🟥").join("");
+    const text = `${BRAND ? BRAND.replace(/_/g, " ") + " " : ""}Daily 5 · ${trvLabel(day)}\n${grid} ${score}/5\n${trvURL()}`;
+    return `<div class="trvcard trvdone"><div class="trvdots">${dots}</div><div class="trvbig">${score}/5</div><p>${["Rough day on the ice.", "Got on the board!", "Not bad!", "Solid game!", "So close to perfect!", "Perfect! Hat trick plus two. 🏒"][score]}</p>
+      <div class="trvstreak"><span><b>${st.n}</b> day${st.n === 1 ? "" : "s"} in a row</span><span><b>${st.best}</b> best</span></div>
+      <button type="button" class="trvbtn" id="trvShareBtn" data-trvshare="${esc(text)}">Share score</button><p class="rrnote">Come back tomorrow for a new quiz.</p>
+      <details class="trvrev"><summary>Review today's answers</summary>${Q.map((q, k) => `<div class="trvr ${ans[k] === q.ans ? "ok" : "no"}"><b>${k + 1}. ${esc(q.q)}</b><span>${ans[k] === q.ans ? "✅" : "❌ " + esc(ans[k]) + " →"} ${esc(q.ans)}</span><small>${esc(q.note)}</small></div>`).join("")}</details></div>`; }
+  const q = Q[i], last = i > 0 ? Q[i - 1] : null, lastOk = last && ans[i - 1] === last.ans;
+  return `<div class="trvcard">${last && TRV.justAnswered ? `<div class="trvfb ${lastOk ? "ok" : "no"}"><b>${lastOk ? "✅ Correct!" : "❌ Not quite: " + esc(last.ans)}</b><span>${esc(last.note)}</span>${last.who ? trvCardsLink(last.who) : ""}</div>` : ""}
+    <div class="trvdots">${dots}</div><div class="trvn">Question ${i + 1} of 5</div><h3 class="trvq">${esc(q.q)}</h3>
+    <div class="trvopts">${q.opts.map(o => `<button type="button" class="trvopt" data-trvans="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`;
+}
+function trvGuessHTML(){
+  const day = trvDay(), prac = TRV.practice, p = trvTarget(day, prac && prac.name); if (!p) return `<div class="msg">No player today.</div>`;
+  const key = "trv:g:" + day, g = prac ? prac.guesses : (trvGet(key) || []), won = g.some(x => plainName(x) === plainName(p.Player)), over = won || g.length >= 6;
+  const clues = trvClues(p), shown = over ? 6 : Math.min(6, g.length + 1), tc = teamColor(trvTeam(p)) || [0, "#2f3a4a", "#0d1117"];
+  const jersey = `<div class="trvjer" style="--c1:${tc[1]};--c2:${tc[2] || "#fff"}"><span>${over || shown >= 4 ? esc(p.Number || "?") : "?"}</span></div>`;
+  const names = [...NHLD.stats.values()].map(r => r.Player).sort();
+  let tail;
+  if (over){ const n = won ? g.length : "X", st = prac ? null : trvStreak("trv:gs");
+    const text = `${BRAND ? BRAND.replace(/_/g, " ") + " " : ""}Guess the Player · ${trvLabel(day)}\n${g.map(x => plainName(x) === plainName(p.Player) ? "🟩" : "🟥").join("")} ${n}/6\n${trvURL()}`;
+    tail = `<div class="trvfb ${won ? "ok" : "no"}"><b>${won ? `✅ Got it in ${g.length}!` : "❌ Out of guesses"}</b><span>It's <b>${esc(p.Player)}</b>, ${esc(POS_NAME[p.Pos] || p.Pos)} for the ${esc(trvTeam(p))}.</span>${trvCardsLink(p.Player)}</div>
+      ${st ? `<div class="trvstreak"><span><b>${st.n}</b> day${st.n === 1 ? "" : "s"} in a row</span><span><b>${st.best}</b> best</span></div><button type="button" class="trvbtn" id="trvShareBtn" data-trvshare="${esc(text)}">Share score</button>` : ""}
+      <button type="button" class="trvbtn ghost" data-trvpractice="1">🎲 Practice round</button>${prac ? "" : `<p class="rrnote">New player tomorrow.</p>`}`; }
+  else tail = `<form class="trvform" data-trvguess="1"><input id="trvIn" list="trvNames" autocomplete="off" placeholder="Type a player's name…" aria-label="Your guess"><button type="submit" class="trvbtn">Guess</button></form>
+    <datalist id="trvNames">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist><div class="trvn">Guess ${g.length + 1} of 6. Each miss shows another clue.</div>`;
+  return `<div class="trvcard">${prac ? `<div class="trvn">🎲 Practice round</div>` : ""}<div class="trvgp">${jersey}<div class="trvclues">${clues.map(([k, v], i) => `<div class="${i < shown ? "" : "lock"}"><span>${k}</span><b>${i < shown ? esc(v) : "🔒"}</b></div>`).join("")}</div></div>
+    ${g.length ? `<div class="trvgl">${g.map(x => `<span class="${plainName(x) === plainName(p.Player) ? "ok" : "no"}">${plainName(x) === plainName(p.Player) ? "✅" : "❌"} ${esc(x)}</span>`).join("")}</div>` : ""}${tail}</div>`;
+}
+function trvRedraw(focus){ const b = $("#trvBody"); if (!b) return; b.innerHTML = TRV.mode === "daily" ? trvDailyHTML() : trvGuessHTML(); document.querySelectorAll("[data-trvmode]").forEach(x => x.setAttribute("aria-selected", x.dataset.trvmode === TRV.mode)); if (focus) $("#trvIn")?.focus(); }
+$("#out").addEventListener("click", e => {
+  const m = e.target.closest("[data-trvmode]"); if (m){ TRV.mode = m.dataset.trvmode; TRV.justAnswered = false; trvRedraw(); return; }
+  const a = e.target.closest("[data-trvans]"); if (a){ const day = trvDay(), ans = trvGet("trv:d:" + day) || [], Q = trvDaily(day); if (!Q || ans.length >= 5) return;
+    ans.push(a.dataset.trvans); trvSet("trv:d:" + day, ans); if (ans.length === 5) trvStreak("trv:ds", ans.filter((x, k) => x === Q[k].ans).length >= 3); TRV.justAnswered = true; trvRedraw(); return; }
+  const sh = e.target.closest("[data-trvshare]"); if (sh){ trvShare(sh.dataset.trvshare); return; }
+  if (e.target.closest("[data-trvpractice]")){ const P = trvPlayers(), today = trvTarget(trvDay()); const pool = P.filter(x => x !== today && (!TRV.practice || plainName(x.Player) !== TRV.practice.name));
+    const pick = pool[Math.floor(Math.random() * pool.length)]; if (pick){ TRV.practice = { name: plainName(pick.Player), guesses: [] }; trvRedraw(true); } }
+});
+$("#out").addEventListener("submit", e => {
+  if (!e.target.closest("[data-trvguess]")) return; e.preventDefault();
+  const v = $("#trvIn").value.trim(); if (!v) return;
+  const hit = [...NHLD.stats.values()].find(r => plainName(r.Player) === plainName(v));
+  if (!hit){ $("#trvIn").setCustomValidity("Pick a player from the list"); $("#trvIn").reportValidity(); setTimeout(() => $("#trvIn")?.setCustomValidity(""), 1500); return; }
+  const day = trvDay(), p = trvTarget(day, TRV.practice && TRV.practice.name);
+  if (TRV.practice){ if (!TRV.practice.guesses.some(x => plainName(x) === plainName(hit.Player))) TRV.practice.guesses.push(hit.Player); }
+  else { const g = trvGet("trv:g:" + day) || []; if (g.some(x => plainName(x) === plainName(hit.Player))) { $("#trvIn").value = ""; return; }
+    g.push(hit.Player); trvSet("trv:g:" + day, g); const won = plainName(hit.Player) === plainName(p.Player); if (won || g.length >= 6) trvStreak("trv:gs", won); }
+  trvRedraw(true);
+});
+
 function otherPage(){
   const C = colIx(); window.__deck = [];
   const kind = r => String(r.Type || "").trim().toLowerCase();
@@ -1164,9 +1319,10 @@ function otherPage(){
       const desc = C.T >= 0 ? String(it[C.T] || "").trim() : "";
       return `<article class="ocard bitem" data-ix="${d.ix}">${d.pic || `<div class="onopic">${esc(label.slice(0, 1))}</div>`}<div class="obody"><b>${esc(d.title)}</b>${d.meta.length ? `<small>${esc(d.meta.join(" · "))}</small>` : ""}${desc ? `<p>${esc(desc)}</p>` : ""}
         <div class="orow"><strong>${esc(d.price || (d.each != null ? money(d.each) : "Ask"))}</strong>${d.addBtn}</div></div></article>`; }).join("")}</div></section>`; }).join("");
-  const empty = !shop && !linkBtns && !vidHTML && !phHTML;
+  const trv = TRIVIA && trvPlayers().length >= 6 ? `<a class="trvtile" href="?trivia"><span class="ti">🏒</span><span><b>${esc(TRIVIA)}</b><small>Daily 5-question quiz + Guess the player. New every day.</small></span><em>Play ›</em></a>` : "";
+  const empty = !shop && !linkBtns && !vidHTML && !phHTML && !trv;
   return empty ? `<div class="msg">${LINKS.loaded ? "Nothing here yet. Check back soon!" : "Loading…"}</div>`
-    : `${linkBtns ? `<section class="osec"><h2>Find me</h2><div class="olinks">${linkBtns}${CONTACT_EMAIL ? `<a class="olink" href="mailto:${esc(CONTACT_EMAIL)}"><span class="oic">✉️</span><span><b>Email</b><small>${esc(CONTACT_EMAIL)}</small></span><span class="oar">↗</span></a>` : ""}</div></section>` : ""}
+    : `${trv}${linkBtns ? `<section class="osec"><h2>Find me</h2><div class="olinks">${linkBtns}${CONTACT_EMAIL ? `<a class="olink" href="mailto:${esc(CONTACT_EMAIL)}"><span class="oic">✉️</span><span><b>Email</b><small>${esc(CONTACT_EMAIL)}</small></span><span class="oar">↗</span></a>` : ""}</div></section>` : ""}
       ${shop}
       ${vidHTML ? `<section class="osec"><h2>Videos</h2><div class="ovids">${vidHTML}</div></section>` : ""}
       ${phHTML ? `<section class="osec"><h2>Photos</h2><div class="ophs">${phHTML}</div></section>` : ""}
@@ -1327,6 +1483,14 @@ function render(){
     $("#out").innerHTML = (sb || bc ? `<div class="pwrap${sb && bc ? " two" : ""}">${sb}${bc}</div>` : "") + (!all.length ? `<div class="msg">No cards for “${esc(who)}” right now. <a href="?all">See all cards</a></div>`
       : !entries.length ? `<div class="msg">Nothing matches.</div>`
       : isStar(name) ? showcase(entries, name) : browse(entries, { key: "player:" + low, showBin: true }));
+    return;
+  }
+  if (params.has("trivia") && TRIVIA){
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
+    if (OTHER_PAGE){ const cr = $("#crumb"); cr.href = "?other"; cr.innerHTML = "&larr; " + esc(OTHER_PAGE); }
+    $("#title").textContent = TRIVIA; $("#sub").textContent = "A new quiz and a new mystery player every day.";
+    document.title = TRIVIA + (BRAND ? " — " + BRAND : "");
+    if (!$("#trvBody")) $("#out").innerHTML = triviaPage();
     return;
   }
   if (params.has("other") && OTHER_PAGE){
@@ -1765,6 +1929,7 @@ function seo(){
   } else if (p.has("all")){ list = all; title = `All Cards (${all.length})${tail}`; desc = `Every card in stock${from(all)}, searchable by player, team and set.${ship}`; canon = "?all"; }
   else if (p.has("stars") && STARS_PAGE){ const sl = starList(); list = sl.flatMap(x => x.all.map(y => ({ it: y.it, b: { name: y.bin } }))); title = `${STARS_PAGE}: ${sl.map(x => x.n).slice(0, 4).join(", ")} Cards${tail}`; if (title.length > 70) title = `${STARS_PAGE} Cards for Sale${tail}`; desc = `Showcase cards for ${sl.map(x => x.n).join(", ")}, with season stats.${ship}`; canon = "?stars"; }
   else if (p.has("stats")){ title = `${RINK_REPORT}: NHL Stats, Scores & Standings${tail}`; desc = `Season stats for the players in the bins, plus NHL scores and standings, updated every hour.`; canon = "?stats"; }
+  else if (p.has("trivia") && TRIVIA){ title = `${TRIVIA}: Daily NHL Quiz & Guess the Player${tail}`; desc = "A new 5-question NHL quiz and a mystery player to guess every day, built from live stats."; canon = "?trivia"; }
   else if (p.has("other")){ list = merch.flatMap(b => b.items.filter(inStock).map(it => ({ it, b }))); title = `${OTHER_PAGE}: Merch, Prints & Links${tail}`; desc = `Merch, prints and more${from(list)}, plus links and videos.`; canon = "?other"; }
   else if (!location.search){ const n = all.length;
     desc = `${n} cards in stock${from(all)}. Every bin and what's in it.${ship} ${ABOUT ? String(ABOUT).slice(0, 80) : ""}`.trim(); canon = ""; }
