@@ -1,0 +1,30 @@
+# Every hour: write the inventory into index.html as plain HTML (for Google and AI search) and refresh sitemap.xml.
+# Commits only when something changed. Run it by hand from the Actions tab: "Pre-render inventory" > Run workflow.
+name: Pre-render inventory
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: prerender
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pre-render
+        run: python3 build/prerender.py
+      - name: Commit if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- index.html sitemap.xml; then echo "No changes"; exit 0; fi
+          git config user.name "prerender bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sitemap.xml
+          git commit -m "Pre-render inventory"
+          git push
+          # pushes made by this workflow don't start a Pages build on their own, so ask for one
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

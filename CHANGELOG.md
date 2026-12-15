@@ -10,6 +10,13 @@
   show schedule + table photos, pull/new-adds videos (YouTube Shorts), a want-list service, supplies
   (sleeves/toploaders/team bags), a graded-cards section. Separate merch shipping for jerseys/big prints (asked, not decided).
 
+## v8.12 — December 15, 2026
+
+- **Search engines and AI search can read the site without JavaScript.**
+  - **Title and heading:** the title is "No Breakers – Hockey Card Singles, No Breaks" and the home heading is "No Breakers". There's a new `SITE_NAME` setting for page titles (the logo still says No_Breakers).
+  - **"Why No Breakers?" section** on the home page: what group breaks are, getting skunked, why singles, an About paragraph (Michigan, shipping) and a FAQ, with matching Store and FAQ data for Google.
+  - **Hourly pre-render:** a GitHub Action writes the whole inventory into index.html as plain HTML and rebuilds sitemap.xml automatically.
+
 ## v8.11 — December 15, 2026
 
 - **Rink Report tabs:** Report · 🏆 Ultimate Team · 🔮 Matchup Predictor.

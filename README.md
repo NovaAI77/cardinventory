@@ -1,4 +1,4 @@
-# Card Bin Inventory — v8.11
+# Card Bin Inventory — v8.12
 
 *Released December 13, 2026. See `CHANGELOG.md` for what's new.*
 
@@ -309,6 +309,13 @@ In the scanner app, go to **Sell / Edit → 📊 Reports**, pick one, then tap *
 The reports are only in the scanner app, behind your password. They're never on the public site.
 
 ## 6f6. Google (search engines)
+
+**Readable without JavaScript (v8.12):** search engines and AI search see real text, not just "Loading inventory…".
+- **The page title and heading** use the shop name in plain words: `SITE_NAME` ("No Breakers"), `HOME_PAGE_TITLE` and `HOME_TITLE`. `BRAND` is only the logo.
+- **"Why No Breakers?"** is a section on the home page. It explains what a break is, what getting skunked means, and why singles avoid it, then gives an About paragraph (Michigan, shipping) and a FAQ. It's plain HTML near the top of `<main>` in index.html, so edit it freely. If you change the facts, change the matching FAQ answers in the `ld-faq` script in `<head>` too.
+- **Shop details for Google** (name, Michigan, email, Instagram) are in the `ld-shop` script in `<head>`.
+- **Pre-rendered inventory:** every hour, a GitHub Action (`.github/workflows/prerender.yml`, running `build/prerender.py`) reads your sheet and writes the list of bins and cards into index.html as plain HTML, between the `PRERENDER` markers. It also rebuilds **sitemap.xml**, so you no longer need the scanner's sitemap tool. It commits only when something changed. To run it now: **Actions → Pre-render inventory → Run workflow**.
+
 
 **Built in:**
 - Every page sets its own title and description, e.g. "Lane Hutson Cards for Sale — Young Guns, Sizzle Reel | Your_Name" / "12 Lane Hutson cards in stock from $3: …".
