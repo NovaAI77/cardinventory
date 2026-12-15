@@ -15,7 +15,11 @@
 - **Current league on player stat boxes:** a pill next to the season label.
   - It shows **NHL**, the league and team for players in the minors, juniors or Europe (e.g. "AHL · Rockford IceHogs"), or **🏁 Retired**.
   - The script adds a `League` column to the Stats tab.
-  - Before the script is updated, NHL and Retired still show, worked out from the Active and Team columns.
+  - Before the script is updated, NHL still shows, worked out from the Team column.
+  - **Fix:** players who left for the KHL or Europe were shown as Retired, because NHL.com marks them "not active". The latest season now decides:
+    - Playing somewhere this season: that league and team.
+    - Last season only: "Last: league · team (season)".
+    - Nothing for more than a season: Retired.
 
 ## v8.8 — December 15, 2026
 

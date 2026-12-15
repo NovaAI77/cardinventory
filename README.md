@@ -378,7 +378,8 @@ No NHL logos or player photos are used. The feed is unofficial, so if the NHL ch
 
 **Current league:** the stat box on player pages shows where the player is now.
 - **NHL**, or the league and team for players in the minors, juniors or Europe (e.g. "AHL · Rockford IceHogs", "OHL · Saginaw Spirit").
-- **🏁 Retired** for players who are no longer active.
+- **Last: league · team (season)** when the player's latest listed season was last year and nothing is listed yet for this one.
+- **🏁 Retired** only when he hasn't played anywhere for more than a season. NHL.com marks anyone without an NHL contract "not active", so a player in the KHL shows as "KHL · Dinamo Minsk", not retired.
 - It comes from the Stats tab's `League` column, which the hourly update fills in.
 ## Settings in one place
 

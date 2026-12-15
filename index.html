@@ -1052,9 +1052,9 @@ function seasonLine(name){
 }
 // Stat box on a player's page
 // "NHL", "AHL · Rockford IceHogs", "Retired"… (League column; older sheets fall back to Active/Team)
-const leagueOf = r => String(r.League || "").trim() || (r.Active === "no" ? "Retired" : r.Active === "yes" && r.Team ? "NHL" : "");
-const leaguePill = r => { const l = leagueOf(r); if (!l) return ""; const k = /^retired$/i.test(l) ? "ret" : /^nhl$/i.test(l) ? "nhl" : "minor";
-  return `<span class="lgpill ${k}" title="${k === "ret" ? "Retired" : "Current league"}">${k === "ret" ? "🏁 Retired" : k === "nhl" ? "NHL" : esc(l)}</span>`; };
+const leagueOf = r => String(r.League || "").trim() || (r.Active === "yes" && r.Team ? "NHL" : "");   // "not active" alone isn't "retired" (KHL, Europe…), so wait for the League column
+const leaguePill = r => { const l = leagueOf(r); if (!l) return ""; const k = /^retired$/i.test(l) ? "ret" : /^nhl$/i.test(l) ? "nhl" : /^last:/i.test(l) ? "ret" : "minor";
+  return `<span class="lgpill ${k}" title="${/^retired$/i.test(l) ? "Retired" : /^last:/i.test(l) ? "Last team listed on NHL.com" : "Current league"}">${/^retired$/i.test(l) ? "🏁 Retired" : k === "ret" ? esc(l) : k === "nhl" ? "NHL" : esc(l)}</span>`; };
 function statBox(name){
   const r = nstat(name); if (!r) return "";
   const g = r.Pos === "G", cur = isCur(r);
