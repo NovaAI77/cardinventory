@@ -1115,7 +1115,7 @@ function parseCSV(t){
   }
   rows.at(-1).push(f); return rows;
 }
-// Ice Battles: these go to the game's own tabs (Battle Deck / Prizes), not your inventory. Needs the v8.13 script.
+// MVP Battles: these go to the game's own tabs (Battle Deck / Prizes), not your inventory. Needs the v8.13 script.
 const GAME_BINS = ["Battle Deck", "Prizes · base", "Prizes · good", "Prizes · hit"];
 async function fetchSheet(){
   const t = await (await fetch(SHEET_CSV_URL + "&t=" + Date.now(), { cache: "no-store" })).text();
