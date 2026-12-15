@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.6 (December 14, 2026) -->
+<!-- Card Bin Inventory v8.7 (December 14, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -70,6 +70,7 @@ const RINK_REPORT = "Rink Report";   // NHL stats page + stat boxes on player pa
    Stars without one get an automatic header: their priciest card photo, blurred and tinted in team colours.
    Use images you have the rights to (your own photos or art), not NHL/news photos. */
 const STAR_HEADERS = { "Connor Bedard": "headers/bedard.jpg", "Lane Hutson": "headers/hutson.jpg", "Macklin Celebrini": "headers/celebrini.jpg", "Matthew Schaefer": "headers/shaf.jpg", "Connor McDavid": "headers/mcdavid.jpg" };
+const SHOWCASE_JERSEY = true;   // showcase pages get a jersey-fabric background in the player's team colours (two halves sewn together). false = plain page.
 const STARS_PAGE = "SuperStars";   // home tile + list page (?stars) of your showcase stars with their season stats. "" hides it.
 const STARS = ["Macklin Celebrini", "Cole Caufield", "Sidney Crosby", "Emmitt Finnie", "Lane Hutson", "Connor Bedard", "Matthew Schaefer", "Connor McDavid"];
 /* Your handle / shop name, shown as a logo on every page and on the QR labels. Leave empty for none.
@@ -149,6 +150,17 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 a.add{display:inline-flex;align-items:center;text-decoration:none}.add.view{background:var(--blue2);color:#fff}
 .held{font:600 13px Alfa Slab One,Barlow,sans-serif;padding:4px 12px;border-radius:99px;background:#fff1bf;color:#6b5200;white-space:nowrap}
 .add:disabled{opacity:.45;cursor:default}
+body.jersey{background:var(--j1)}
+.jbg{display:none}
+body.jersey .jbg{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--j1)}
+.jbg .half{position:absolute;left:50%;top:-150vh;margin-top:50vh;width:200vmax;height:400vh;background:var(--j2);transform-origin:0 50%;transform:rotate(20deg)}
+.jbg .seam{position:absolute;left:calc(50% - 10px);top:-150vh;margin-top:50vh;width:20px;height:400vh;transform:rotate(20deg);background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.12) 28%,rgba(255,255,255,.14) 50%,rgba(0,0,0,.12) 72%,rgba(0,0,0,.5));box-shadow:-8px 0 12px -6px rgba(0,0,0,.55),8px 0 12px -6px rgba(0,0,0,.55)}
+.jbg .st{position:absolute;top:-150vh;margin-top:50vh;height:400vh;width:0;border-left:2.5px dashed rgba(255,255,255,.8);transform:rotate(20deg);filter:drop-shadow(1px 1px 0 rgba(0,0,0,.45))}
+.jbg .st.l{left:calc(50% - 20px)}.jbg .st.r{left:calc(50% + 18px)}
+.jbg .fold{position:absolute;inset:0;mix-blend-mode:overlay;background:radial-gradient(ellipse 26% 14% at 28% 82%,rgba(255,255,255,.35),transparent 70%),radial-gradient(ellipse 22% 12% at 72% 18%,rgba(255,255,255,.30),transparent 70%),linear-gradient(72deg,transparent 0 58%,rgba(0,0,0,.45) 62%,rgba(255,255,255,.40) 67%,rgba(0,0,0,.55) 73%,transparent 79%),linear-gradient(104deg,rgba(0,0,0,.35) 0%,rgba(255,255,255,.50) 6%,rgba(0,0,0,.65) 14%,rgba(0,0,0,.15) 18%,rgba(255,255,255,.42) 25%,rgba(0,0,0,.60) 33%,rgba(255,255,255,.15) 37%,rgba(255,255,255,.48) 44%,rgba(0,0,0,.65) 53%,rgba(0,0,0,.2) 57%,rgba(255,255,255,.45) 65%,rgba(0,0,0,.62) 74%,rgba(255,255,255,.10) 78%,rgba(255,255,255,.40) 86%,rgba(0,0,0,.55) 95%,rgba(0,0,0,.3))}
+.jbg .fold2{position:absolute;inset:0;mix-blend-mode:multiply;background:linear-gradient(104deg,transparent 12.5%,rgba(0,0,0,.35) 14%,transparent 16%,transparent 31.5%,rgba(0,0,0,.32) 33%,transparent 35%,transparent 51.5%,rgba(0,0,0,.36) 53%,transparent 55%,transparent 72.5%,rgba(0,0,0,.34) 74%,transparent 76%),radial-gradient(ellipse 30% 40% at 15% 95%,rgba(0,0,0,.35),transparent 70%),radial-gradient(ellipse 30% 35% at 92% 8%,rgba(0,0,0,.30),transparent 70%)}
+.jbg .tex{position:absolute;inset:0;background:radial-gradient(circle at 1.5px 1.5px,rgba(0,0,0,.28) 0 1.1px,transparent 1.5px) 0 0/5px 5px,radial-gradient(circle at 1.5px 1.5px,rgba(0,0,0,.20) 0 1.1px,transparent 1.5px) 2.5px 2.5px/5px 5px,repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,rgba(0,0,0,.06) 0 1px,transparent 1px 3px),radial-gradient(60% 45% at 20% 30%,rgba(255,255,255,.10),transparent 70%),radial-gradient(50% 60% at 80% 75%,rgba(0,0,0,.28),transparent 70%)}
+body.jersey .shead{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}body.jersey .shead span{color:#e3e8ee}body.jersey #foot{color:rgba(255,255,255,.75)}
 .cartnote a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 .cartnote{white-space:pre-line;max-width:1260px;margin:14px auto 16px;padding:12px 16px;border-radius:12px;background:#fff7d6;border:1.5px solid #f2d36b;color:#5b4500;font-weight:600;text-align:center}
 @media(max-width:1300px){.cartnote{margin:14px 20px 0}}
@@ -1213,9 +1225,19 @@ function starHeader(name, all, team){
   const light = c => { const m = String(c || "").match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i); return m ? (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255 > .7 : false; };
   h.style.setProperty("--t1", tc ? tc[1] : "#2f3a4a"); h.style.setProperty("--t2", tc && tc[2] && !light(tc[2]) ? tc[2] : "#0d1117");   // keep the white title readable
 }
+/* Jersey background for showcase pages: team colour 1 | stitched seam | team colour 2, with mesh weave and cloth folds */
+function starJersey(team){
+  const on = !!(SHOWCASE_JERSEY && team), b = document.body;
+  b.classList.toggle("jersey", on);
+  if (!on) return;
+  if (!$(".jbg")){ const j = document.createElement("div"); j.className = "jbg"; j.setAttribute("aria-hidden", "true");
+    j.innerHTML = '<div class="half"></div><div class="seam"></div><div class="st l"></div><div class="st r"></div><div class="fold"></div><div class="fold2"></div><div class="tex"></div>'; b.prepend(j); }
+  const tc = teamColor(team), light = c => { const m = String(c || "").match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i); return m ? (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255 > .7 : false; };
+  b.style.setProperty("--j1", tc ? tc[1] : "#2f3a4a"); b.style.setProperty("--j2", tc && tc[2] && !light(tc[2]) ? tc[2] : "#0d1117");
+}
 function render(){
   const q = $("#q").value.trim().toLowerCase(), binName = params.get("bin"), ws = words(q);
-  starHeader(null);
+  starHeader(null); starJersey(null);
   { const cr = $("#crumb"); cr.href = "./"; cr.innerHTML = "&larr; All bins"; }
   if (STARS_PAGE && (params.has("stars") || (params.get("tier") !== null && params.get("bin") === null && isStarTier(params.get("tier"))))){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
@@ -1299,7 +1321,7 @@ function render(){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
     $("#title").textContent = name; $("#sub").textContent = all.length ? [teams.join(" · "), `${n} card${n === 1 ? "" : "s"} in ${nb} bin${nb === 1 ? "" : "s"}`].filter(Boolean).join(" — ") : "";
     document.title = name + (BRAND ? " — " + BRAND : ""); stats(n);
-    if (all.length && isStar(name)){ starHeader(name, all, teams[0]); if (STARS_PAGE){ const cr = $("#crumb"); cr.href = "?stars"; cr.innerHTML = "&larr; " + esc(STARS_PAGE); } }
+    if (all.length && isStar(name)){ starHeader(name, all, teams[0]); starJersey(teams[0]); if (STARS_PAGE){ const cr = $("#crumb"); cr.href = "?stars"; cr.innerHTML = "&larr; " + esc(STARS_PAGE); } }
     $("#q").placeholder = `Filter ${name}'s cards…`;
     const sb = all.length && RINK_REPORT ? statBox(name) : "", bc = all.length && RINK_REPORT ? bioCard(name) : "";
     $("#out").innerHTML = (sb || bc ? `<div class="pwrap${sb && bc ? " two" : ""}">${sb}${bc}</div>` : "") + (!all.length ? `<div class="msg">No cards for “${esc(who)}” right now. <a href="?all">See all cards</a></div>`
