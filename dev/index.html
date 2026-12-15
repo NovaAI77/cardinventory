@@ -1484,8 +1484,8 @@ function tabRows(csv, need){
 async function loadNHL(){
   if (!RINK_REPORT || !SHEET_CSV_URL) { NHLD.loaded = true; return; }
   const get = async (name, need) => { try { const r = await fetch(tabURL(name), { cache: "no-store" }); return r.ok ? tabRows(await r.text(), need) : []; } catch { return []; } };
-  const [st, sd, sc, nw, tm] = await Promise.all([get("Stats", ["Player", "NHL ID", "PTS"]), get("Standings", ["Abbr", "PTS"]), get("Scores", ["Away", "Home", "State"]), get("News", ["Headline"]), get("Teams", ["Abbr", "Skaters"])]);
-  NHLD.teams = tm;
+  const [st, sd, sc, nw, tm, bd] = await Promise.all([get("Stats", ["Player", "NHL ID", "PTS"]), get("Standings", ["Abbr", "PTS"]), get("Scores", ["Away", "Home", "State"]), get("News", ["Headline"]), get("Teams", ["Abbr", "Skaters"]), ICE_BATTLES ? get("Battle Deck", ["Player"]) : []]);
+  NHLD.teams = tm; NHLD.deck = bd.filter(r => r.Player);
   st.forEach(r => { try { r.l5 = r["Last 5"] ? JSON.parse(r["Last 5"]) : []; } catch { r.l5 = []; } if (/^\d+$/.test(r["NHL ID"]) && r.Updated) NHLD.stats.set(plainName(r.Player), r); });
   NHLD.standings = sd; NHLD.scores = sc;
   NHLD.news = nw.filter(r => r.Headline).map((r, i) => ({ ...r, i, t: Date.parse(r.Date) || 0 })).sort((a, b) => b.t - a.t || b.i - a.i);
@@ -1984,10 +1984,19 @@ const ibDevice = () => { try { let d = localStorage.getItem("ib_dev"); if (!d){ 
 const ibSaved = () => { try { const s = JSON.parse(localStorage.getItem("ib_prize") || "null"); return s && s.day === ibDay() ? s : null; } catch { return null; } };
 const ibSave = p => { try { localStorage.setItem("ib_prize", JSON.stringify({ ...p, day: ibDay() })); } catch {} };
 const IB_STATS = [["PTS", "Points"], ["G", "Goals"], ["A", "Assists"], ["OVR", "Overall"]];
-// One card per player (skaters with NHL stats), from the "Battle…" bin(s), or from every bin until there is one
+// One card per player (skaters with NHL stats), from the "Battle Deck" tab; until it has cards, from the "Battle…" bin(s) or every bin
 function ibDeck(){
-  const C = colIx(); if (C.P < 0) return [];
   const by = new Map();
+  if ((NHLD.deck || []).length) {
+    NHLD.deck.forEach(it => {
+      const name = it.Player, r = nstat(name); if (!r || !r.Pos || r.Pos === "G") return;
+      const k = plainName(name), photo = String(it.Photo || "").split(/\s+/)[0], have = by.get(k); if (have && (have.photo || !photo)) return;
+      by.set(k, { name: r.Player || name, r, photo, meta: [it.Year, it.Set, it["Card #"] && "#" + it["Card #"]].filter(Boolean).join(" · "),
+        team: r["Team name"] || abbrTeam(r.Team) || it.Team || "", ovr: utRating(r) });
+    });
+    return [...by.values()];
+  }
+  const C = colIx(); if (C.P < 0) return [];
   const src = battleBins.some(b => b.items.length) ? battleBins : bins.concat(winners);   // the Battle Deck bin(s); until there is one, every card
   src.filter(b => !isEbay(b.name)).forEach(b => b.items.forEach(it => {
     const name = String(it[C.P] || "").trim(), r = name && nstat(name); if (!r || !r.Pos || r.Pos === "G") return;
