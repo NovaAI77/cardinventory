@@ -2021,7 +2021,7 @@ function ibDeck(){
   if ((NHLD.deck || []).length) {
     NHLD.deck.forEach(it => {
       const name = it.Player, r = nstat(name); if (!r || !r.Pos || r.Pos === "G") return;
-      const k = plainName(name), photo = String(it.Photo || "").split(/\s+/)[0], have = by.get(k); if (have && (have.photo || !photo)) return;
+      const k = plainName(name), photo = String(it.Face || it.Photo || "").split(/\s+/)[0], have = by.get(k);   // a headshot (Face) from the scanner wins if (have && (have.photo || !photo)) return;
       by.set(k, { name: r.Player || name, r, photo, meta: [it.Year, it.Set, it["Card #"] && "#" + it["Card #"]].filter(Boolean).join(" · "),
         team: r["Team name"] || abbrTeam(r.Team) || it.Team || "", ovr: utRating(r) });
     });

@@ -109,6 +109,8 @@ input.filled{border-color:var(--blue)}
 .res .q{font-weight:600;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:10px;font-weight:600;color:#fff;background:var(--ok);z-index:20;max-width:90vw;text-align:center}
 .toast.err{background:var(--red)}
+.facepv{display:inline-flex;align-items:center;gap:8px;margin-left:6px;vertical-align:middle}.facepv img{width:40px;height:56px;object-fit:cover;border-radius:6px;border:2px solid var(--line)}.facepv button{border:0;background:none;color:var(--red);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.bface{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:6px}.bfacepv{width:34px;height:48px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-left:4px}
 .bpr2{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}.bnote{color:var(--mute);font-size:13px;margin-top:-6px}
 .opt{font-weight:400;color:var(--mute);font-size:13px}
 .fboth{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:100%;margin-bottom:8px;font-weight:700}.fboth small{font-weight:400;font-size:12px;color:var(--mute)}.fswap{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;margin-left:6px;min-height:0}
@@ -193,6 +195,7 @@ input.filled{border-color:var(--blue)}
   <label class="btn upall" for="camAll">📁 Upload photos <small>pick up to 4: front, back, then extras</small></label>
   <input id="camAll" type="file" accept="image/*" multiple class="hide">
   <div class="auto"><span>Auto-add when sure<small>Saves on its own when the AI has high confidence</small></span><input type="checkbox" class="switch" id="autoAdd" aria-label="Auto-add when sure"></div>
+  <div class="auto hide" id="faceRow"><span>Crop to the player's face<small>Battle Deck only: saves a headshot for MVP Battles</small></span><input type="checkbox" class="switch" id="faceOn" aria-label="Crop to the player's face"></div>
   <div class="auto"><span>Look up eBay price<small>Median of current Buy It Now listings, filled into Price</small></span><input type="checkbox" class="switch" id="ebayOn" aria-label="Look up eBay price"></div>
   <div class="status" id="status"></div>
   <div class="count hide" id="countBox"><span id="countText">Adding in 3…</span><button class="btn" type="button" id="countStop">Stop</button></div>
@@ -227,7 +230,7 @@ input.filled{border-color:var(--blue)}
 <main id="batchView" class="hide">
   <p class="bhelp">Add a whole stack of scanned cards at once. Pick the scanner's pictures; fronts and backs are paired by name (<code>_b</code> = back, Epson FastFoto style). The AI reads each card, you check the list, then save them all.</p>
   <div class="bset">
-    <div class="bpr2"><div><label for="bBin">Bin for these cards</label><input id="bBin" list="binList" placeholder="A1 - $3"></div>
+    <div class="bpr2"><div><label for="bBin">Bin for these cards</label><input id="bBin" list="binList" placeholder="A1 - $3"><label class="bface hide" id="bFaceRow"><input type="checkbox" id="bFaceOn"> Crop to the player's face (MVP Battles headshot)</label></div>
       <div><label for="bPrice">Price for all</label><input id="bPrice" inputmode="decimal" placeholder="$ optional"></div></div>
     <small class="bnote">The price for all goes on every card that doesn't have its own price. Type a price on a card to override it.</small>
     <div class="bpick">
@@ -546,8 +549,10 @@ async function identify(){
   const me = ++run; stopCount();
   $("status").innerHTML = `<span class="spin"></span> Identifying card…`;
   try {
-    const j = await call({ action: "identify", images: imgs });
+    const face = faceWanted(); faceShot = "";
+    const j = await call({ action: "identify", images: imgs, face });
     if (me !== run) return;
+    if (face && j.face) faceShot = await cropFace(imgs[0], j.face);
     for (const k of ["Year","Set","Player","Team","Card #","Notes"]){
       const v = (j.card && j.card[k]) || "";
       if (v || k !== "Notes"){ $(k).value = v; $(k).classList.toggle("filled", !!v); }
@@ -557,7 +562,8 @@ async function identify(){
       if (me === run && !$("Video").value.trim()) toast("Couldn't read the QR code. Take a closer, straight-on photo of the back (out of the toploader if it glares), or paste the link.", true);
     });
     const c = j.confidence || "";
-    $("status").innerHTML = `${c ? `<span class="conf ${esc(c)}">${esc(c)} confidence</span>` : ""} <span>${c === "high" && $("autoAdd").checked && $("Bin").value.trim() ? "" : "Check the fields, then add." + (!photos[1] && c !== "high" && !deckMode() ? " A back photo can help." : "")}</span>`;
+    $("status").innerHTML = `${c ? `<span class="conf ${esc(c)}">${esc(c)} confidence</span>` : ""} <span>${c === "high" && $("autoAdd").checked && $("Bin").value.trim() ? "" : "Check the fields, then add." + (!photos[1] && c !== "high" && !deckMode() ? " A back photo can help." : "")}</span>${face ? `<span class="facepv" id="facePv"></span>${j.face ? "" : " <span>No face found.</span>"}` : ""}`;
+    showFace();
     if ($("ebayOn").checked) await lookupPrice(me);
     if (me !== run) return;
     if (c === "high" && $("autoAdd").checked){
@@ -693,7 +699,7 @@ $("camAll").addEventListener("change", async e => {
   if (front) identify();
 });
 function resetPhotos(){
-  run++; photoSet++; vidJobs = []; stopCount();
+  run++; photoSet++; vidJobs = []; stopCount(); faceShot = "";
   [0, 1, 2, 3].forEach(clearShot);
   $("status").innerHTML = "";
 }
@@ -709,10 +715,27 @@ $("Bin").value = store.get("bin");
 // MVP Battles game cards (Battle Deck bin) only need the front: the game just needs the player's name
 const isGameDeck = b => /^battle/i.test(String(b || "").trim());
 const deckMode = () => isGameDeck($("Bin").value);
-const deckShots = () => $("shot1").classList.toggle("hide", deckMode());
+const deckShots = () => { $("shot1").classList.toggle("hide", deckMode()); $("faceRow").classList.toggle("hide", !deckMode()); };
+$("faceOn").checked = store.get("face") === "1"; $("faceOn").onchange = () => store.set("face", $("faceOn").checked ? "1" : "");
+const faceWanted = () => deckMode() && $("faceOn").checked;
+const bFaceWanted = () => isGameDeck($("bBin").value) && $("bFaceOn").checked;
+let faceShot = "";   // the headshot (JPEG data URL) for this card, if any
+// Crop a headshot from the photo the AI saw: its face box, padded for hair and shoulders, in the 5:7 shape of the game's card window
+function cropFace(dataUrl, b){
+  return new Promise(ok => { const im = new Image();
+    im.onload = () => { const W = im.naturalWidth, H = im.naturalHeight;
+      let h = b.h * H * 1.9, w = h * 5 / 7; if (w < b.w * W * 1.6){ w = b.w * W * 1.6; h = w * 7 / 5; }
+      w = Math.min(w, W); h = Math.min(h, H);
+      const x = Math.max(0, Math.min(W - w, (b.x + b.w / 2) * W - w / 2)), y = Math.max(0, Math.min(H - h, (b.y + b.h / 2) * H - h * 0.42));
+      const c = document.createElement("canvas"); c.width = 400; c.height = 560; const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+      g.drawImage(im, x, y, w, h, 0, 0, 400, 560); ok(c.toDataURL("image/jpeg", 0.88)); };
+    im.onerror = () => ok(""); im.src = dataUrl; });
+}
+function showFace(){ const el = $("facePv"); if (!el) return; el.innerHTML = faceShot ? `<img alt="Headshot" src="${faceShot}"><button type="button" id="faceDrop">✕ No face</button>` : ""; }
 $("Bin").addEventListener("change", deckShots); $("Bin").addEventListener("blur", () => setTimeout(deckShots));
 deckShots();
 
+document.addEventListener("click", e => { if (e.target.id === "faceDrop"){ faceShot = ""; showFace(); toast("No headshot for this card"); } });
 let saving = false;
 async function save(){
   if (saving) return;
@@ -723,6 +746,7 @@ async function save(){
   if (!card.Player && !card["Card #"] && !card.Notes){ toast("Add at least a player or card #", true); return; }
   card.Qty = String(Math.max(1, parseInt(card.Qty) || 1));
   card.Price = cleanPrice(card.Price);
+  if (faceShot && deckMode()) card.Face = faceShot;
   saving = true; $("saveBtn").disabled = true; $("saveBtn").textContent = "Adding…";
   try {
     const j = await call({ card, photos: photos.filter((p, i) => p && !(i === 1 && deckMode())).map(p => p.thumb) });   // front first, then back (Battle Deck: no back)
@@ -784,6 +808,9 @@ $("bPrice").addEventListener("input", () => {
 $("bFiles").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("bFolder").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("bBin").value = store.get("bin") || "";
+const bFaceShow = () => $("bFaceRow").classList.toggle("hide", !isGameDeck($("bBin").value));
+$("bFaceOn").checked = store.get("face") === "1"; $("bFaceOn").onchange = () => store.set("face", $("bFaceOn").checked ? "1" : "");
+$("bBin").addEventListener("change", bFaceShow); $("bBin").addEventListener("blur", () => setTimeout(bFaceShow)); bFaceShow();
 $("bBin").addEventListener("focus", () => { const v = $("bBin").value; if (v){ $("bBin").dataset.was = v; $("bBin").value = ""; } });
 $("bBin").addEventListener("blur", () => { if (!$("bBin").value && $("bBin").dataset.was) $("bBin").value = $("bBin").dataset.was; });
 /* Duplicates: cards that match on player, year, set, card # (ignoring case, spaces and #) and on parallel words or
@@ -1009,7 +1036,7 @@ function rowHTML(r){
   const st = statusHTML(r);
   const inp = (k, ph, w, mode) => `<input data-k="${esc(k)}" aria-label="${esc(k)}" placeholder="${esc(ph)}"${w ? ` class="w"` : ""}${mode ? ` inputmode="${mode}"` : ""} value="${esc(r.f[k] || "")}">`;
   return `<div class="pics"><img alt="Front" src="${esc(r.prev)}">${r.prevB ? `<img class="bk" alt="Back" src="${esc(r.prevB)}">` : ""}</div>
-    <div class="bf">${inp("Player", "Player", 1)}${inp("Team", "Team", 1)}${inp("Year", "Year", 0, "numeric")}${inp("Card #", "Card #")}${inp("Set", "Set", 1)}${inp("Price", allPrice() ? `$${allPrice()} (all)` : "Price $", 0, "decimal")}${inp("Qty", "Qty", 0, "numeric")}${inp("Notes", "Notes (RC, /99…)", 1)}${r.f.Video ? inp("Video", "Video link", 1) : ""}<div class="fn w">${esc(r.name)}${r.back ? " + back" : ""}${r.f.Video ? " · ▶ highlight video" : ""}</div></div>
+    <div class="bf">${inp("Player", "Player", 1)}${inp("Team", "Team", 1)}${inp("Year", "Year", 0, "numeric")}${inp("Card #", "Card #")}${inp("Set", "Set", 1)}${inp("Price", allPrice() ? `$${allPrice()} (all)` : "Price $", 0, "decimal")}${inp("Qty", "Qty", 0, "numeric")}${inp("Notes", "Notes (RC, /99…)", 1)}${r.f.Video ? inp("Video", "Video link", 1) : ""}<div class="fn w">${esc(r.name)}${r.back && !isGameDeck($("bBin").value) ? " + back" : ""}${r.f.Video ? " · ▶ highlight video" : ""}${r.face ? ` · headshot <img class="bfacepv" alt="" src="${r.face}">` : ""}</div></div>
     <div class="bst">${st}</div>${r.st === "saved" || r.st === "saving" || r.st === "reading" ? "" : `<button type="button" class="bx" aria-label="Remove this card">×</button>`}`;
 }
 function drawRow(r){ const el = document.querySelector(`.brow[data-id="${r.id}"]`); if (!el) return drawBatch(); el.className = "brow" + (r.st === "saved" ? " saved" : "") + (r.dupOf ? " dup" : ""); el.innerHTML = rowHTML(r); bSummary(); }
@@ -1055,8 +1082,10 @@ async function bReadOne(r){
   r.st = "reading"; drawRow(r);
   try {
     const imgs = [await scaled(r.front, 1200, 0.85)]; if (r.back && !isGameDeck($("bBin").value)) imgs.push(await scaled(r.back, 1200, 0.85));
-    const j = await call({ action: "identify", images: imgs });
+    const face = bFaceWanted();
+    const j = await call({ action: "identify", images: imgs, face });
     for (const k of ["Year", "Set", "Player", "Team", "Card #", "Notes"]) if (!r.f[k]) r.f[k] = (j.card && j.card[k]) || "";
+    r.face = face && j.face ? await cropFace(imgs[0], j.face) : "";
     r.conf = j.confidence || ""; r.st = "ready";
   } catch (e){ r.st = "error"; r.stage = "read"; r.err = "Couldn't read: " + e.message + " — type it in, or read again"; }
   drawRow(r); updateDupes();
@@ -1094,6 +1123,7 @@ $("bSave").onclick = async () => {
     r.st = "saving"; drawRow(r);
     try {
       const ph = [await scaled(r.front, 1600, 0.9)]; if (r.back && !isGameDeck($("bBin").value)) ph.push(await scaled(r.back, 1600, 0.9));
+      if (r.face && isGameDeck($("bBin").value)) card.Face = r.face;
       const j = await call({ card, photos: ph });
       r.st = "saved"; r.merged = j.merged ? String(j.qty) : ""; r.savedCard = card; done++; have.push(card);
       dups.forEach(d => { d.st = "saved"; d.counted = r.name; d.dupOf = 0; drawRow(d); });
