@@ -1,6 +1,6 @@
 # Card Bin Inventory — v8.13
 
-*Released December 15, 2026. See `CHANGELOG.md` for what's new.*
+*Released December 13, 2026. See `CHANGELOG.md` for what's new.*
 
 A free inventory system for trading cards kept in bins:
 

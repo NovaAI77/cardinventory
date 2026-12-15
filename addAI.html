@@ -540,7 +540,7 @@ $("reqList").addEventListener("click", async e => {
 
 /* ---------------- add: identify ---------------- */
 async function identify(){
-  const imgs = photos.slice(0, 2).filter(Boolean).map(p => p.data);
+  const imgs = photos.slice(0, deckMode() ? 1 : 2).filter(Boolean).map(p => p.data);   // Battle Deck: front only
   if (!imgs.length) return;
   const me = ++run; stopCount();
   $("status").innerHTML = `<span class="spin"></span> Identifying card…`;
@@ -556,7 +556,7 @@ async function identify(){
       if (me === run && !$("Video").value.trim()) toast("Couldn't read the QR code. Take a closer, straight-on photo of the back (out of the toploader if it glares), or paste the link.", true);
     });
     const c = j.confidence || "";
-    $("status").innerHTML = `${c ? `<span class="conf ${esc(c)}">${esc(c)} confidence</span>` : ""} <span>${c === "high" && $("autoAdd").checked && $("Bin").value.trim() ? "" : "Check the fields, then add." + (!photos[1] && c !== "high" ? " A back photo can help." : "")}</span>`;
+    $("status").innerHTML = `${c ? `<span class="conf ${esc(c)}">${esc(c)} confidence</span>` : ""} <span>${c === "high" && $("autoAdd").checked && $("Bin").value.trim() ? "" : "Check the fields, then add." + (!photos[1] && c !== "high" && !deckMode() ? " A back photo can help." : "")}</span>`;
     if ($("ebayOn").checked) await lookupPrice(me);
     if (me !== run) return;
     if (c === "high" && $("autoAdd").checked){
@@ -705,6 +705,12 @@ function resetPhotos(){
 })();
 document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { $("Qty").value = Math.max(1, (parseInt($("Qty").value) || 1) + +b.dataset.q); });
 $("Bin").value = store.get("bin");
+// MVP Battles game cards (Battle Deck bin) only need the front: the game just needs the player's name
+const isGameDeck = b => /^battle/i.test(String(b || "").trim());
+const deckMode = () => isGameDeck($("Bin").value);
+const deckShots = () => $("shot1").classList.toggle("hide", deckMode());
+$("Bin").addEventListener("change", deckShots); $("Bin").addEventListener("blur", () => setTimeout(deckShots));
+deckShots();
 
 let saving = false;
 async function save(){
@@ -718,7 +724,7 @@ async function save(){
   card.Price = cleanPrice(card.Price);
   saving = true; $("saveBtn").disabled = true; $("saveBtn").textContent = "Adding…";
   try {
-    const j = await call({ card, photos: photos.filter(Boolean).map(p => p.thumb) });   // front first, then back
+    const j = await call({ card, photos: photos.filter((p, i) => p && !(i === 1 && deckMode())).map(p => p.thumb) });   // front first, then back (Battle Deck: no back)
     toast(j.merged ? `Already in ${card.Bin} — qty now ${j.qty}` : `Added to ${card.Bin}`);
     const line = document.createElement("div");
     line.textContent = `${card.Bin} · ${[card.Year, card.Set, card.Player, card["Card #"] && "#" + card["Card #"]].filter(Boolean).join(" ")} ×${card.Qty}`;
@@ -1047,7 +1053,7 @@ $("bClear").onclick = () => { batch.filter(r => r.st === "saved").forEach(r => {
 async function bReadOne(r){
   r.st = "reading"; drawRow(r);
   try {
-    const imgs = [await scaled(r.front, 1200, 0.85)]; if (r.back) imgs.push(await scaled(r.back, 1200, 0.85));
+    const imgs = [await scaled(r.front, 1200, 0.85)]; if (r.back && !isGameDeck($("bBin").value)) imgs.push(await scaled(r.back, 1200, 0.85));
     const j = await call({ action: "identify", images: imgs });
     for (const k of ["Year", "Set", "Player", "Team", "Card #", "Notes"]) if (!r.f[k]) r.f[k] = (j.card && j.card[k]) || "";
     r.conf = j.confidence || ""; r.st = "ready";
@@ -1086,7 +1092,7 @@ $("bSave").onclick = async () => {
     if (ex) for (const f of ["Year", "Set", "Player", "Card #"]) card[f] = String(ex[f] || "");   // spelled like the card already in the bin, so its Qty goes up
     r.st = "saving"; drawRow(r);
     try {
-      const ph = [await scaled(r.front, 1600, 0.9)]; if (r.back) ph.push(await scaled(r.back, 1600, 0.9));
+      const ph = [await scaled(r.front, 1600, 0.9)]; if (r.back && !isGameDeck($("bBin").value)) ph.push(await scaled(r.back, 1600, 0.9));
       const j = await call({ card, photos: ph });
       r.st = "saved"; r.merged = j.merged ? String(j.qty) : ""; r.savedCard = card; done++; have.push(card);
       dups.forEach(d => { d.st = "saved"; d.counted = r.name; d.dupOf = 0; drawRow(d); });
