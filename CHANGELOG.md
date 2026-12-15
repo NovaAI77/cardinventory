@@ -20,7 +20,7 @@
   - The seller redeems with a PIN, which logs the claim in the Giveaways tab and takes 1 off a sweep prize's Qty.
   - One prize per phone per day. Free to play, no purchase necessary.
 - **Game tabs:** **Battle Deck** (game cards) and **Prizes** (good/hit cards, Pile dropdown) live on their own tabs, not in your inventory. Battle Deck players get NHL stats in the hourly update.
-- **Scan straight to the game:** the scanner app's bin list has Battle Deck, Prizes · good and Prizes · hit, which save to those tabs.
+- **Scan straight to the game:** the scanner app's bin list has Battle Deck, Prizes · good and Prizes · hit, which save to those tabs. Battle Deck scans use the front only.
 - **Holiday look** (`BATTLE_HOLIDAY`, auto Dec 1 to Jan 6): falling snow, red and green colours, wrapped presents for the face-down cards, holiday headlines and table sign.
 - A printable table sign at `?battle&sign`.
 - **Testing:** `dev/?battle&reset` clears today's prize on your phone (dev copy only).

@@ -365,7 +365,7 @@ The game lives at `?battle`, with a tile on the Other Stuff page. It's three rou
    - **Prizes** tab (`Pile | Year | Set | Player | Card # | Team | Qty | Notes | Photo`): the sweep prizes. **Pile** is **good** or **hit** (a parallel or insert), picked from a dropdown. Notes is just for you.
    - **Giveaways** tab: the log of every prize (time, code, status pending/claimed, card, phone).
    - Game cards stay out of your inventory, the shop, Google and the sitemap.
-2. **Load cards with the scanner:** pick the bin **Battle Deck**, **Prizes · good** or **Prizes · hit**. Batch mode works too. Those cards go to the game tabs, not your inventory; scanning the same prize again adds 1 to its Qty. Fix mistakes right on the tab (game cards don't show in Sell / Edit). You can also paste rows straight into the tabs.
+2. **Load cards with the scanner:** pick the bin **Battle Deck**, **Prizes · good** or **Prizes · hit**. Batch mode works too. Those cards go to the game tabs, not your inventory; scanning the same prize again adds 1 to its Qty. Fix mistakes right on the tab (game cards don't show in Sell / Edit). Battle Deck cards only use the front photo (the Back slot hides), since the game just needs the player's name. You can also paste rows straight into the tabs.
 3. **Set your PIN once:** 🏒 Cards → **MVP Battles: set redeem PIN…** (4 digits). It's stored in the script, never in the sheet.
 4. **Turn on Show mode:** 🏒 Cards → **MVP Battles: Show mode ON**. It also picks today's code word.
 5. **Print the table sign:** open `no-breakers.com/?battle&sign` and print it.
