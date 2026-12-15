@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js");   /* browsers that run the page's script get the loading splash, not the plain card list below (that list is for search engines) */</script>
 <script>/* Desktop/mobile switch (links in the banner and footer). "desktop" = phone shows the full desktop layout; "mobile" = a computer shows the phone layout in a phone-sized frame. */
 try { window.__view = localStorage.getItem("view") || "";
   if (window.__view === "desktop") document.querySelector('meta[name="viewport"]').content = "width=1280";
@@ -149,6 +150,11 @@ input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:
 .list li.tgroup{display:block;background:none;border:0;box-shadow:none;padding:16px 4px 6px;font:700 18px Alfa Slab One,Barlow,sans-serif;color:var(--ink);scroll-margin-top:60px}
 .hits a.hit{color:inherit;font-weight:600;text-decoration:none;flex:1;min-width:60%}.hits a.hit:hover{text-decoration:underline}
 .sheet li:last-child,.hits div:last-child{border:0}
+.splash{display:none}.js .splash{display:grid;justify-items:center;gap:6px;padding:70px 20px;text-align:center}.js .pre{display:none}
+.splash b{font:400 22px "Alfa Slab One",serif}.splash small{color:var(--mute)}
+.spuck{width:58px;height:20px;border-radius:50%;background:#111;box-shadow:inset 0 -5px 0 #333,0 10px 12px -6px rgba(0,0,0,.4);margin-bottom:10px;animation:spuck 1s ease-in-out infinite}
+@keyframes spuck{0%,100%{transform:translateX(-46px) rotate(-8deg)}50%{transform:translateX(46px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.spuck{animation:none}}
 .msg{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
 .demo{background:var(--yel);color:#10162e;padding:10px max(5vw,16px);font-size:14px;font-weight:600;text-align:center}
 .labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
@@ -575,7 +581,7 @@ body.docked .btable .tpk span{display:none}
 <main class="band"><div class="wrap">
   <div class="tools"><input id="q" type="search" placeholder="Search…" aria-label="Search"><a id="allLink" class="btn" href="?all">All cards</a><a id="labLink" class="btn" href="?labels" hidden>QR labels</a></div>
   <div id="cartnote" class="cartnote" role="status" hidden></div>
-  <div id="out"><!-- PRERENDER:START -->
+  <div id="out"><div class="splash" role="status"><span class="spuck" aria-hidden="true"></span><b>Loading inventory…</b><small>Grabbing every card from the bins</small></div><!-- PRERENDER:START -->
 <div class="pre">
 <p class="pre-sum"><b>306 hockey cards in stock</b>, from $1, in 19 bins. Every card is a single you can see before you buy. <a href="?all">Browse all cards</a>.</p>
 <section class="pre-bin"><h2><a href="?bin=%242-%245%20%3E%2025-26%20UD%20Inserts%20-%20AWT">$2-$5 &gt; 25-26 UD Inserts - AWT</a></h2><p>15 cards</p><ul>

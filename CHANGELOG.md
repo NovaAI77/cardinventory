@@ -16,6 +16,7 @@
   - **Title and heading:** the title is "No Breakers – Hockey Card Singles, No Breaks" and the home heading is "No Breakers". There's a new `SITE_NAME` setting for page titles (the logo still says No_Breakers).
   - **"Why No Breakers?" section** on the home page: what group breaks are, getting skunked, why singles, an About paragraph (Michigan, shipping) and a FAQ, with matching Store and FAQ data for Google.
   - **Hourly pre-render:** a GitHub Action writes the whole inventory into index.html as plain HTML and rebuilds sitemap.xml automatically.
+  - **Loading splash:** visitors see a "Loading inventory…" splash with a sliding puck instead of a flash of the plain list. The list stays in the page code for search engines.
 
 ## v8.11 — December 15, 2026
 
