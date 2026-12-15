@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.12 (December 15, 2026) -->
+<!-- Card Bin Inventory v8.13 (December 15, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -75,6 +75,9 @@ const SHOWS = "";   // e.g. "Find me Saturdays at the Laval card show, table 12.
 const SUBTITLE = "Every bin and what's in it (mostly hockey)";   // phone home subtitle
 const HOME_TITLE = "No Breakers";
 const HOME_SUB = "Hockey card singles from my bins, {min} and up. No breaks, no gimmicks.";
+const ICE_BATTLES = "MVP Battles";   // card battle game (?battle), linked from the Other Stuff page. At shows, turn on Show mode in the sheet (🏒 Cards menu) and everyone wins: 0–2 wins pick from your prize box, a sweep picks a card from the Prizes tab. "" hides it.
+const BATTLE_HOLIDAY = "auto";   // holiday look for the game: "auto" = Dec 1 to Jan 6, "on" = always, "" = never
+const BATTLE_BG = "";   // optional background picture for the game, e.g. "battle-bg.jpg" (your own art, no NHL logos)
 const TRIVIA = "Hockey Trivia";   // trivia page (?trivia), linked from the Other Stuff page: a daily 5-question quiz + Guess the player, built from your Rink Report stats. "" hides it.
 const OTHER_PAGE = "Other Stuff";   // page for merch (bins named "Merch - Prints", "Merch - Jerseys"…) and the sheet's Links tab. "" hides it.
 const RINK_REPORT = "Rink Report";   // NHL stats page + stat boxes on player pages. Needs 🏒 Cards > Turn on hourly NHL stats in the sheet. "" turns it off.
@@ -210,6 +213,57 @@ body.jersey .shead{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}body.jersey .
 .mpxg{margin:0;text-align:center;color:var(--mute);font-weight:600}
 .mpt{width:100%;border-collapse:collapse}.mpt thead th{font-weight:800;padding:6px;border-bottom:2px solid var(--line)}.mpt tbody tr{border-bottom:1px solid var(--line)}.mpt td,.mpt th{text-align:center;padding:8px 6px;vertical-align:top}.mpt tbody th{font-size:13px;color:var(--mute);font-weight:700;width:34%}.mpt td small{display:block;color:var(--mute);font-size:12px}.mpt td.edge{background:light-dark(#e6f6ec,#123222);font-weight:700}
 @media(max-width:600px){.mppct{font-size:26px}.mphead .mpscore b{font-size:30px}.mphead b{font-size:14px}.mpcard{padding:14px}}
+.ib{max-width:520px;margin:6px auto 0;display:grid;gap:14px;justify-items:center;text-align:center;padding:16px 12px 22px;border-radius:20px;background:var(--ibbg,none) center/cover,linear-gradient(160deg,#0f1d4a,#0d1117 70%);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ib .msg{color:var(--ink)}.ibhero{display:grid;gap:8px}.ibhero p{margin:0;color:#d6dde6;line-height:1.5}.ibhero b{color:#fff}
+.iblogo{font:400 40px/1 "Alfa Slab One",serif;letter-spacing:.04em;background:linear-gradient(180deg,#fff,#9cc7ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}.iblogo span{-webkit-text-fill-color:initial;margin-right:8px}.iblogo.big{font-size:64px}
+.ibbtn{width:100%;max-width:340px;padding:16px;border-radius:999px;border:0;background:var(--yel,#ffd43b);color:#1a1300;font:400 20px "Alfa Slab One",serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .08s}.ibbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ibbtn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);box-shadow:none;font-family:inherit;font-size:16px;font-weight:700}.ibbtn.small{padding:10px;font-size:14px;max-width:240px}
+.ibfine{font-size:12px;color:#9fb0c3;margin:0;max-width:360px}
+.ibdots{display:flex;gap:8px}.ibdots i{width:46px;height:8px;border-radius:4px;background:rgba(255,255,255,.2)}.ibdots i.cur{background:#9cc7ff}.ibdots i.ok{background:#2e9e5b}.ibdots i.no{background:#d64545}
+.ibround{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:#9cc7ff}
+.ibvs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;width:100%}.ibvsx{font:400 22px "Alfa Slab One",serif;color:#ffd43b;text-shadow:0 2px 0 #000}
+.ibcard{display:grid;gap:3px;padding:8px 8px 10px;border-radius:14px;background:#fff;color:#111;box-shadow:0 8px 20px rgba(0,0,0,.4);border:3px solid var(--c2);min-width:0}
+.ibcard.mine{outline:3px solid #ffd43b;outline-offset:2px}
+.ibtop{position:relative;display:grid;justify-items:center;margin:-8px -8px 4px;padding:8px;border-radius:10px 10px 0 0;background:linear-gradient(180deg,var(--c1),color-mix(in srgb,var(--c1) 70%,#000))}.ibtop .utovr{position:absolute;top:6px;left:6px;width:34px;height:38px;font-size:16px}.ibtop img,.ibnoimg{width:78px;height:108px;object-fit:cover;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.4);background:#fff}.ibnoimg{display:grid;place-items:center;font-weight:900;color:#fff;background:var(--c2)}
+.ibname{font-size:15px;line-height:1.1}.ibteam{color:#555;font-size:11px}.ibbasis{color:#777;font-size:10px}
+.ibstats{display:grid;gap:2px;margin-top:2px}.ibstats div{display:flex;justify-content:space-between;font-size:12px;padding:2px 6px;border-radius:5px;background:#f1f3f6}.ibstats div.hit{background:#ffd43b;font-weight:800}
+.ibcard.down{background:none;border:0;padding:0;box-shadow:none}.ibback{display:grid;place-items:center;align-content:center;gap:4px;min-height:270px;border-radius:14px;border:3px solid #9cc7ff;background:repeating-linear-gradient(45deg,#1d3a7a 0 10px,#16306a 10px 20px);box-shadow:0 8px 20px rgba(0,0,0,.4)}.ibback span{font:400 64px "Alfa Slab One",serif;color:#ffd43b;text-shadow:0 3px 0 #000}.ibback small{font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9cc7ff;font-size:11px}
+.ibflip{animation:ibflip .5s ease-out;min-width:0}@keyframes ibflip{0%{transform:rotateY(90deg) scale(.9)}100%{transform:none}}
+.ibask{margin:0;color:#d6dde6}.ibpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.ibpick button{display:grid;gap:2px;padding:14px 8px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer}.ibpick button b{font:400 26px "Alfa Slab One",serif}.ibpick button:active{background:rgba(255,212,59,.25)}
+.ibres{display:grid;gap:4px;padding:12px 16px;border-radius:14px;width:100%;animation:ibpop .35s ease-out}.ibres.ok{background:#1f7a46}.ibres.no{background:#8f2a2a}.ibres b{font:400 20px "Alfa Slab One",serif}@keyframes ibpop{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}
+.ibscore{font:400 80px/1 "Alfa Slab One",serif;color:#ffd43b;text-shadow:0 4px 0 #000}
+.ibspin{display:grid;gap:8px;justify-items:center}.ibspin span{font-size:64px;animation:ibwob .5s ease-in-out infinite alternate}.ibspin.banger span{animation:ibspin .35s linear infinite}@keyframes ibwob{from{transform:rotate(-12deg)}to{transform:rotate(12deg) scale(1.1)}}@keyframes ibspin{to{transform:rotateY(360deg)}}
+.ibprize{display:grid;gap:8px;justify-items:center;width:100%;padding:18px 14px;border-radius:18px;background:linear-gradient(180deg,#1f7a46,#0f3d24);border:3px solid #ffd43b;animation:ibpop .4s ease-out}.ibthree{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;perspective:800px}
+.ibface{aspect-ratio:5/7;border-radius:12px;border:3px solid #9cc7ff;background:repeating-linear-gradient(45deg,#1d3a7a 0 10px,#16306a 10px 20px);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.45);transition:transform .25s,opacity .3s;animation:ibfloat 1.6s ease-in-out infinite alternate;padding:0;overflow:hidden;color:#fff}
+.ibface:nth-child(2){animation-delay:.3s}.ibface:nth-child(3){animation-delay:.6s}@keyframes ibfloat{to{transform:translateY(-6px)}}
+.ibface span{font:400 44px "Alfa Slab One",serif;color:#ffd43b;text-shadow:0 3px 0 #000}.ibface:hover{transform:translateY(-8px) scale(1.03)}
+.ibface.picked{animation:ibwiggle .25s ease-in-out infinite alternate;border-color:#ffd43b}.ibface.gone{opacity:.15;transform:scale(.9);animation:none}@keyframes ibwiggle{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scale(1.05)}}
+.ibface.flip{animation:ibflipin .6s ease-out forwards;background:#fff;border-color:#ffd43b}.ibface.flip img{width:100%;height:100%;object-fit:cover}.ibface.flip b{color:#111;padding:6px;font-size:13px}
+.ibface.flip.banger{box-shadow:0 0 30px 8px rgba(255,138,0,.9)}.ibface.flip.good{box-shadow:0 0 22px 4px rgba(255,212,59,.8)}@keyframes ibflipin{0%{transform:rotateY(90deg) scale(1.1)}100%{transform:rotateY(0) scale(1.12)}}
+.ibshuf{font-size:40px!important;animation:ibspin .35s linear infinite;display:inline-block}
+.ibprize.good{background:linear-gradient(170deg,#b8860b,#5c3d00);box-shadow:0 0 30px rgba(255,212,59,.45)}
+.ibprize.banger{background:linear-gradient(160deg,#ff8a00,#c2185b 60%,#4a148c);box-shadow:0 0 40px rgba(255,138,0,.6)}.ibprize.claimed{background:linear-gradient(180deg,#3a4250,#1e242d);border-color:#8a96a6}
+.ibwon{font:400 34px "Alfa Slab One",serif;color:#ffd43b;text-shadow:0 3px 0 #000}.ibprize img{width:150px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.5);background:#fff}.ibprize small{color:#e3e8ee}
+.ibcode{display:grid;gap:0;background:#fff;color:#111;border-radius:12px;padding:6px 22px}.ibcode span{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#666}.ibcode b{font:400 38px/1.1 "Alfa Slab One",serif;letter-spacing:.12em}
+.ibclock{display:grid;gap:2px}.ibclock>b{font:700 26px/1 ui-monospace,Menlo,monospace}.ibclock span{font-size:13px;color:#e3e8ee}
+.ibpinov{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(0,0,0,.6)}.ibpin{display:grid;gap:10px;justify-items:center;width:min(320px,90vw);padding:20px;border-radius:18px;background:var(--card);color:var(--ink)}.ibpin small{color:var(--mute)}
+.ibpindots{display:flex;gap:12px}.ibpindots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}.ibpindots i.on{background:var(--ink)}.ibpinerr{min-height:18px;color:#d64545;font-weight:700;font-size:14px}
+.ibkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.ibkeys button{padding:14px 0;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:22px;font-weight:700;cursor:pointer}
+.ibsign{display:grid;gap:10px;justify-items:center;text-align:center;max-width:640px;margin:0 auto;padding:30px 20px;border-radius:20px;background:#fff;color:#0e1530;border:6px solid #0e1530}.ibsign .iblogo{background:none;color:#0e1530;-webkit-background-clip:initial;background-clip:initial;filter:none}.ibsign h2{font:400 34px/1.2 "Alfa Slab One",serif;margin:0}.ibqr{width:min(360px,80vw);image-rendering:pixelated}.ibsurl{font-weight:800;margin:0}.ibsign .ibfine{color:#555}
+@media print{body.ibsignmode>*:not(main),body.ibsignmode main .tools,body.ibsignmode #cartnote,body.ibsignmode .sitefoot,body.ibsignmode .noprint{display:none!important}body.ibsignmode .ibsign{border-width:8px;max-width:none}}
+.ibpickbox{display:grid;gap:6px;justify-items:center;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.12);border:2px dashed #ffd43b}.ibpickbox span{font-size:56px;line-height:1}.ibpickbox b{font:400 22px/1.2 "Alfa Slab One",serif;color:#fff}
+.ib.xmas{position:relative;overflow:hidden;background:var(--ibbg,none) center/cover,linear-gradient(165deg,#0f5132,#0a2a1c 55%,#5c0f1a)}.ib.xmas>*:not(.ibsnow){position:relative;z-index:1}
+.ibsnow{position:absolute;inset:-200px 0 0;pointer-events:none;z-index:0;opacity:.8;background-image:radial-gradient(2.5px 2.5px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 90px 120px,#fff,transparent),radial-gradient(3px 3px at 150px 60px,#fff,transparent),radial-gradient(1.5px 1.5px at 60px 170px,#fff,transparent),radial-gradient(2px 2px at 180px 150px,#fff,transparent);background-size:200px 200px;animation:ibsnow 9s linear infinite}
+@keyframes ibsnow{to{transform:translateY(200px)}}
+.ib.xmas .iblogo{background:linear-gradient(180deg,#fff 30%,#ff9aa2);-webkit-background-clip:text;background-clip:text}
+.ib.xmas .ibbtn:not(.ghost){background:#d42426;color:#fff;box-shadow:0 5px 0 #7a0c0f}.ib.xmas .ibround,.ib.xmas .ibdots i.cur{color:#ffd43b}.ib.xmas .ibdots i.cur{background:#ffd43b}
+.ib.xmas .ibback,.ib.xmas .ibface:not(.flip){border-color:#ffd43b;background:linear-gradient(90deg,transparent 44%,#ffd43b 44% 56%,transparent 56%),linear-gradient(0deg,transparent 44%,#ffd43b 44% 56%,transparent 56%),repeating-linear-gradient(45deg,#c8102e 0 12px,#b00d27 12px 24px)}
+.ib.xmas .ibface:nth-child(2):not(.flip){background:linear-gradient(90deg,transparent 44%,#fff 44% 56%,transparent 56%),linear-gradient(0deg,transparent 44%,#fff 44% 56%,transparent 56%),repeating-linear-gradient(45deg,#1b7a43 0 12px,#156536 12px 24px);border-color:#fff}
+.ib.xmas .ibback small{display:none}.ib.xmas .ibwon{font-size:clamp(22px,7.4vw,34px);white-space:nowrap}
+.ib.xmas .ibface span,.ib.xmas .ibback span{text-shadow:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+.ib.xmas .ibprize{background:linear-gradient(180deg,#1b7a43,#0c3b20);border-color:#ffd43b}.ib.xmas .ibprize.good{background:linear-gradient(170deg,#b8860b,#5c3d00)}.ib.xmas .ibprize.banger{background:linear-gradient(160deg,#d42426,#7a0c0f 60%,#0f5132)}.ib.xmas .ibprize.claimed{background:linear-gradient(180deg,#3a4250,#1e242d)}
+.ibsign.xmas{border-color:#c8102e;box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 12px #1b7a43}.ibsign.xmas .iblogo{color:#c8102e}
+@media(max-width:400px){.ibtop img,.ibnoimg{width:64px;height:90px}.ibback{min-height:240px}.iblogo{font-size:32px}.ibname{font-size:13px}}
 .trvtile{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:10px 0 22px;border-radius:14px;background:linear-gradient(110deg,#0d1117,#1f2a44);color:#fff;text-decoration:none;border:1.5px solid var(--line);transition:transform .12s}.trvtile:hover{transform:translateY(-2px)}
 .trvtile .ti{font-size:34px}.trvtile b{display:block;font-size:19px}.trvtile small{color:#c9d1d9;font-size:14px}.trvtile em{margin-left:auto;font-style:normal;font-weight:800;padding:6px 14px;border-radius:999px;background:var(--yel);color:#1a1a1a;white-space:nowrap}
 .trv{max-width:720px;margin:10px auto 0;display:grid;gap:14px}
@@ -1030,8 +1084,8 @@ const MISC_ART = [
 // MISC / mixed bins get the general card drawings; every other bin gets hockey.
 const isEbay = name => /\bebay\b/i.test(String(name));   // a bin for cards listed on eBay: View buttons, no cart, no QR label
 const isMerch = name => /^merch\b/i.test(String(name).trim());
-const isWinner = name => /^winner/i.test(String(name).trim());   // "Winner Bin": Ice Battles prizes, hidden from the shop
-const isBattle = name => /^battle/i.test(String(name).trim());   // "Battle Deck": Ice Battles game cards, hidden from the shop   // "Merch - Prints": sold on the Other Stuff page, not in the card bins
+const isWinner = name => /^winner/i.test(String(name).trim());   // "Winner Bin": MVP Battles prizes, hidden from the shop
+const isBattle = name => /^battle/i.test(String(name).trim());   // "Battle Deck": MVP Battles game cards, hidden from the shop   // "Merch - Prints": sold on the Other Stuff page, not in the card bins
 const isMisc = name => /\b(misc|miscellaneous|mixed|other|assorted|non[- ]?sport)/i.test(String(name));
 // Random on every page load: shuffle each set of drawings, then deal them out so no
 // picture repeats until all of that set has been used.
@@ -1074,7 +1128,7 @@ if (BRAND_TEXT){
 const params = new URLSearchParams(location.search);
 const here = location.origin + location.pathname;
 const binURL = name => here + "?bin=" + encodeURIComponent(name);
-let bins = [], merch = [], winners = [], battleBins = [];   // merch = "Merch - …" bins; winners = "Winner…" bins (Ice Battles prizes); battleBins = "Battle…" bins (Ice Battles deck). The last two aren't for sale.
+let bins = [], merch = [], winners = [], battleBins = [];   // merch = "Merch - …" bins; winners = "Winner…" bins (MVP Battles prizes); battleBins = "Battle…" bins (MVP Battles deck). The last two aren't for sale.
 
 function parseCSV(t){
   const rows = [[]]; let f = "", q = false;
@@ -1443,14 +1497,14 @@ function tabRows(csv, need){
 async function loadNHL(){
   if (!RINK_REPORT || !SHEET_CSV_URL) { NHLD.loaded = true; return; }
   const get = async (name, need) => { try { const r = await fetch(tabURL(name), { cache: "no-store" }); return r.ok ? tabRows(await r.text(), need) : []; } catch { return []; } };
-  const [st, sd, sc, nw, tm] = await Promise.all([get("Stats", ["Player", "NHL ID", "PTS"]), get("Standings", ["Abbr", "PTS"]), get("Scores", ["Away", "Home", "State"]), get("News", ["Headline"]), get("Teams", ["Abbr", "Skaters"])]);
-  NHLD.teams = tm;
+  const [st, sd, sc, nw, tm, bd] = await Promise.all([get("Stats", ["Player", "NHL ID", "PTS"]), get("Standings", ["Abbr", "PTS"]), get("Scores", ["Away", "Home", "State"]), get("News", ["Headline"]), get("Teams", ["Abbr", "Skaters"]), ICE_BATTLES ? get("Battle Deck", ["Player"]) : []]);
+  NHLD.teams = tm; NHLD.deck = bd.filter(r => r.Player);
   st.forEach(r => { try { r.l5 = r["Last 5"] ? JSON.parse(r["Last 5"]) : []; } catch { r.l5 = []; } if (/^\d+$/.test(r["NHL ID"]) && r.Updated) NHLD.stats.set(plainName(r.Player), r); });
   NHLD.standings = sd; NHLD.scores = sc;
   NHLD.news = nw.filter(r => r.Headline).map((r, i) => ({ ...r, i, t: Date.parse(r.Date) || 0 })).sort((a, b) => b.t - a.t || b.i - a.i);
   NHLD.updated = [...st.map(r => r.Updated), ...sd.map(r => r.Updated)].filter(Boolean).sort().at(-1) || "";
   NHLD.loaded = true;
-  if (NHLD.stats.size || NHLD.standings.length || NHLD.news.length || params.has("stats") || params.has("stars") || params.has("trivia") || params.has("other")) render();
+  if (NHLD.stats.size || NHLD.standings.length || NHLD.news.length || params.has("stats") || params.has("stars") || params.has("trivia") || params.has("other") || params.has("battle")) render();
 }
 const nstat = name => NHLD.stats.get(plainName(name));
 const svp = v => String(v || "").replace(/^0(?=\.)/, "");
@@ -1934,6 +1988,165 @@ $("#out").addEventListener("submit", e => {
   trvRedraw(true);
 });
 
+/* ===== MVP Battles (?battle): 3 rounds of pick-your-stat with real cards. At shows (Show mode on in the sheet) everyone wins a free card
+   from the Prizes tab; a 3-0 sweep also gets a chance at a hit (Pile "hit": a parallel or insert). The script picks the prize and logs claims; the seller redeems with a PIN. ===== */
+const IB = { step: "intro", round: 0, rounds: [], practice: false, you: null, opp: null, stat: "", prize: null, busy: false, err: "" };
+const SHOW = { on: false, plays: 1 };
+const ibDay = () => new Date().toLocaleDateString("en-CA");
+const ibDevice = () => { try { let d = localStorage.getItem("ib_dev"); if (!d){ d = "d" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("ib_dev", d); } return d; } catch { return "d" + Math.random().toString(36).slice(2, 14); } };
+const ibSaved = () => { try { const s = JSON.parse(localStorage.getItem("ib_prize") || "null"); return s && s.day === ibDay() ? s : null; } catch { return null; } };
+// Test copy only (/dev/?battle&reset): forget today's prize and get a new phone id, so you can play for a prize again
+if (/^\/dev\//.test(location.pathname) && params.has("battle") && params.has("reset")) { try { localStorage.removeItem("ib_prize"); localStorage.removeItem("ib_dev"); } catch {} history.replaceState(null, "", location.pathname + "?battle"); params.delete("reset"); }
+const ibSave = p => { try { localStorage.setItem("ib_prize", JSON.stringify({ ...p, day: ibDay() })); } catch {} };
+const ibXmas = () => { const d = new Date(), m = d.getMonth(); return BATTLE_HOLIDAY === "on" || (BATTLE_HOLIDAY === "auto" && (m === 11 || (m === 0 && d.getDate() <= 6))); };
+const ibIsPick = p => !!p && ((p.card && p.card.pick) || p.tier === "base");   // base prize: pick any card from the prize box
+const IB_STATS = [["PTS", "Points"], ["G", "Goals"], ["A", "Assists"], ["OVR", "Overall"]];
+// One card per player (skaters with NHL stats), from the "Battle Deck" tab; until it has cards, from the "Battle…" bin(s) or every bin
+function ibDeck(){
+  const by = new Map();
+  if ((NHLD.deck || []).length) {
+    NHLD.deck.forEach(it => {
+      const name = it.Player, r = nstat(name); if (!r || !r.Pos || r.Pos === "G") return;
+      const k = plainName(name), photo = String(it.Photo || "").split(/\s+/)[0], have = by.get(k); if (have && (have.photo || !photo)) return;
+      by.set(k, { name: r.Player || name, r, photo, meta: [it.Year, it.Set, it["Card #"] && "#" + it["Card #"]].filter(Boolean).join(" · "),
+        team: r["Team name"] || abbrTeam(r.Team) || it.Team || "", ovr: utRating(r) });
+    });
+    return [...by.values()];
+  }
+  const C = colIx(); if (C.P < 0) return [];
+  const src = battleBins.some(b => b.items.length) ? battleBins : bins.concat(winners);   // the Battle Deck bin(s); until there is one, every card
+  src.filter(b => !isEbay(b.name)).forEach(b => b.items.forEach(it => {
+    const name = String(it[C.P] || "").trim(), r = name && nstat(name); if (!r || !r.Pos || r.Pos === "G") return;
+    const k = plainName(name), have = by.get(k); if (have && (have.photo || !it.photo)) return;
+    by.set(k, { name: r.Player || name, r, photo: it.photo || "", meta: [C.Y >= 0 && it[C.Y], C.S >= 0 && it[C.S], C.N >= 0 && it[C.N] && "#" + it[C.N]].filter(Boolean).join(" · "),
+      team: r["Team name"] || abbrTeam(r.Team) || (C.TM >= 0 ? it[C.TM] : ""), ovr: utRating(r) });
+  }));
+  return [...by.values()];
+}
+const ibBasis = (a, b) => isCur(a.r) && isCur(b.r) ? "season" : "career";
+const ibVal = (c, k, basis) => k === "OVR" ? c.ovr : +(basis === "season" ? c.r[k] : c.r["Career " + k]) || 0;
+function ibDeal(){
+  const deck = ibDeck(), used = new Set(IB.rounds.flatMap(x => [x.you.name, x.opp.name]));
+  const pool = deck.filter(c => !used.has(c.name)), src = pool.length >= 2 ? pool : deck;
+  const i = Math.floor(Math.random() * src.length); let j = Math.floor(Math.random() * (src.length - 1)); if (j >= i) j++;
+  IB.you = src[i]; IB.opp = src[j]; IB.stat = ""; IB.step = "round";
+}
+function ibCard(c, { down = false, stat = "", basis = "season", mine = false } = {}){
+  const tc = teamColor(c.team) || [0, "#2f3a4a", "#0d1117"];
+  if (down) return `<div class="ibcard down"><div class="ibback"><span>${ibXmas() ? "🎁" : "?"}</span><small>${esc(ICE_BATTLES)}</small></div></div>`;
+  return `<div class="ibcard${mine ? " mine" : ""}" style="--c1:${tc[1]};--c2:${tc[2] || "#0d1117"}">
+    <div class="ibtop"><span class="utovr ${ovrClass(c.ovr)}">${c.ovr}<small>OVR</small></span>${c.photo ? `<img alt="" src="${esc(c.photo)}">` : `<span class="ibnoimg">${esc(teamAbbr(c.team))}</span>`}</div>
+    <b class="ibname">${esc(c.name)}</b><small class="ibteam">${esc(UT_POS[c.r.Pos] || c.r.Pos)} · ${esc(c.team)}</small>
+    <div class="ibstats">${IB_STATS.map(([k, l]) => `<div class="${stat === k ? "hit" : ""}"><span>${l}</span><b>${ibVal(c, k, basis)}</b></div>`).join("")}</div>
+    <small class="ibbasis">${basis === "season" ? "This season" : "Career"}${c.meta ? " · " + esc(c.meta) : ""}</small></div>`;
+}
+const ibDots = () => `<div class="ibdots">${[0, 1, 2].map(i => { const x = IB.rounds[i]; return `<i class="${x ? (x.win ? "ok" : "no") : i === IB.round ? "cur" : ""}"></i>`; }).join("")}</div>`;
+function ibHTML(){
+  const deck = ibDeck();
+  if (!NHLD.loaded) return `<div class="ib" id="ibBody"><div class="msg">Loading the cards…</div></div>`;
+  if (deck.length < 6) return `<div class="ib" id="ibBody"><div class="msg">${esc(ICE_BATTLES)} needs the ${esc(RINK_REPORT)} stats. Check back soon!</div></div>`;
+  const saved = ibSaved(), prizeOn = SHOW.on && REQUEST_URL;
+  let body = "";
+  if (IB.step === "intro"){
+    body = `<div class="ibhero"><div class="iblogo"><span>${ibXmas() ? "🎄" : "⚔️"}</span>${esc(ICE_BATTLES.toUpperCase())}</div>
+      <p>Three rounds. You see your card, pick the stat you think wins, then the other card flips. ${prizeOn ? `<b>Everyone ${ibXmas() ? "unwraps" : "wins"} a free card from my prize box.</b> Sweep all 3 to pick a ${ibXmas() ? "present" : "mystery card"} with a shot at a hit (a parallel or insert)!` : "Beat the deck and share your score."}</p></div>
+      ${prizeOn && saved ? `<button type="button" class="ibbtn" data-ib="showprize">🎁 Show my prize</button><button type="button" class="ibbtn ghost" data-ib="practice">Play for fun</button><p class="ibfine">One prize per phone per day.</p>`
+        : `<button type="button" class="ibbtn" data-ib="start">Play</button>${prizeOn ? `<p class="ibfine">Free to play, no purchase necessary. One prize per phone per day while the prize box lasts.</p>` : `<p class="ibfine">At my card show table, ${esc(ICE_BATTLES)} wins you a free card. Follow along on the ${esc(OTHER_PAGE || "Other Stuff")} page for shows.</p>`}`}`;
+  } else if (IB.step === "round" || IB.step === "reveal"){
+    const basis = ibBasis(IB.you, IB.opp), x = IB.step === "reveal" ? IB.rounds[IB.round] : null;
+    body = `${ibDots()}<div class="ibround">Round ${IB.round + 1} of 3${IB.practice ? " · practice" : ""}</div>
+      <div class="ibvs">${ibCard(IB.you, { stat: IB.stat, basis, mine: true })}<span class="ibvsx">VS</span>${IB.step === "reveal" ? `<div class="ibflip">${ibCard(IB.opp, { stat: IB.stat, basis })}</div>` : ibCard(IB.opp, { down: true })}</div>
+      ${IB.step === "round" ? `<p class="ibask">Pick the stat you think beats the other card (${basis === "season" ? "this season" : "career"}):</p>
+        <div class="ibpick">${IB_STATS.map(([k, l]) => `<button type="button" data-ibstat="${k}"><span>${l}</span><b>${ibVal(IB.you, k, basis)}</b></button>`).join("")}</div>`
+      : `<div class="ibres ${x.win ? "ok" : "no"}"><b>${x.win ? (x.tie ? "TIE GOES TO YOU! ✅" : "YOU WIN THE ROUND! ✅") : "THEY GOT YOU ❌"}</b><span>${esc(IB_STATS.find(s => s[0] === IB.stat)[1])}: ${x.a} vs ${x.b}</span></div>
+        <button type="button" class="ibbtn" data-ib="next">${IB.round < 2 ? "Next round ›" : "See results ›"}</button>`}`;
+  } else if (IB.step === "result"){
+    const w = IB.rounds.filter(x => x.win).length, sweep = w === 3, xm = ibXmas();
+    body = `${ibDots()}<div class="ibhero"><div class="ibscore">${w}–${3 - w}</div><p><b>${sweep ? "SWEEP! 🧹" : w === 2 ? "Nice win!" : w === 1 ? "Close one!" : "Tough deck!"}</b></p></div>
+      ${prizeOn && !IB.practice ? (IB.err ? `<div class="ibres no"><b>${esc(IB.err)}</b></div><button type="button" class="ibbtn" data-ib="claim">Try again</button>`
+          : IB.busy ? `<div class="ibspin"><span>${xm ? "🎁" : "🃏"}</span><p class="ibask">Getting your prize…</p></div>`
+          : IB.picking ? `<p class="ibask"><b>${xm ? "🎅 Sweep! One of these presents could be a hit." : "🎰 Sweep! One of these could be a hit."}</b><br>Tap one to ${xm ? "unwrap" : "flip"} it.</p>
+            <div class="ibthree">${[0, 1, 2].map(i => `<button type="button" class="ibface${IB.picked === i ? " picked" : IB.picked != null ? " gone" : ""}" data-ibpick="${i}" aria-label="${xm ? "Present" : "Card"} ${i + 1}"${IB.picked != null ? " disabled" : ""}><span>${xm ? "🎀" : "?"}</span></button>`).join("")}</div>`
+          : sweep ? `<p class="ibask">Sweep! You unlocked a <b>hit chance</b>: a parallel or insert.</p><button type="button" class="ibbtn" data-ib="claim">${xm ? "🎁 Pick a present" : "🎰 Pick your prize"}</button>`
+          : `<p class="ibask">${xm ? "🎄 Everyone wins! You get to <b>pick any card from my prize box</b>." : "Everyone wins! You get to <b>pick any card from my prize box</b>."}</p><button type="button" class="ibbtn" data-ib="claim">🎁 Get my prize code</button>`)
+        : `<button type="button" class="ibbtn" data-ib="share" id="ibShare">📤 Share score</button><button type="button" class="ibbtn ghost" data-ib="practice">Play again</button>`}`;
+  } else if (IB.step === "prize"){
+    const p = IB.prize || saved, c = p.card || {};
+    const what = [c.year, c.set, c.num && "#" + c.num].filter(Boolean).join(" · "), claimed = p.status === "claimed";
+    const tier = p.tier || (p.banger ? "banger" : "base"), xm = ibXmas(), pick = ibIsPick(p);
+    body = `<div class="ibprize ${tier}${claimed ? " claimed" : ""}"><div class="ibwon">${claimed ? "✓ CLAIMED" : tier === "banger" ? (xm ? "🎅 IT'S A HIT! 🎅" : "🔥 IT'S A HIT! 🔥") : tier === "good" ? "⭐ NICE PULL! ⭐" : xm ? "🎄 YOU WON! 🎄" : "YOU WON!"}</div>
+      ${pick ? `<div class="ibpickbox"><span>🎁</span><b>Pick any card from my prize box</b></div>` : `${c.photo ? `<img alt="" src="${esc(c.photo)}">` : ""}<b class="ibname">${esc(c.player || "A card from the prize box")}</b><small>${esc(what)}</small>`}
+      <div class="ibcode"><span>Prize code</span><b>${esc(p.claim)}</b></div>
+      <div class="ibclock"><b id="ibClock">${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</b>${p.word ? `<span>Today's word: <b>${esc(p.word)}</b></span>` : ""}</div>
+      ${claimed ? `<p class="ibfine">Handed over${p.at ? " at " + esc(p.at) : ""}. Enjoy the card! ${xm ? "Happy holidays! 🎄" : "🏒"}</p>` : `<p class="ibfine">Show this screen at the ${esc(SITE_TEXT || "card")} table to ${pick ? "pick" : "get"} your card.</p><button type="button" class="ibbtn ghost small" data-ib="redeem">For the seller: redeem</button>`}</div>
+      <button type="button" class="ibbtn ghost" data-ib="practice">Play again for fun</button>`;
+  }
+  return `<div class="ib${ibXmas() ? " xmas" : ""}" id="ibBody"${BATTLE_BG ? ` style="--ibbg:url('${esc(BATTLE_BG)}')"` : ""}>${ibXmas() ? `<i class="ibsnow" aria-hidden="true"></i>` : ""}${body}</div>`;
+}
+let ibTick = null;
+function ibRedraw(){ const b = $("#ibBody"); if (b) b.outerHTML = ibHTML(); clearInterval(ibTick);
+  if ($("#ibClock")) ibTick = setInterval(() => { const c = $("#ibClock"); if (!c) return clearInterval(ibTick); c.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }); }, 1000); }
+async function ibPost(body){ const r = await fetch(REQUEST_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }); return r.json(); }
+// The script picks the prize as soon as the three cards appear; tapping one flips it. (Which card you tap doesn't change the prize.)
+function ibClaim(){
+  const wins = IB.rounds.filter(x => x.win).length, direct = wins < 3;   // 0–2 wins: no pick-a-card, they pick from the prize box at the table
+  IB.picking = !direct; IB.busy = direct; IB.picked = null; IB.err = ""; IB.got = null; ibRedraw();
+  IB.req = ibPost({ action: "battlePrize", device: ibDevice(), wins, sweep: wins === 3 })
+    .then(j => { if (j.ok){ const old = ibSaved(); IB.got = { claim: j.claim, status: j.status, tier: j.tier || (j.banger ? "banger" : "base"), banger: !!j.banger, word: j.word, card: j.card && j.card.photo ? j.card : (old && old.claim === j.claim ? old.card : j.card), at: "" }; ibSave(IB.got); }
+      else if (j.off){ SHOW.on = false; IB.picking = false; } else { IB.picking = false; IB.err = j.error || "Couldn't get your card. Try again."; } return j; })
+    .catch(() => { IB.picking = false; IB.err = "No connection. Try again."; })
+    .then(() => { if (!direct) return; IB.busy = false; if (IB.got){ IB.prize = IB.got; IB.step = "prize"; } ibRedraw(); });
+}
+async function ibPick(i){
+  if (IB.picked != null) return; IB.picked = i; ibRedraw();
+  const face = $(`[data-ibpick="${i}"]`); if (face) face.innerHTML = `<span class="ibshuf">${"🃏"}</span>`;
+  await Promise.all([IB.req, new Promise(r => setTimeout(r, 900))]);
+  if (!IB.got){ ibRedraw(); return; }
+  const c = IB.got.card || {}, f = $(`[data-ibpick="${i}"]`);
+  if (f){ f.classList.add("flip", IB.got.tier); f.innerHTML = ibIsPick(IB.got) ? `<b>🎁 Pick any card from my prize box</b>` : c.photo ? `<img alt="" src="${esc(c.photo)}">` : `<b>${esc(c.player || "")}</b>`; }
+  await new Promise(r => setTimeout(r, 1400));
+  IB.prize = IB.got; IB.picking = false; IB.step = "prize"; ibRedraw();
+}
+function ibPinPad(){
+  const ov = document.createElement("div"); ov.className = "ibpinov"; let pin = "";
+  ov.innerHTML = `<div class="ibpin" role="dialog" aria-modal="true" aria-label="Seller PIN"><b>Seller PIN</b><small>Hand the phone to the seller.</small><div class="ibpindots"><i></i><i></i><i></i><i></i></div><div class="ibpinerr" aria-live="polite"></div>
+    <div class="ibkeys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "×", 0, "⌫"].map(k => `<button type="button" data-k="${k}">${k}</button>`).join("")}</div></div>`;
+  document.body.appendChild(ov);
+  const dots = () => ov.querySelectorAll(".ibpindots i").forEach((d, i) => d.classList.toggle("on", i < pin.length));
+  ov.addEventListener("click", async e => {
+    const k = e.target.closest("[data-k]"); if (e.target === ov || (k && k.dataset.k === "×")) return ov.remove(); if (!k) return;
+    if (k.dataset.k === "⌫"){ pin = pin.slice(0, -1); dots(); return; }
+    if (pin.length >= 4) return; pin += k.dataset.k; dots();
+    if (pin.length === 4){ const err = ov.querySelector(".ibpinerr"); err.textContent = "Checking…";
+      try { const j = await ibPost({ action: "battleRedeem", claim: (IB.prize || ibSaved()).claim, pin });
+        if (j.ok){ const p = IB.prize || ibSaved(); p.status = "claimed"; p.at = j.at || ""; IB.prize = p; ibSave(p); ov.remove(); ibRedraw(); }
+        else { err.textContent = j.error || "Wrong PIN"; pin = ""; dots(); }
+      } catch { err.textContent = "No connection. Try again."; pin = ""; dots(); } }
+  });
+}
+function ibSign(){
+  const url = location.origin + location.pathname.replace(/index\.html$/, "") + "?battle";
+  const xm = ibXmas();
+  return `<div class="ibsign${xm ? " xmas" : ""}"><div class="iblogo big"><span>${xm ? "🎄" : "⚔️"}</span>${esc(ICE_BATTLES.toUpperCase())}</div><h2>Scan to play.<br>Everyone ${xm ? "unwraps" : "wins"} a free card!</h2>
+    ${(() => { try { return `<img class="ibqr" alt="QR code for ${esc(ICE_BATTLES)}" src="${qrImg(url, 520)}">`; } catch { return `<p class="ibfine">(QR code couldn't load. Refresh the page.)</p>`; } })()}<p class="ibsurl">${esc(url.replace(/^https?:\/\//, ""))}</p>
+    <p>3 quick rounds with Upper Deck MVP cards. Everyone picks from the prize box. Sweep all 3 for a shot at a hit.</p><p class="ibfine">Free to play, no purchase necessary. One prize per phone per day while the prize box lasts.</p>
+    <button type="button" class="ibbtn noprint" onclick="print()">🖨️ Print this sign</button></div>`;
+}
+$("#out").addEventListener("click", e => {
+  const s = e.target.closest("[data-ibstat]");
+  const pk = e.target.closest("[data-ibpick]"); if (pk && IB.picking){ ibPick(+pk.dataset.ibpick); return; }
+  if (s && IB.step === "round"){ const basis = ibBasis(IB.you, IB.opp), a = ibVal(IB.you, s.dataset.ibstat, basis), b = ibVal(IB.opp, s.dataset.ibstat, basis);
+    IB.stat = s.dataset.ibstat; IB.rounds[IB.round] = { you: IB.you, opp: IB.opp, stat: IB.stat, a, b, win: a >= b, tie: a === b }; IB.step = "reveal"; ibRedraw(); return; }
+  const b = e.target.closest("[data-ib]"); if (!b) return;
+  const act = b.dataset.ib;
+  if (act === "start" || act === "practice"){ IB.practice = act === "practice" || !SHOW.on || !!ibSaved(); IB.rounds = []; IB.round = 0; IB.err = ""; IB.picking = false; IB.busy = false; IB.picked = null; IB.got = null; ibDeal(); ibRedraw(); window.scrollTo({ top: $("#ibBody").offsetTop - 70, behavior: "smooth" }); }
+  else if (act === "next"){ if (IB.round < 2){ IB.round++; ibDeal(); } else IB.step = "result"; ibRedraw(); }
+  else if (act === "claim") ibClaim();
+  else if (act === "showprize"){ IB.prize = ibSaved(); IB.step = "prize"; ibRedraw(); }
+  else if (act === "redeem") ibPinPad();
+  else if (act === "share"){ const w = IB.rounds.filter(x => x.win).length; copyShare(`${SITE_TEXT ? SITE_TEXT + " " : ""}${ICE_BATTLES} · ${trvLabel(ibDay())}\n${IB.rounds.map(x => x.win ? "🟩" : "🟥").join("")} ${w}–${3 - w}\n${location.origin + location.pathname.replace(/index\.html$/, "")}?battle`, "ibShare"); }
+});
+
 function otherPage(){
   const C = colIx(); window.__deck = [];
   const kind = r => String(r.Type || "").trim().toLowerCase();
@@ -1960,9 +2173,10 @@ function otherPage(){
       return `<article class="ocard bitem" data-ix="${d.ix}">${d.pic || `<div class="onopic">${esc(label.slice(0, 1))}</div>`}<div class="obody"><b>${esc(d.title)}</b>${d.meta.length ? `<small>${esc(d.meta.join(" · "))}</small>` : ""}${desc ? `<p>${esc(desc)}</p>` : ""}
         <div class="orow"><strong>${esc(d.price || (d.each != null ? money(d.each) : "Ask"))}</strong>${d.addBtn}</div></div></article>`; }).join("")}</div></section>`; }).join("");
   const trv = TRIVIA && trvPlayers().length >= 6 ? `<a class="trvtile" href="?trivia"><span class="ti">🏒</span><span><b>${esc(TRIVIA)}</b><small>Daily 5-question quiz + Guess the player. New every day.</small></span><em>Play ›</em></a>` : "";
-  const empty = !shop && !linkBtns && !vidHTML && !phHTML && !trv;
+  const ibt = ICE_BATTLES && ibDeck().length >= 6 ? `<a class="trvtile ibtile" href="?battle"><span class="ti">⚔️</span><span><b>${esc(ICE_BATTLES)}</b><small>Upper Deck MVP cards, head to head. ${SHOW.on ? "Playing at my table today? Everyone wins a free card!" : "At my show table, everyone wins a free card."}</small></span><em>Play ›</em></a>` : "";
+  const empty = !shop && !linkBtns && !vidHTML && !phHTML && !trv && !ibt;
   return empty ? `<div class="msg">${LINKS.loaded ? "Nothing here yet. Check back soon!" : "Loading…"}</div>`
-    : `${trv}${linkBtns ? `<section class="osec"><h2>Find me</h2><div class="olinks">${linkBtns}${CONTACT_EMAIL ? `<a class="olink" href="mailto:${esc(CONTACT_EMAIL)}"><span class="oic">✉️</span><span><b>Email</b><small>${esc(CONTACT_EMAIL)}</small></span><span class="oar">↗</span></a>` : ""}</div></section>` : ""}
+    : `${ibt}${trv}${linkBtns ? `<section class="osec"><h2>Find me</h2><div class="olinks">${linkBtns}${CONTACT_EMAIL ? `<a class="olink" href="mailto:${esc(CONTACT_EMAIL)}"><span class="oic">✉️</span><span><b>Email</b><small>${esc(CONTACT_EMAIL)}</small></span><span class="oar">↗</span></a>` : ""}</div></section>` : ""}
       ${shop}
       ${vidHTML ? `<section class="osec"><h2>Videos</h2><div class="ovids">${vidHTML}</div></section>` : ""}
       ${phHTML ? `<section class="osec"><h2>Photos</h2><div class="ophs">${phHTML}</div></section>` : ""}
@@ -2124,6 +2338,16 @@ function render(){
     $("#out").innerHTML = (sb || bc ? `<div class="pwrap${sb && bc ? " two" : ""}">${sb}${bc}</div>` : "") + (!all.length ? `<div class="msg">No cards for “${esc(who)}” right now. <a href="?all">See all cards</a></div>`
       : !entries.length ? `<div class="msg">Nothing matches.</div>`
       : isStar(name) ? showcase(entries, name) : browse(entries, { key: "player:" + low, showBin: true }));
+    return;
+  }
+  if (params.has("battle") && ICE_BATTLES){
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
+    if (OTHER_PAGE){ const cr = $("#crumb"); cr.href = "?other"; cr.innerHTML = "&larr; " + esc(OTHER_PAGE); }
+    const sign = params.has("sign"); document.body.classList.toggle("ibsignmode", sign);
+    $("#title").textContent = ICE_BATTLES; $("#sub").textContent = sign ? "Table sign: print it and stand it at your table." : "Upper Deck MVP cards, head to head. Pick the stat, flip the card.";
+    document.title = ICE_BATTLES + (SITE_TEXT ? " — " + SITE_TEXT : "");
+    if (sign){ $("#out").innerHTML = ibSign(); return; }
+    if (!$("#ibBody") || !NHLD.loaded || $("#ibBody .msg")){ $("#out").innerHTML = ibHTML(); ibRedraw(); }
     return;
   }
   if (params.has("trivia") && TRIVIA){
@@ -2357,7 +2581,11 @@ function applyCart(){
 async function loadSettings(){
   let off = !CART_ON;
   if (SHEET_CSV_URL) try { const r = await fetch(tabURL("Settings"), { cache: "no-store" });
-    if (r.ok){ const row = tabRows(await r.text(), ["Setting", "Value"]).find(x => /^cart$/i.test(x.Setting)); if (row) off = /^(off|no|false|0|disabled?)$/i.test(row.Value); } } catch {}
+    if (r.ok){ const rows = tabRows(await r.text(), ["Setting", "Value"]), get = re => rows.find(x => re.test(String(x.Setting).trim()));
+      const row = get(/^cart$/i); if (row) off = /^(off|no|false|0|disabled?)$/i.test(row.Value);
+      const sm = get(/^show mode$/i), pl = get(/^plays per day$/i), was = SHOW.on;
+      SHOW.on = !!sm && /^(on|yes|true|1)$/i.test(sm.Value); SHOW.plays = Math.max(1, parseInt(pl && pl.Value) || 1);
+      if (SHOW.on !== was && params.has("battle")) ibRedraw(); } } catch {}
   try { localStorage.setItem("cartOff", off ? "1" : "0"); } catch {}
   if (off !== cartOff){ cartOff = off; applyCart(); render(); drawBar(); }
 }
@@ -2597,6 +2825,7 @@ function seo(){
   else if (p.has("stats") && p.get("tab") === "team"){ title = `Ultimate Team Builder: Draft Hockey Cards on a Budget${tail}`; desc = "Draft a starting six from real hockey cards in stock, rated by live NHL stats. Stay under budget and build the best team."; canon = "?stats&tab=team"; }
   else if (p.has("stats") && p.get("tab") === "predict"){ title = `NHL Matchup Predictor: Win Odds & Predicted Score${tail}`; desc = "Pick any two NHL teams for win odds and a predicted score from live stats, probable goalies and missing players."; canon = "?stats&tab=predict"; }
   else if (p.has("stats")){ title = `${RINK_REPORT}: NHL Stats, Scores & Standings${tail}`; desc = `Season stats for the players in the bins, plus NHL scores and standings, updated every hour.`; canon = "?stats"; }
+  else if (p.has("battle") && ICE_BATTLES){ title = `${ICE_BATTLES}: Hockey Card Battle Game${tail}`; desc = "Real hockey cards head to head: pick the stat, flip the card, best of three. At No Breakers' card show table, everyone wins a free card."; canon = "?battle"; }
   else if (p.has("trivia") && TRIVIA){ title = `${TRIVIA}: Daily NHL Quiz & Guess the Player${tail}`; desc = "A new 5-question NHL quiz and a mystery player to guess every day, built from live stats."; canon = "?trivia"; }
   else if (p.has("other")){ list = merch.flatMap(b => b.items.filter(inStock).map(it => ({ it, b }))); title = `${OTHER_PAGE}: Merch, Prints & Links${tail}`; desc = `Merch, prints and more${from(list)}, plus links and videos.`; canon = "?other"; }
   else if (!location.search){ const n = all.length; title = HOME_PAGE_TITLE || title;

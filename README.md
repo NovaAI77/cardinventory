@@ -1,6 +1,6 @@
-# Card Bin Inventory — v8.12
+# Card Bin Inventory — v8.13
 
-*Released December 13, 2026. See `CHANGELOG.md` for what's new.*
+*Released December 15, 2026. See `CHANGELOG.md` for what's new.*
 
 A free inventory system for trading cards kept in bins:
 
@@ -354,6 +354,33 @@ Every page has a small **🖥️ Desktop view** / **📱 Mobile view** link, at 
 - **On a computer:** Mobile view shows the site in a phone-sized frame, which is handy for checking how it looks on phones, and "Back to desktop view" ends it.
 
 The choice is remembered in that browser until it's switched back. Nothing to set up.
+
+## 6f7c. MVP Battles (card battle game + show giveaway)
+
+The game lives at `?battle`, with a tile on the Other Stuff page. It's three rounds: the player sees their card, picks a stat (points, goals, assists or overall), then the other card flips. It uses your Upper Deck MVP cards from the **Battle Deck** tab and their NHL stats (season stats when both players are active, career otherwise). Ties go to the player.
+
+**At card shows, everyone wins a free card:**
+1. **Set up once:** 🏒 Cards → **MVP Battles: set up (tabs + settings)**. It adds the Settings rows (Show mode, Hit odds, Plays per day, Show word) and three tabs, then shows what's loaded. Any time after: **MVP Battles: check my bins**.
+   - **Battle Deck** tab (`Year | Set | Player | Card # | Team | Photo`): the game cards (skaters; goalies are skipped). Until it has cards, the game uses all your cards. Its players get NHL stats in the hourly update like the rest.
+   - **Prizes** tab (`Pile | Year | Set | Player | Card # | Team | Qty | Notes | Photo`): the sweep prizes. **Pile** is **good** or **hit** (a parallel or insert), picked from a dropdown. Notes is just for you.
+   - **Giveaways** tab: the log of every prize (time, code, status pending/claimed, card, phone).
+   - Game cards stay out of your inventory, the shop, Google and the sitemap.
+2. **Load cards with the scanner:** pick the bin **Battle Deck**, **Prizes · good** or **Prizes · hit**. Batch mode works too. Those cards go to the game tabs, not your inventory; scanning the same prize again adds 1 to its Qty. Fix mistakes right on the tab (game cards don't show in Sell / Edit). You can also paste rows straight into the tabs.
+3. **Set your PIN once:** 🏒 Cards → **MVP Battles: set redeem PIN…** (4 digits). It's stored in the script, never in the sheet.
+4. **Turn on Show mode:** 🏒 Cards → **MVP Battles: Show mode ON**. It also picks today's code word.
+5. **Print the table sign:** open `no-breakers.com/?battle&sign` and print it.
+6. **How prizes work:**
+   - **0, 1 or 2 wins:** the screen says **Pick any card from my prize box**, with a prize code. Your prize box is a physical box of base cards at the table, so there's nothing to load or count.
+   - **3-0 sweep:** the player picks one of three face-down cards and it flips to their prize: a **hit** at your **Hit odds** (Settings, 1 in N, default 20), otherwise a **good** card. If those piles are empty, it falls back to a pick from the box. More copies of a card make it more likely. The script picks the prize; which card they tap doesn't change it.
+   - Every prize screen shows a prize code, a live clock and today's word, so old screenshots stand out.
+7. **Hand it over:** tap **For the seller: redeem** on their phone and type your PIN. The claim turns green in **Giveaways**, and for a good or hit card its Qty on the Prizes tab goes down by 1.
+8. **After the show:** 🏒 Cards → **MVP Battles: Show mode OFF**. The game keeps working just for fun (no prizes).
+
+**Limits:** one prize per phone per day (Settings → **Plays per day**). Unredeemed sweep prizes hold their card until the end of the day. Keep it free to play with no purchase required.
+
+**Holiday look:** `BATTLE_HOLIDAY` near the top of `index.html`. `"auto"` (default) turns it on Dec 1 to Jan 6: falling snow, red and green colours, wrapped presents for the face-down cards, holiday headlines and a holiday table sign. `"on"` keeps it on, `""` turns it off. `BATTLE_BG` can point to your own background art.
+
+**Testing on the dev site:** open `no-breakers.com/dev/?battle&reset` to forget today's prize on your phone and play for a prize again. It only works on the dev copy. Delete your test rows from **Giveaways** when you're done.
 
 ## 6f8. Hockey Trivia (Other Stuff page)
 

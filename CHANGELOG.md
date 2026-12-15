@@ -10,6 +10,25 @@
   show schedule + table photos, pull/new-adds videos (YouTube Shorts), a want-list service, supplies
   (sleeves/toploaders/team bags), a graded-cards section. Separate merch shipping for jerseys/big prints (asked, not decided).
 
+## v8.13 — December 15, 2026
+
+- **MVP Battles** (`?battle`): a phone-first card battle game with your Upper Deck MVP cards. Three rounds of pick-your-stat (points, goals, assists, overall), ties go to the player, and a share score. Tile on the Other Stuff page.
+- **Show giveaway** (Show mode on): everyone wins.
+  - **0–2 wins:** pick any card from the prize box at the table (prize code, no card flip).
+  - **3-0 sweep:** pick one of three face-down cards: a **hit** (parallel or insert) at the Hit odds, otherwise a **good** card.
+  - The script picks the prize. The prize screen has a code, a live clock and today's word.
+  - The seller redeems with a PIN, which logs the claim in the Giveaways tab and takes 1 off a sweep prize's Qty.
+  - One prize per phone per day. Free to play, no purchase necessary.
+- **Game tabs:** **Battle Deck** (game cards) and **Prizes** (good/hit cards, Pile dropdown) live on their own tabs, not in your inventory. Battle Deck players get NHL stats in the hourly update.
+- **Scan straight to the game:** the scanner app's bin list has Battle Deck, Prizes · good and Prizes · hit, which save to those tabs.
+- **Holiday look** (`BATTLE_HOLIDAY`, auto Dec 1 to Jan 6): falling snow, red and green colours, wrapped presents for the face-down cards, holiday headlines and table sign.
+- A printable table sign at `?battle&sign`.
+- **Testing:** `dev/?battle&reset` clears today's prize on your phone (dev copy only).
+- **Script:**
+  - New public actions `battlePrize` and `battleRedeem`.
+  - 🏒 Cards menu: **MVP Battles: set up**, **check my bins**, **Show mode ON / OFF**, **set redeem PIN**.
+  - Needs a **redeploy** (New version).
+
 ## v8.12 — December 15, 2026
 
 - **Search engines and AI search can read the site without JavaScript.**

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.10 (December 15, 2026) -->
+<!-- Card Bin Inventory v8.13 (December 15, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1114,6 +1114,8 @@ function parseCSV(t){
   }
   rows.at(-1).push(f); return rows;
 }
+// MVP Battles: these go to the game's own tabs (Battle Deck / Prizes), not your inventory. Needs the v8.13 script.
+const GAME_BINS = ["Battle Deck", "Prizes · good", "Prizes · hit"];
 async function fetchSheet(){
   const t = await (await fetch(SHEET_CSV_URL + "&t=" + Date.now(), { cache: "no-store" })).text();
   const rows = parseCSV(t).map(r => r.map(c => (c || "").trim()));
@@ -1123,7 +1125,7 @@ async function fetchSheet(){
 (async () => {
   try {
     const rows = await fetchSheet();
-    [...new Set(rows.map(r => r.Bin).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    [...new Set(rows.map(r => r.Bin).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).concat(GAME_BINS)
       .forEach(b => { const o = document.createElement("option"); o.value = b; $("binList").appendChild(o); });
   } catch {}
 })();
