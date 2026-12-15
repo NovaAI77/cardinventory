@@ -2052,7 +2052,7 @@ function ibCard(c, { down = false, stat = "", basis = "season", mine = false } =
     <div class="ibtop"><span class="utovr ${ovrClass(c.ovr)}">${c.ovr}<small>OVR</small></span>${c.photo ? `<img alt="" src="${esc(c.photo)}">` : `<span class="ibnoimg">${esc(teamAbbr(c.team))}</span>`}</div>
     <b class="ibname">${esc(c.name)}</b><small class="ibteam">${esc(UT_POS[c.r.Pos] || c.r.Pos)} · ${esc(c.team)}</small>
     <div class="ibstats">${IB_STATS.map(([k, l]) => `<div class="${stat === k ? "hit" : ""}"><span>${l}</span><b>${ibVal(c, k, basis)}</b></div>`).join("")}</div>
-    <small class="ibbasis">${basis === "season" ? "This season" : "Career"}${c.meta ? " · " + esc(c.meta) : ""}</small></div>`;
+</div>`;   // no season/card line under the stats (his call: just the player and the numbers)
 }
 const ibDots = () => `<div class="ibdots">${[0, 1, 2].map(i => { const x = IB.rounds[i]; return `<i class="${x ? (x.win ? "ok" : "no") : i === IB.round ? "cur" : ""}"></i>`; }).join("")}</div>`;
 function ibHTML(){

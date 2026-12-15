@@ -23,6 +23,7 @@
 - **Scan straight to the game:** the scanner app's bin list has Battle Deck, Prizes · good and Prizes · hit, which save to those tabs. Battle Deck scans use the front only, with an optional **Crop to the player's face** headshot (Face column) that the game shows.
 - **Holiday look** (`BATTLE_HOLIDAY`, auto Dec 1 to Jan 6): falling snow, red and green colours, wrapped presents for the face-down cards, holiday headlines and table sign.
 - **Bigger on phones:** the game fills the screen with larger cards, stats and buttons, and the game page skips the search box and cart note.
+- **Clean game cards:** just the player, team and stats (no year/set line under the stats).
 - A printable table sign at `?battle&sign`.
 - **Testing:** `dev/?battle&reset` clears today's prize on your phone (dev copy only).
 - **Script:**
