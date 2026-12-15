@@ -1062,7 +1062,8 @@ const MISC_ART = [
 // MISC / mixed bins get the general card drawings; every other bin gets hockey.
 const isEbay = name => /\bebay\b/i.test(String(name));   // a bin for cards listed on eBay: View buttons, no cart, no QR label
 const isMerch = name => /^merch\b/i.test(String(name).trim());
-const isWinner = name => /^winner/i.test(String(name).trim());   // "Winner Bin": Ice Battles prizes, hidden from the shop   // "Merch - Prints": sold on the Other Stuff page, not in the card bins
+const isWinner = name => /^winner/i.test(String(name).trim());   // "Winner Bin": Ice Battles prizes, hidden from the shop
+const isBattle = name => /^battle/i.test(String(name).trim());   // "Battle Deck": Ice Battles game cards, hidden from the shop   // "Merch - Prints": sold on the Other Stuff page, not in the card bins
 const isMisc = name => /\b(misc|miscellaneous|mixed|other|assorted|non[- ]?sport)/i.test(String(name));
 // Random on every page load: shuffle each set of drawings, then deal them out so no
 // picture repeats until all of that set has been used.
@@ -1105,7 +1106,7 @@ if (BRAND_TEXT){
 const params = new URLSearchParams(location.search);
 const here = location.origin + location.pathname;
 const binURL = name => here + "?bin=" + encodeURIComponent(name);
-let bins = [], merch = [], winners = [];   // merch = "Merch - …" bins; winners = "Winner…" bins (Ice Battles prizes, not for sale)
+let bins = [], merch = [], winners = [], battleBins = [];   // merch = "Merch - …" bins; winners = "Winner…" bins (Ice Battles prizes); battleBins = "Battle…" bins (Ice Battles deck). The last two aren't for sale.
 
 function parseCSV(t){
   const rows = [[]]; let f = "", q = false;
@@ -1974,11 +1975,12 @@ const ibDevice = () => { try { let d = localStorage.getItem("ib_dev"); if (!d){ 
 const ibSaved = () => { try { const s = JSON.parse(localStorage.getItem("ib_prize") || "null"); return s && s.day === ibDay() ? s : null; } catch { return null; } };
 const ibSave = p => { try { localStorage.setItem("ib_prize", JSON.stringify({ ...p, day: ibDay() })); } catch {} };
 const IB_STATS = [["PTS", "Points"], ["G", "Goals"], ["A", "Assists"], ["OVR", "Overall"]];
-// One card per player (skaters with NHL stats), from the bins and the Winner bin
+// One card per player (skaters with NHL stats), from the "Battle…" bin(s), or from every bin until there is one
 function ibDeck(){
   const C = colIx(); if (C.P < 0) return [];
   const by = new Map();
-  bins.concat(winners).filter(b => !isEbay(b.name)).forEach(b => b.items.forEach(it => {
+  const src = battleBins.some(b => b.items.length) ? battleBins : bins.concat(winners);   // the Battle Deck bin(s); until there is one, every card
+  src.filter(b => !isEbay(b.name)).forEach(b => b.items.forEach(it => {
     const name = String(it[C.P] || "").trim(), r = name && nstat(name); if (!r || !r.Pos || r.Pos === "G") return;
     const k = plainName(name), have = by.get(k); if (have && (have.photo || !it.photo)) return;
     by.set(k, { name: r.Player || name, r, photo: it.photo || "", meta: [C.Y >= 0 && it[C.Y], C.S >= 0 && it[C.S], C.N >= 0 && it[C.N] && "#" + it[C.N]].filter(Boolean).join(" · "),
@@ -2721,7 +2723,7 @@ WIDE.addEventListener("change", () => { render(); syncDock(); drawBar(); viewLin
     let csv = SAMPLE;
     if (SHEET_CSV_URL){ const r = await fetch(SHEET_CSV_URL, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); csv = await r.text(); }
     else $("#demo").hidden = false;
-    const all = toBins(csv); bins = all.filter(b => !isMerch(b.name) && !isWinner(b.name)); merch = all.filter(b => isMerch(b.name)); winners = all.filter(b => isWinner(b.name));
+    const all = toBins(csv); bins = all.filter(b => !isMerch(b.name) && !isWinner(b.name) && !isBattle(b.name)); merch = all.filter(b => isMerch(b.name)); winners = all.filter(b => isWinner(b.name)); battleBins = all.filter(b => isBattle(b.name));
     $("#foot").textContent = "Updated " + new Date().toLocaleString();
     if (REQUEST_URL){ registerAll(); reconcile(); }
     render();

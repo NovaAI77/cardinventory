@@ -49,7 +49,7 @@ def main():
     for r in rows:
         r = {k.strip(): (v or "").strip() for k, v in r.items() if k}
         b = re.sub(r"\s+", " ", r.get("Bin", ""))
-        if not b or r.get("Qty", "") == "0" or re.search(r"\bebay\b", b, re.I) or re.match(r"winner", b, re.I):   # Winner bin = Ice Battles prizes, not for sale
+        if not b or r.get("Qty", "") == "0" or re.search(r"\bebay\b", b, re.I) or re.match(r"winner|battle", b, re.I):   # Winner / Battle bins = Ice Battles prizes and deck, not for sale
             continue
         if not (r.get("Player") or r.get("Card #") or r.get("Notes")):
             continue
