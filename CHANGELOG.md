@@ -17,6 +17,10 @@
   - **Guess the player:** a daily mystery player from your bins. Each miss reveals another clue, and there's a practice round for more.
   - Each answer links to your cards of that player. Visitors get a "days in a row" count and a Share score button.
   - The page name is the new `TRIVIA` setting; `""` hides it.
+- **Desktop / mobile switch:** a link in the banner corner and in the footer.
+  - Phones can switch to the full desktop layout and back.
+  - Computers can preview the site in a phone-sized frame.
+  - The choice is remembered in that browser.
 
 ## v8.7 — December 14, 2026
 

@@ -330,6 +330,14 @@ Free, no cookies, and no DNS change needed. It shows visits, top pages, where vi
 
 The token in the snippet isn't secret; it only says which site the visits belong to. Visitors with ad blockers may not be counted, so the numbers run a little low. To turn it off, delete the snippet.
 
+## 6f7b. Desktop / mobile view switch
+
+Every page has a small **🖥️ Desktop view** / **📱 Mobile view** link, at the corner of the banner and at the end of the footer's Browse list.
+- **On a phone:** Desktop view shows the full desktop layout (zoomed out), and Mobile view goes back.
+- **On a computer:** Mobile view shows the site in a phone-sized frame, which is handy for checking how it looks on phones, and "Back to desktop view" ends it.
+
+The choice is remembered in that browser until it's switched back. Nothing to set up.
+
 ## 6f8. Hockey Trivia (Other Stuff page)
 
 A trivia page that runs itself. It needs the Rink Report stats (section 6g) and at least 6 active players.

@@ -4,6 +4,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* Desktop/mobile switch (links in the banner and footer). "desktop" = phone shows the full desktop layout; "mobile" = a computer shows the phone layout in a phone-sized frame. */
+try { window.__view = localStorage.getItem("view") || "";
+  if (window.__view === "desktop") document.querySelector('meta[name="viewport"]').content = "width=1280";
+  window.__phoneFrame = window.__view === "mobile" && window.top === window && innerWidth >= 700;
+  if (window.__phoneFrame) document.documentElement.classList.add("phoneframe");
+} catch (e) {}</script>
 <title>Card Bin Inventory</title>
 <!-- Share previews (Facebook, Discord, texts…). Use your full site address. -->
 <meta name="description" content="Hockey card bins. Every bin and what's in it. No breaks, no gimmicks, real cards.">
@@ -184,6 +190,12 @@ body.jersey .shead{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}body.jersey .
 .trvclues{display:grid;gap:6px}.trvclues div{display:flex;gap:10px;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:5px}.trvclues span{color:var(--mute);font-size:14px}.trvclues b{text-align:right}.trvclues .lock b{opacity:.5}
 .trvgl{display:flex;flex-wrap:wrap;gap:6px}.trvgl span{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
 .trvform{display:flex;gap:8px}.trvform input{flex:1;padding:11px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.vbanner{position:absolute;top:10px;right:max(14px,calc((100% - 1260px)/2));z-index:3;font-size:13px;font-weight:700;color:#fff;text-decoration:none;padding:4px 12px;border-radius:999px;background:rgba(13,17,23,.55);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px)}.vbanner:hover{background:rgba(13,17,23,.8)}@media(max-width:959px){.vbanner{top:auto;bottom:10px;right:14px}.top>.wrap{padding-bottom:34px}}
+html.phoneframe body>*:not(.phonebox){display:none!important}
+html.phoneframe body{background:#1b222c}
+.phonebox{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 0;min-height:100vh}
+.phonebar{display:flex;gap:18px;align-items:center;color:#c9d1d9;font-weight:700}.phonebar a{color:#fff;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);text-decoration:none}
+.phonebox iframe{width:390px;height:min(844px,calc(100vh - 90px));border:10px solid #0d1117;border-radius:36px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .cartnote a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 .cartnote{white-space:pre-line;max-width:1260px;margin:14px auto 16px;padding:12px 16px;border-radius:12px;background:#fff7d6;border:1.5px solid #f2d36b;color:#5b4500;font-weight:600;text-align:center}
 @media(max-width:1300px){.cartnote{margin:14px 20px 0}}
@@ -1863,17 +1875,37 @@ function syncDock(){
   else if (cov.classList.contains("was-dock")) cov.hidden = true;
   cov.classList.toggle("was-dock", !!on);
 }
+/* Desktop/mobile view switch */
+const inFrame = window.top !== window;
+function viewMode(){ // what the visitor sees now, and what the link switches to
+  const wideNow = WIDE.matches && !inFrame;
+  return wideNow ? { label: "📱 Mobile view", to: window.__view === "desktop" ? "" : "mobile" } : { label: "🖥️ Desktop view", to: inFrame ? "" : "desktop" };
+}
+function setView(to){ try { to ? localStorage.setItem("view", to) : localStorage.removeItem("view"); } catch {}
+  const t = inFrame ? window.top : window; t.location.href = location.href; }   // reload (the top page, when inside the phone frame)
+function viewLinks(){ const m = viewMode(); document.querySelectorAll(".viewsw").forEach(a => a.textContent = m.label); }
+document.addEventListener("click", e => { const a = e.target.closest(".viewsw"); if (!a) return; e.preventDefault(); setView(viewMode().to); });
+{ const a = document.createElement("a"); a.href = "#"; a.className = "viewsw vbanner noprint"; document.querySelector(".top").append(a); }
+if (window.__phoneFrame){   // computer set to mobile view: show the site in a phone-sized frame
+  const box = document.createElement("div"); box.className = "phonebox";
+  box.innerHTML = `<div class="phonebar"><span>📱 Mobile view</span><a href="#" class="phoneback">🖥️ Back to desktop view</a></div><iframe title="Mobile view" src="${esc(location.href)}"></iframe>`;
+  document.body.prepend(box);
+  box.querySelector(".phoneback").addEventListener("click", e => { e.preventDefault(); setView(""); });
+  box.querySelector("iframe").addEventListener("load", e => { try { const l = e.target.contentWindow.location; history.replaceState(null, "", l.pathname + l.search + l.hash); document.title = e.target.contentWindow.document.title; } catch {} });
+}
 // Footer
 const sitefoot = document.createElement("footer"); sitefoot.className = "sitefoot band noprint";
 { const mail = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(CONTACT_EMAIL) ? CONTACT_EMAIL : "";
   sitefoot.innerHTML = `<div class="wrap fgrid">
     <div>${BRAND ? `<div class="fbrand">${brandWords()}</div>` : ""}${ABOUT ? `<p>${esc(ABOUT)}</p>` : ""}</div>
     <div><h4>Buying</h4><p>Add cards to your cart and send a request. ${PAYPAL_ME ? "Pay person-to-person with PayPal; secure checkout is coming soon." : "The seller will contact you to arrange payment."}</p>${mail ? `<p><a href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ""}</div>
-    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}${OTHER_PAGE ? `<a href="?other">${esc(OTHER_PAGE)}</a><br>` : ""}<a href="?labels">QR labels</a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
+    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}${OTHER_PAGE ? `<a href="?other">${esc(OTHER_PAGE)}</a><br>` : ""}<a href="?labels">QR labels</a><br><a href="#" class="viewsw"></a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
   </div>`; }
 document.querySelector("main").after(sitefoot);
-WIDE.addEventListener("change", () => { render(); syncDock(); drawBar(); });
+viewLinks();
+WIDE.addEventListener("change", () => { render(); syncDock(); drawBar(); viewLinks(); });
 (async () => {
+  if (window.__phoneFrame) return;   // the phone-sized frame loads the page itself
   try {
     let csv = SAMPLE;
     if (SHEET_CSV_URL){ const r = await fetch(SHEET_CSV_URL, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); csv = await r.text(); }
