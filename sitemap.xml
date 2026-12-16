@@ -7,6 +7,7 @@
   <url><loc>https://no-breakers.com/?stats&amp;tab=predict</loc><priority>0.5</priority></url>
   <url><loc>https://no-breakers.com/?other</loc><priority>0.5</priority></url>
   <url><loc>https://no-breakers.com/?trivia</loc><priority>0.4</priority></url>
+  <url><loc>https://no-breakers.com/?battle</loc><priority>0.4</priority></url>
   <url><loc>https://no-breakers.com/?stars</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?tier=%242-%245</loc><priority>0.8</priority></url>
   <url><loc>https://no-breakers.com/?tier=MISC</loc><priority>0.8</priority></url>
