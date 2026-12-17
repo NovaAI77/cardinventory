@@ -575,6 +575,12 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 .srow .sgo{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;white-space:nowrap}.srow .sgo b{font-size:16px}.srow .sgo span{font-size:13px;color:#c9d1d9}.srow .sgo em{font-style:normal;font-weight:800;margin-top:4px;padding:5px 12px;border-radius:999px;background:var(--t1);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
 @media (max-width:720px){.srow{grid-template-columns:1fr auto;gap:10px 12px;padding:14px}.srow .sstat{grid-column:1/-1;grid-row:2}.srow .sid b{font-size:19px}.srow .ssn{gap:12px}.srow .ssn b{font-size:18px}.srow .sgo em{padding:4px 10px}}
 /* Sizzle Reels page (?reels): the Ice rink look, light whatever the site's theme */
+:root{--bg:light-dark(#eef3fa,#0c1424)}   /* ice */
+/* Ice rink background on every page (showcase pages keep their jersey: body.jersey) */
+body:not(.jersey){background:
+  linear-gradient(90deg,transparent calc(50% - 4px),var(--rinkR) calc(50% - 4px) calc(50% + 4px),transparent calc(50% + 4px)),
+  linear-gradient(90deg,transparent 18%,var(--rinkB) 18% calc(18% + 8px),transparent calc(18% + 8px) 82%,var(--rinkB) 82% calc(82% + 8px),transparent calc(82% + 8px)),
+  var(--bg);--rinkB:light-dark(rgb(31 67 201/.1),rgb(61 95 230/.13));--rinkR:light-dark(rgb(200 16 46/.12),rgb(200 16 46/.16));background-attachment:fixed}
 .reelspage header.top .row,.reelspage .tools{display:none}
 .reelspage .top{min-height:0!important;background:none!important;color:var(--ink);padding-top:14px}.reelspage .top .crumb{color:var(--ink);margin-bottom:6px}.reelspage .top::before,.reelspage .top::after{display:none!important}
 .reels{--ri:#0e1530;--rm:#3b4566;--rb:#1f43c9;--rr:#c8102e;--rl:#d5ddec;background:#eef3fa;color:var(--ri);border-radius:20px;overflow:hidden;margin:6px 0 10px}
@@ -587,7 +593,8 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 .rframes em{font-style:normal;font-size:20px}.rframes .on{border-color:#ffd23f;color:#ffd23f;background:#1d2650}
 .rhin{position:relative;padding:44px 40px;max-width:560px;display:flex;flex-direction:column;gap:12px}
 .rkick{margin:0;color:var(--rr);font:800 13px Barlow,sans-serif;letter-spacing:.2em}
-.rtitle{margin:0;text-transform:uppercase;font:400 92px/.95 "Faster One","Alfa Slab One",serif;color:var(--rb);text-shadow:-4px 0 0 var(--rr),-10px 0 0 rgba(200,16,46,.4),-17px 0 0 rgba(200,16,46,.15)}
+.rhin .rlogo{display:block;width:200px;height:auto;align-self:flex-start}
+.rtitle{margin:0;font:400 86px/1 "Alfa Slab One",serif;color:var(--rb);text-shadow:-4px 0 0 var(--rr),-10px 0 0 rgba(200,16,46,.4),-17px 0 0 rgba(200,16,46,.15)}
 .rsub{margin:0;font:600 20px/1.4 Barlow,sans-serif}
 .rcta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:4px}.rcta>span{font-weight:700;color:var(--rm)}
 .reels .rbtn,.reels .rbtn2{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font-weight:800;text-decoration:none}
@@ -612,7 +619,7 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 .rband{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:24px 28px;background:var(--rb);color:#fff;border-radius:18px}.rband p{margin:0;flex:1 1 380px;font:600 18px/1.45 Barlow,sans-serif}
 .reels .rband a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;background:#fff;color:var(--rb);font-weight:800;text-decoration:none}
 .reeltile .art span{font-size:58px}
-@media (max-width:700px){.rhero{min-height:0}.rhin{padding:28px 20px}.rtitle{font-size:58px}.rstrip{display:none}.rice i{opacity:.15}.rice b{display:none}.rbody{padding:4px 14px 20px;gap:28px}.rnow{padding:18px;gap:18px}.rnpic{flex:1 1 100%;max-width:260px;margin:0 auto}.rntx h2{font-size:30px}.rtile{flex-basis:300px}}
+@media (max-width:700px){.rhero{min-height:0}.rhin{padding:28px 20px}.rtitle{font-size:56px}.rhin .rlogo{width:160px}.rstrip{display:none}.rice i{opacity:.15}.rice b{display:none}.rbody{padding:4px 14px 20px;gap:28px}.rnow{padding:18px;gap:18px}.rnpic{flex:1 1 100%;max-width:260px;margin:0 auto}.rntx h2{font-size:30px}.rtile{flex-basis:300px}}
 .othertile .art{display:grid;place-items:center;align-content:start;padding-top:8px}.othertile .art span{font-size:64px;opacity:.55}
 .osec{margin:0 0 28px}.osec h2{font:400 22px "Alfa Slab One",serif;margin:0 0 12px}
 .olinks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
@@ -1948,7 +1955,7 @@ function reelsPage(){
   const tile = r => `<article class="rtile bitem" data-ix="${d(r).ix}">${d(r).pic || `<div class="rnopic" aria-hidden="true">▶</div>`}<div class="rtx"><span class="rtag">${esc([r.num && "#" + r.num, r.team].filter(Boolean).join(" · "))}</span><b>${r.player ? plink(r.player) : esc(d(r).title)}</b><p>${esc(r.play)}</p><div class="rrow">${watch(r, "rwatch")}<strong>${esc(priceOf(r))}</strong></div></div></article>`;
   const hero = `<section class="rhero" aria-label="${esc(SIZZLE_PAGE)}"><div class="rice" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
     <div class="rstrip" aria-hidden="true"><div class="rframes">${all.slice(0, 4).map((r, i) => `<span${i === 1 ? ' class="on"' : ""}><em>▶</em>${esc(r.num || "")}</span>`).join("")}</div></div>
-    <div class="rhin"><p class="rkick">${esc((SITE_TEXT || "Now").toUpperCase())} PRESENTS</p><h2 class="rtitle">${esc(SIZZLE_PAGE).replace(" ", "<br>")}</h2>
+    <div class="rhin"><img class="rlogo" src="${esc(LOGO_FULL)}" alt="${esc(SITE_TEXT || "No Breakers")}" width="200" height="84"><h2 class="rtitle">${esc(SIZZLE_PAGE).replace(" ", "<br>")}</h2>
       <p class="rsub">The plays behind the cards. Watch every highlight, then grab the card${prices.length === 1 ? " for " + esc(prices[0]) : ""}.</p>
       <div class="rcta"><a class="rbtn" href="#rnow">▶ Start watching</a><span>${all.length} reel${all.length === 1 ? "" : "s"}${prices.length === 1 ? " · " + esc(prices[0]) + " each" : ""}</span></div></div></section>`;
   const f = list[Math.floor(Date.now() / 864e5) % list.length], fd = d(f), fp = priceOf(f);   // a different reel up front each day
