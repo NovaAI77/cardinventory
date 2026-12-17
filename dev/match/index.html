@@ -97,7 +97,7 @@ h1:after{content:"";display:block;width:90px;height:5px;margin-top:8px;border-ra
   <div class="board" id="board" aria-label="Rink Match cards, 3 rows of 4"></div>
 
   <div class="tools" id="tools" hidden>
-    <p><b>Test copy only:</b> try pictures before uploading (they stay on this device). For real, upload them to the <code>dev/match/</code> folder in the repo as skates.png, sticks.png, jersey.png, trophy.png, pond.png, player.png.</p>
+    <p><b>Test copy only:</b> try pictures before uploading (they stay on this device). For real, upload them to the <code>dev/match/</code> folder in the repo as 1.jpg to 6.jpg.</p>
     <label class="btn" for="pick">🖼 Try my pictures</label>
     <input id="pick" type="file" accept="image/*" multiple hidden>
   </div>
@@ -115,19 +115,20 @@ h1:after{content:"";display:block;width:90px;height:5px;margin-top:8px;border-ra
 <script>
 /* =====================================================================
    YOUR PICTURES GO HERE.
-   Six cards = six pairs. The pictures sit next to this page: dev/match/ for
-   the test copy, match/ for the live game (promote copies them over).
-   Use these exact names. A picture that isn't there yet
+   Six cards = six pairs. The pictures sit next to this page, named 1.jpg to
+   6.jpg: dev/match/ for the test copy, match/ for the live game (promote
+   copies them over). To swap one, upload a new picture with the same number.
+   A name here ("Skates") adds a label under the picture; "" = no label. A picture that isn't there yet
    shows the "IMAGE # goes here" placeholder. Any other link (or a Google
    Drive share link) works too.
    ===================================================================== */
 const CARDS = [
-  { name: "Skates",       icon: "⛸️", img: "./skates.png" },
-  { name: "Sticks",       icon: "🏒", img: "./sticks.png" },
-  { name: "Jersey",       icon: "👕", img: "./jersey.png" },
-  { name: "Trophy",       icon: "🏆", img: "./trophy.png" },
-  { name: "Pond rink",    icon: "❄️", img: "./pond.png" },
-  { name: "The player",   icon: "🥅", img: "./player.png" },
+  { name: "", icon: "⛸️", img: "./1.jpg" },
+  { name: "", icon: "🏒", img: "./2.jpg" },
+  { name: "", icon: "👕", img: "./3.jpg" },
+  { name: "", icon: "🏆", img: "./4.jpg" },
+  { name: "", icon: "❄️", img: "./5.jpg" },
+  { name: "", icon: "🥅", img: "./6.jpg" },
 ];
 
 /* ---------- helpers ---------- */
@@ -183,11 +184,13 @@ const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 function faceHTML(c, i){
   const src = localPics[i] || (c.img ? imgUrl(c.img) : "");
   return src
-    ? `<img src="${esc(src)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" onerror="this.outerHTML=phHTML(${i})"><span class="lbl">${esc(c.name)}</span>`
-    : phHTML(i) + `<span class="lbl">${esc(c.name)}</span>`;
+    ? `<img src="${esc(src)}" alt="${esc(c.name || "Picture " + (i + 1))}" referrerpolicy="no-referrer" onerror="this.outerHTML=phHTML(${i})">${lbl(c)}`
+    : phHTML(i) + lbl(c);
+}
+function lbl(c){ return c.name ? `<span class="lbl">${esc(c.name)}</span>` : "";
 }
 function phHTML(i){ const c = CARDS[i];
-  return `<div class="ph"><i aria-hidden="true">${c.icon}</i><em>IMAGE ${i + 1}<br>goes here</em></div>`;
+  return `<div class="ph"><i aria-hidden="true">${c.icon}</i><em>${i + 1}.jpg<br>goes here</em></div>`;
 }
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -208,14 +211,14 @@ function flip(el){
   if (lock || el.classList.contains("up") || el.classList.contains("done")) return;
   if (!startAt) { startAt = Date.now(); timer = setInterval(tick, 500); }
   const k = deck[+el.dataset.n];
-  el.classList.add("up"); el.setAttribute("aria-label", CARDS[k].name); SFX.flip();
+  el.classList.add("up"); el.setAttribute("aria-label", CARDS[k].name || "Picture " + (k + 1)); SFX.flip();
   if (!first) { first = el; return; }
   moves++; $("#moves").textContent = moves;
   const a = first; first = null;
   if (deck[+a.dataset.n] === k) {
     lock = true;
     setTimeout(() => {
-      [a, el].forEach(c => { c.classList.remove("up"); c.classList.add("done", "pop"); c.setAttribute("aria-label", CARDS[k].name + ", matched"); });
+      [a, el].forEach(c => { c.classList.remove("up"); c.classList.add("done", "pop"); c.setAttribute("aria-label", (CARDS[k].name || "Picture " + (k + 1)) + ", matched"); });
       pairs++; $("#pairs").textContent = pairs + " / " + CARDS.length; SFX.match(); lock = false;
       if (pairs === CARDS.length) setTimeout(won, 450);
     }, 320);
