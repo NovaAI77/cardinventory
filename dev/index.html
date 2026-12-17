@@ -612,14 +612,14 @@ body:not(.jersey){background:
 .rtile .pic,.rtile .rnopic{flex:none;width:104px}.rtx{display:flex;flex-direction:column;gap:4px;min-width:0}
 .rtag{color:var(--rr);font:700 12px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .rtx b{font:400 19px "Alfa Slab One",serif}.reels .rtx b a{color:var(--ri);text-decoration:none}.reels .rtx b a:hover{text-decoration:underline}
-.rtx p{margin:0;color:var(--rm);line-height:1.35}.rrow{margin-top:auto;display:flex;align-items:center;gap:14px}
-.reels .rwatch{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--rb)}.rwatch small{display:none}
+.rtx p{margin:0;color:var(--rm);line-height:1.35}.rrow{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.reels .rwatch{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--rb);white-space:nowrap}.rcard{margin-left:auto;padding:4px 10px;border-radius:8px;background:#eef3fa;color:var(--rm);font-size:14px;white-space:nowrap}.rcard strong{color:var(--ri)}.rwatch small{display:none}
 .rchips{display:flex;flex-wrap:wrap;gap:10px}.reels .rchip{display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #b7c3dc;color:var(--ri);text-decoration:none;font-weight:600}
 .rchip b{color:var(--rr)}.reels .rchip.on{background:var(--rb);border-color:var(--rb);color:#fff}.rchip.on b{color:#fff}
 .rband{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:24px 28px;background:var(--rb);color:#fff;border-radius:18px}.rband p{margin:0;flex:1 1 380px;font:600 18px/1.45 Barlow,sans-serif}
 .reels .rband a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;background:#fff;color:var(--rb);font-weight:800;text-decoration:none}
 .reeltile .art span{font-size:58px}
-@media (max-width:700px){.rhero{min-height:0}.rhin{padding:28px 20px}.rtitle{font-size:56px}.rhin .rlogo{width:160px}.rstrip{display:none}.rice i{opacity:.15}.rice b{display:none}.rbody{padding:4px 14px 20px;gap:28px}.rnow{padding:18px;gap:18px}.rnpic{flex:1 1 100%;max-width:260px;margin:0 auto}.rntx h2{font-size:30px}.rtile{flex-basis:300px}}
+@media (max-width:700px){.rhero{min-height:0}.rhin{padding:28px 20px}.rtitle{font-size:56px}.rhin .rlogo{width:160px}.rstrip{display:none}.rice i{opacity:.15}.rice b{display:none}.rbody{padding:4px 14px 20px;gap:28px}.rnow{padding:18px;gap:18px}.rnpic{flex:1 1 100%;max-width:260px;margin:0 auto}.rntx h2{font-size:30px}.rtile{flex-basis:300px}.reels .rbtn small{display:none}.rcard{margin-left:0}}
 .othertile .art{display:grid;place-items:center;align-content:start;padding-top:8px}.othertile .art span{font-size:64px;opacity:.55}
 .osec{margin:0 0 28px}.osec h2{font:400 22px "Alfa Slab One",serif;margin:0 0 12px}
 .olinks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
@@ -1950,14 +1950,14 @@ function reelsPage(){
   const list = team && all.some(r => r.team === team) ? all.filter(r => r.team === team) : all;
   const d = r => r.d || (r.d = cardData(r.it, r.b.name, true, C, true));
   const priceOf = r => { const x = d(r); return x.price || (x.each != null ? money(x.each) : ""); };
-  const watch = (r, cls) => `<a class="${cls}" href="${esc(r.it.video)}" target="_blank" rel="noopener">▶ Watch the play${/nhl\.com/i.test(r.it.video) ? ` <small>on NHL.com</small>` : ""}</a>`;
+  const watch = (r, cls) => `<a class="${cls}" href="${esc(r.it.video)}" target="_blank" rel="noopener">▶ Watch${cls === "rbtn" ? " the play" : ""} free${/nhl\.com/i.test(r.it.video) ? ` <small>on NHL.com</small>` : ""}</a>`;
   const prices = [...new Set(all.map(priceOf).filter(Boolean))];
-  const tile = r => `<article class="rtile bitem" data-ix="${d(r).ix}">${d(r).pic || `<div class="rnopic" aria-hidden="true">▶</div>`}<div class="rtx"><span class="rtag">${esc([r.num && "#" + r.num, r.team].filter(Boolean).join(" · "))}</span><b>${r.player ? plink(r.player) : esc(d(r).title)}</b><p>${esc(r.play)}</p><div class="rrow">${watch(r, "rwatch")}<strong>${esc(priceOf(r))}</strong></div></div></article>`;
+  const tile = r => `<article class="rtile bitem" data-ix="${d(r).ix}">${d(r).pic || `<div class="rnopic" aria-hidden="true">▶</div>`}<div class="rtx"><span class="rtag">${esc([r.num && "#" + r.num, r.team].filter(Boolean).join(" · "))}</span><b>${r.player ? plink(r.player) : esc(d(r).title)}</b><p>${esc(r.play)}</p><div class="rrow">${watch(r, "rwatch")}${priceOf(r) ? `<span class="rcard">Card <strong>${esc(priceOf(r))}</strong></span>` : ""}</div></div></article>`;
   const hero = `<section class="rhero" aria-label="${esc(SIZZLE_PAGE)}"><div class="rice" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
     <div class="rstrip" aria-hidden="true"><div class="rframes">${all.slice(0, 4).map((r, i) => `<span${i === 1 ? ' class="on"' : ""}><em>▶</em>${esc(r.num || "")}</span>`).join("")}</div></div>
     <div class="rhin"><img class="rlogo" src="${esc(LOGO_FULL)}" alt="${esc(SITE_TEXT || "No Breakers")}" width="200" height="84"><h2 class="rtitle">${esc(SIZZLE_PAGE).replace(" ", "<br>")}</h2>
       <p class="rsub">The plays behind the cards. Watch every highlight, then grab the card${prices.length === 1 ? " for " + esc(prices[0]) : ""}.</p>
-      <div class="rcta"><a class="rbtn" href="#rnow">▶ Start watching</a><span>${all.length} reel${all.length === 1 ? "" : "s"}${prices.length === 1 ? " · " + esc(prices[0]) + " each" : ""}</span></div></div></section>`;
+      <div class="rcta"><a class="rbtn" href="#rnow">▶ Start watching</a><span>${all.length} reel${all.length === 1 ? "" : "s"}, free to watch${prices.length === 1 ? " · cards " + esc(prices[0]) + " each" : ""}</span></div></div></section>`;
   const f = list[Math.floor(Date.now() / 864e5) % list.length], fd = d(f), fp = priceOf(f);   // a different reel up front each day
   const now = `<section class="rnow bitem" id="rnow" data-ix="${fd.ix}" aria-label="Now playing"><div class="rnpic">${fd.pic || `<div class="rnopic" aria-hidden="true">▶</div>`}</div>
     <div class="rntx"><p class="rkick">NOW PLAYING${f.num ? " · #" + esc(f.num) : ""}</p><h2>${esc(f.player || fd.title)}</h2><p class="rplay">${esc(f.play)}</p>
