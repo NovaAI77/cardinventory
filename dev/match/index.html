@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rink Match — No Breakers</title>
+<link rel="icon" href="/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===================== Rink Match: 3 rows of 4 cards, 6 pairs ===================== */
+:root{--ink:#0e1530;--mute:#3b4566;--blue:#1f43c9;--red:#c8102e;--line:#d5ddec;--ice:#eef3fa;--gold:#ffd23f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ice);color:var(--ink);font-family:Barlow,system-ui,sans-serif}
+body{min-height:100vh;background:
+  linear-gradient(90deg,transparent calc(50% - 4px),rgba(200,16,46,.12) calc(50% - 4px) calc(50% + 4px),transparent calc(50% + 4px)),
+  linear-gradient(90deg,transparent 18%,rgba(31,67,201,.1) 18% calc(18% + 8px),transparent calc(18% + 8px) 82%,rgba(31,67,201,.1) 82% calc(82% + 8px),transparent calc(82% + 8px)),
+  var(--ice)}
+.wrap{max-width:860px;margin:0 auto;padding:26px 18px 40px}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px;color:var(--ink);font-weight:800;text-decoration:none}.home:hover{text-decoration:underline}
+.kick{margin:0;color:var(--red);font:800 12px Barlow;letter-spacing:.22em}
+h1{margin:2px 0 4px;font:400 clamp(38px,7vw,60px)/1 Graduate,serif;color:var(--blue);text-shadow:-3px 0 0 var(--red),-7px 0 0 rgba(200,16,46,.3)}
+.sub{margin:0 0 18px;color:var(--mute);font-weight:600;font-size:17px}
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:92px}
+.stat small{display:block;color:var(--mute);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.stat b{font:400 22px Graduate,serif}
+.hud .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--blue);background:#fff;color:var(--ink);font:800 15px Barlow;cursor:pointer}
+.btn:hover{background:#f5f8ff}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.red:hover{background:#a50d26}
+.btn:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2vw,16px);perspective:1200px}
+.card{position:relative;aspect-ratio:5/7;border:0;padding:0;background:none;cursor:pointer;border-radius:14px}
+.card .in{position:absolute;inset:0;transition:transform .45s cubic-bezier(.3,.7,.3,1.2);transform-style:preserve-3d}
+.card.up .in,.card.done .in{transform:rotateY(180deg)}
+.face,.back{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.back{background:repeating-linear-gradient(45deg,#1f43c9 0 12px,#1b3bb0 12px 24px);border:5px solid #fff;box-shadow:0 0 0 1px var(--line),0 6px 14px rgba(14,21,48,.16);display:grid;place-items:center}
+.back span{font:400 clamp(22px,5vw,38px) Graduate,serif;color:#fff;text-shadow:-2px 0 0 var(--red)}
+.back:after{content:"";position:absolute;inset:8px;border:2px solid rgba(255,255,255,.35);border-radius:8px}
+.face{transform:rotateY(180deg);background:#fff;border:1px solid var(--line);box-shadow:0 6px 14px rgba(14,21,48,.14);display:flex;flex-direction:column}
+.face img{flex:1;width:100%;min-height:0;object-fit:cover;display:block}
+.face .lbl{padding:6px 4px 7px;text-align:center;font:800 clamp(10px,1.8vw,13px) Barlow;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);border-top:3px solid var(--red)}
+.ph{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:8px 8px 0;border:2px dashed #b7c3dc;border-radius:10px;background:linear-gradient(160deg,#f4f7fc,#e3eaf6);color:var(--mute);text-align:center;padding:6px}
+.ph i{font-style:normal;font-size:clamp(22px,5vw,40px)}
+.ph em{font-style:normal;font:700 clamp(9px,1.6vw,12px) Barlow;letter-spacing:.06em}
+.card.done .face{box-shadow:0 0 0 4px var(--gold),0 8px 22px rgba(200,140,0,.35)}
+.card.done{cursor:default}
+.card.pop .in{animation:pop .5s}
+@keyframes pop{0%{transform:rotateY(180deg) scale(1)}45%{transform:rotateY(180deg) scale(1.08)}100%{transform:rotateY(180deg) scale(1)}}
+.card.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+.win{position:fixed;inset:0;background:rgba(14,21,48,.55);display:grid;place-items:center;padding:20px;z-index:10}
+.win[hidden]{display:none}
+.win .box{background:#fff;border-radius:20px;padding:28px 30px;max-width:420px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.win h2{margin:6px 0 8px;font:400 40px Graduate,serif;color:var(--blue);text-shadow:-3px 0 0 var(--red)}
+.win p{margin:0 0 18px;font-weight:600;color:var(--mute);font-size:17px}
+.win .best{color:var(--red);font-weight:800}
+
+.tools[hidden]{display:none}
+.tools{margin-top:22px;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tools p{margin:0;flex:1 1 300px;color:var(--mute);font-weight:600;font-size:14px;line-height:1.45}
+.confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:11;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.card .in{transition:none}.card.pop .in,.card.shake,.confetti{animation:none}}
+@media (max-width:520px){.wrap{padding:18px 10px 30px}.stat{min-width:0;padding:6px 10px}.stat b{font-size:18px}.face .lbl{letter-spacing:.04em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="../?other">&larr; No Breakers</a>
+  <p class="kick">NO BREAKERS PRESENTS</p>
+  <h1>RINK MATCH</h1>
+  <p class="sub">Flip two cards. Find all 6 pairs in as few moves as you can.</p>
+
+  <div class="hud">
+    <div class="stat"><small>Moves</small><b id="moves">0</b></div>
+    <div class="stat"><small>Pairs</small><b id="pairs">0 / 6</b></div>
+    <div class="stat"><small>Time</small><b id="time">0:00</b></div>
+    <div class="stat"><small>Best</small><b id="best">—</b></div>
+    <span class="sp"></span>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Sound on</button>
+    <button class="btn red" id="again">↻ New game</button>
+  </div>
+
+  <div class="board" id="board" aria-label="Rink Match cards, 3 rows of 4"></div>
+
+  <div class="tools" id="tools" hidden>
+    <p><b>Test copy only:</b> try pictures before uploading (they stay on this device). For real, upload them to the <code>match/</code> folder in the repo as skates.png, sticks.png, jersey.png, trophy.png, pond.png, player.png.</p>
+    <label class="btn" for="pick">🖼 Try my pictures</label>
+    <input id="pick" type="file" accept="image/*" multiple hidden>
+  </div>
+</div>
+
+<div class="win" id="win" hidden role="dialog" aria-modal="true" aria-labelledby="winh">
+  <div class="box">
+    <p class="kick">FINAL HORN</p>
+    <h2 id="winh">YOU WIN!</h2>
+    <p id="winmsg"></p>
+    <button class="btn red" id="again2">↻ Play again</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   YOUR PICTURES GO HERE.
+   Six cards = six pairs. Upload the pictures to the match/ folder in the
+   cardinventory repo with these exact names. A picture that isn't there yet
+   shows the "IMAGE # goes here" placeholder. Any other link (or a Google
+   Drive share link) works too.
+   ===================================================================== */
+const CARDS = [
+  { name: "Skates",       icon: "⛸️", img: "/match/skates.png" },
+  { name: "Sticks",       icon: "🏒", img: "/match/sticks.png" },
+  { name: "Jersey",       icon: "👕", img: "/match/jersey.png" },
+  { name: "Trophy",       icon: "🏆", img: "/match/trophy.png" },
+  { name: "Pond rink",    icon: "❄️", img: "/match/pond.png" },
+  { name: "The player",   icon: "🥅", img: "/match/player.png" },
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+function imgUrl(u){                       // Drive share link → direct picture
+  const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/);
+  return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w600" : u;
+}
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch {} }
+};
+
+/* ---------- sound (made in the browser, no files needed) ---------- */
+let ac = null, soundOn = store.get("rm_sound") !== "off";
+function ctx(){ if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; } } if (ac && ac.state === "suspended") ac.resume(); return ac; }
+function tone(freq, dur, { type = "sine", vol = .18, at = 0, slide = 0 } = {}){
+  const a = soundOn && ctx(); if (!a) return;
+  const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, { vol = .12, at = 0, hp = 1800 } = {}){   // skate "scrape"
+  const a = soundOn && ctx(); if (!a) return;
+  const len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + at;
+  s.buffer = buf; f.type = "highpass"; f.frequency.value = hp; g.gain.value = vol;
+  s.connect(f).connect(g).connect(a.destination); s.start(t);
+}
+const SFX = {
+  flip(){ noise(.09, { vol: .16, hp: 2600 }); tone(520, .06, { type: "triangle", vol: .06 }); },
+  match(){ tone(660, .14, { type: "triangle" }); tone(990, .22, { type: "triangle", at: .1 }); tone(1320, .3, { type: "sine", vol: .1, at: .2 }); },
+  miss(){ tone(180, .18, { type: "square", vol: .05, slide: -60 }); noise(.12, { vol: .07, at: .02, hp: 400 }); },   // puck off the post
+  win(){ // goal horn + little organ run
+    tone(155, 1.1, { type: "sawtooth", vol: .09 }); tone(233, 1.1, { type: "sawtooth", vol: .07 });
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, { type: "square", vol: .06, at: 1.15 + i * .14 }));
+    tone(1047, .6, { type: "triangle", vol: .1, at: 1.75 });
+  }
+};
+function setSound(on){
+  soundOn = on; store.set("rm_sound", on ? "on" : "off");
+  const b = $("#sound"); b.textContent = on ? "🔊 Sound on" : "🔇 Sound off"; b.setAttribute("aria-pressed", on);
+}
+
+/* ---------- game ---------- */
+let deck = [], first = null, lock = false, moves = 0, pairs = 0, startAt = 0, timer = null, localPics = [];
+const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+
+function faceHTML(c, i){
+  const src = localPics[i] || (c.img ? imgUrl(c.img) : "");
+  return src
+    ? `<img src="${esc(src)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" onerror="this.outerHTML=phHTML(${i})"><span class="lbl">${esc(c.name)}</span>`
+    : phHTML(i) + `<span class="lbl">${esc(c.name)}</span>`;
+}
+function phHTML(i){ const c = CARDS[i];
+  return `<div class="ph"><i aria-hidden="true">${c.icon}</i><em>IMAGE ${i + 1}<br>goes here</em></div>`;
+}
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function newGame(){
+  clearInterval(timer); timer = null; startAt = 0;
+  first = null; lock = false; moves = 0; pairs = 0;
+  $("#moves").textContent = "0"; $("#pairs").textContent = "0 / " + CARDS.length; $("#time").textContent = "0:00";
+  const b = store.get("rm_best"); $("#best").textContent = b ? b + " moves" : "—";
+  $("#win").hidden = true;
+  deck = shuffle(CARDS.flatMap((c, i) => [i, i]));
+  $("#board").innerHTML = deck.map((k, n) =>
+    `<button class="card" data-n="${n}" aria-label="Card ${n + 1}, face down"><span class="in"><span class="back"><span>NB</span></span><span class="face">${faceHTML(CARDS[k], k)}</span></span></button>`).join("");
+}
+
+function tick(){ $("#time").textContent = fmt(Math.floor((Date.now() - startAt) / 1000)); }
+
+function flip(el){
+  if (lock || el.classList.contains("up") || el.classList.contains("done")) return;
+  if (!startAt) { startAt = Date.now(); timer = setInterval(tick, 500); }
+  const k = deck[+el.dataset.n];
+  el.classList.add("up"); el.setAttribute("aria-label", CARDS[k].name); SFX.flip();
+  if (!first) { first = el; return; }
+  moves++; $("#moves").textContent = moves;
+  const a = first; first = null;
+  if (deck[+a.dataset.n] === k) {
+    lock = true;
+    setTimeout(() => {
+      [a, el].forEach(c => { c.classList.remove("up"); c.classList.add("done", "pop"); c.setAttribute("aria-label", CARDS[k].name + ", matched"); });
+      pairs++; $("#pairs").textContent = pairs + " / " + CARDS.length; SFX.match(); lock = false;
+      if (pairs === CARDS.length) setTimeout(won, 450);
+    }, 320);
+  } else {
+    lock = true;
+    setTimeout(() => { SFX.miss(); a.classList.add("shake"); el.classList.add("shake"); }, 550);
+    setTimeout(() => {
+      [a, el].forEach(c => { c.classList.remove("up", "shake"); c.setAttribute("aria-label", "Card " + (+c.dataset.n + 1) + ", face down"); });
+      lock = false;
+    }, 1050);
+  }
+}
+
+function won(){
+  clearInterval(timer); tick();
+  const secs = Math.floor((Date.now() - startAt) / 1000), prev = +store.get("rm_best") || 0, best = !prev || moves < prev;
+  if (best) store.set("rm_best", moves);
+  $("#best").textContent = (best ? moves : prev) + " moves";
+  $("#winmsg").innerHTML = `All ${CARDS.length} pairs in <b>${moves} moves</b> and <b>${fmt(secs)}</b>.` + (best ? `<br><span class="best">New best!</span>` : prev ? `<br>Your best: ${prev} moves.` : "");
+  $("#win").hidden = false; $("#again2").focus(); SFX.win(); confetti();
+}
+
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cols = ["#1f43c9", "#c8102e", "#ffd23f", "#ffffff"];
+  for (let i = 0; i < 90; i++) {
+    const p = document.createElement("i"); p.className = "confetti";
+    p.style.left = Math.random() * 100 + "vw"; p.style.background = cols[i % 4];
+    p.style.animationDuration = 1.8 + Math.random() * 1.8 + "s"; p.style.animationDelay = Math.random() * .6 + "s";
+    document.body.appendChild(p); setTimeout(() => p.remove(), 4200);
+  }
+}
+
+/* ---------- wiring ---------- */
+$("#board").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) flip(c); });
+$("#again").onclick = newGame; $("#again2").onclick = newGame;
+$("#sound").onclick = () => { setSound(!soundOn); if (soundOn) SFX.flip(); };
+$("#pick").onchange = e => {           // preview your own pictures without uploading anything
+  localPics.forEach(u => u && URL.revokeObjectURL(u));
+  localPics = [...e.target.files].slice(0, CARDS.length).map(f => URL.createObjectURL(f));
+  newGame();
+};
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#win").hidden) newGame(); });
+// Test copy (/dev/match/): DEV ribbon, picture tester, [DEV] title
+if (/^\/dev\//.test(location.pathname)) {
+  $("#tools").hidden = false; document.title = "[DEV] " + document.title;
+  document.body.insertAdjacentHTML("beforeend", '<div style="position:fixed;left:10px;bottom:10px;z-index:9999;padding:6px 12px;border-radius:999px;background:#d64545;color:#fff;font:800 13px system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none">DEV · test copy</div>');
+}
+setSound(soundOn);
+newGame();
+</script>
+</body>
+</html>
