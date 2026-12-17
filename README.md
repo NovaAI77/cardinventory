@@ -431,7 +431,7 @@ Rename the page with `TRIVIA`, or set it to `""` to hide it.
 ## 6f10. Rink Match (card matching game)
 
 `match/` (no-breakers.com/match/), linked by a 🃏 tile on the Other Stuff page. 12 cards, 6 pairs, with sound (on/off button), moves, time and a best score.
-- **Pictures:** six files next to the game, named `1.jpg` to `6.jpg`. To swap one, upload a new picture with the same number. About 600 × 840 px (5:7, card shape), under 300 KB each. A missing one shows a "1.jpg goes here" box. To put a label under a picture, type it in `name` in the `CARDS` list.
+- **Pictures:** as many as you like next to the game, numbered with no gaps: `1.jpg`, `2.jpg`, `3.jpg`… Each game picks 6 at random. The game counts up from `1.jpg` and stops at the first missing number. To swap one, upload a new picture with the same number. About 600 × 840 px (5:7, card shape), under 300 KB each. With fewer than 6, the rest show a "goes here" box. To put a line under a picture, add it to `LABELS` (e.g. `{ 3: "Skates" }`).
 - **Test first:** upload new pictures to `dev/match/` and check no-breakers.com/dev/match/ (it also has a **Try my pictures** button that previews pictures without uploading). Promote copies the game and its pictures to `match/`.
 - No team logos, crests or player photos on the pictures.
 - Rename the tile with `RINK_MATCH`, or set it to `""` to hide it.
