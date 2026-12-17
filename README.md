@@ -1,6 +1,6 @@
-# Card Bin Inventory — v8.13
+# Card Bin Inventory — v8.15
 
-*Released December 13, 2026. See `CHANGELOG.md` for what's new.*
+*Released December 17, 2026. See `CHANGELOG.md` for what's new.*
 
 A free inventory system for trading cards kept in bins:
 
@@ -30,12 +30,42 @@ Your password and API key live only in the Google Sheet's script, never in these
 | `logo-badge.png`, `logo-full.png` | GitHub (optional) | Your logo: the round badge in the header and browser tab, and the full logo on QR labels. Without them, a built-in puck badge shows. |
 | `sw.js` | GitHub | Makes the app installable (caches nothing) |
 | `jsqr.min.js` | GitHub, next to `addAI.html` | QR code reader for highlight videos (used when the phone has no built-in reader). Apache 2.0 licence. |
+| `build/prerender.py` | GitHub | Writes the card list into `index.html` as plain HTML and rebuilds `sitemap.xml`. Run every hour by the workflow below. |
+| `.github/workflows/prerender.yml` | GitHub | The hourly job (Actions → **Pre-render inventory**) that runs `build/prerender.py` and commits only when something changed |
+| `build/make_dev.py` | GitHub | Builds the test copy of the site, `dev/index.html` (see **Dev copy and promote**) |
+| `sitemap.xml` | GitHub (made by the hourly job) | Every player, team, tier and bin page for Google. Don't edit it by hand. |
+| `robots.txt` | GitHub | Keeps the scanner app and `/dev/` out of Google and points to the sitemap |
+| `dev/` | GitHub | The test copy: `dev/index.html` (no-breakers.com/dev/), `dev/match/` (Rink Match test copy and its pictures) and any picture being tested, like `dev/shipping.png` |
+| `match/` | GitHub | Rink Match, the card matching game (`match/index.html`) and its six pictures |
+| `headers/`, `icon-512.png` | GitHub | Team header pictures and the site icon |
 | `CNAME` | GitHub (made by GitHub) | Holds your domain name for GitHub Pages. Leave it there. |
 | `share.png` | GitHub (optional) | The picture shown when your link is shared on Facebook, Discord, texts… |
 | `apps-script.gs` | Google Sheet's Apps Script. **Never GitHub.** | Adds and sells cards, saves photos, logs sales, calls Claude |
 | `CHANGELOG.md` | Read it | What changed in each version |
 | `ANDROID.md` | Read it | Options for putting the app on Android |
 | `assetlinks.example.json` | Only for option B2 in `ANDROID.md` | Removes the address bar in a packaged Android app |
+
+## Dev copy and promote
+
+Every change goes to the **dev copy first**: **no-breakers.com/dev/**. It uses the same sheet as the live site, has a red **DEV · test copy** ribbon, is hidden from Google and doesn't count visits.
+
+- **Build the dev copy:** `python3 build/make_dev.py path/to/your-edited-index.html` writes `dev/index.html`. Commit and push it, then check it at /dev/.
+- **Promote** (make it live): copy your edited page over `index.html`, but keep the live page's block between `<!-- PRERENDER:START -->` and `<!-- PRERENDER:END -->` (the hourly job wrote it), bump the version comment at the top (`<!-- Card Bin Inventory vX -->`), rebuild the dev copy, then commit and push.
+- **Always `git pull` first.** The hourly job commits `index.html` and `sitemap.xml` on its own.
+- **Pictures** follow the same rule: test them under `dev/` (for example `dev/shipping.png`, `dev/match/skates.png`), and promote copies them to the live folder.
+
+## Developer tools and hourly updates
+
+You don't need these to run the site. They're for when you change the code.
+
+```
+python3 build/prerender.py                 # refresh the card list in index.html and sitemap.xml now
+python3 build/make_dev.py index.html       # build dev/index.html from a page
+```
+
+- `prerender.py` reads the sheet's CSV link from `index.html`, so there's nothing to set up.
+- On GitHub it runs **every hour** (at :23) from `.github/workflows/prerender.yml`. It commits only when the cards changed, then asks GitHub Pages to publish.
+- To run it right now: **Actions → Pre-render inventory → Run workflow**.
 
 ---
 
@@ -198,7 +228,7 @@ Name a bin **Tier › Category** in the Bin column, e.g. `$3-$5 › Sizzle Reels
 - **Tier page** (`?tier=$3-$5`): that tier's bins as tiles. On computers, all its cards are listed below with the usual filters.
 - **Bin page:** shows the category name, with a "‹ $3-$5" link back to the tier.
 - **Pricing:** only the part **after ›** counts. `$3-$5 › Sizzle Reels $5` prices every card in it at $5. `$3-$5 › Inserts` has no price, so each card needs its own **Price**. A card's own Price always wins.
-- **After renaming bins:** remake the sitemap (Sell / Edit → 🗺️) and upload it, so Google drops the old bin pages and finds the tier pages.
+- **After renaming bins:** nothing to do. Within the hour the pre-render job rebuilds the card list and `sitemap.xml`, so Google drops the old bin pages and finds the new ones. To do it right away: **Actions → Pre-render inventory → Run workflow** (or run `python3 build/prerender.py` and push).
 - **Moving cards:** change the Bin cells in the sheet (Find and replace works: Ctrl+H, e.g. "A1 - $3" → "$3-$5 › Base $3"), or use the scanner app's Edit. Reprint QR labels from `?labels` afterwards.
 
 ## 6f. Highlight videos
@@ -322,10 +352,8 @@ The reports are only in the scanner app, behind your password. They're never on 
 - Every page also gets a canonical address and product data (name, photo, price, in stock), so Google can show prices in results.
 - `robots.txt` keeps the scanner app out of Google and points to your sitemap.
 
-**Sitemap:** in the scanner app, Sell / Edit → **🗺️ Make a sitemap for Google**.
-- It downloads `sitemap.xml` with every player, team and bin page. Upload it to GitHub next to index.html.
-- Redo it about once a month, or after adding lots of new players.
-- Set `SITE_URL` at the top of the scanner code (addAI.html) to your address.
+**Sitemap:** automatic. The hourly pre-render job rebuilds `sitemap.xml` with every player, team, tier and bin page, and commits it when it changes. Don't upload one by hand, or the next run replaces it.
+- **Optional backup:** the scanner app's Sell / Edit → **🗺️ Make a sitemap for Google** still works (it needs `SITE_URL` at the top of addAI.html). Use it only if the hourly job is turned off.
 
 **Google Search Console (one-time):**
 1. Go to search.google.com/search-console and click **Add property** → **Domain** → type your domain (no https).
@@ -391,6 +419,34 @@ A trivia page that runs itself. It needs the Rink Report stats (section 6g) and 
 - **Same every day:** everyone gets the same puzzle each day, and it changes at midnight. Scores, "days in a row" and a **Share score** button (a Wordle-style grid) are saved in the visitor's browser. Nothing is sent to you.
 
 Rename the page with `TRIVIA`, or set it to `""` to hide it.
+
+## 6f9. Sizzle Reels page
+
+`?reels`: every in-stock card with a link in its **Video** column, made for watching. Linked in the top bar, the footer and a 🎬 tile on the home page.
+- **Now playing** at the top changes each day. Below it, rows of **Goals**, **Big saves**, **Power plays** and **More highlights**, then **Watch by team**.
+- **What the play says** comes from the NHL.com link (for example `…/tor-ott-knies-scores-goal-against-linus-ullmark…` becomes "Scores against Linus Ullmark · TOR vs OTT"). To write it yourself, add a **Play** column to the sheet; what you type there wins.
+- Videos are free to watch: each reel says **▶ Watch free**, and the card's price shows separately ("Card $3").
+- Rename it with `SIZZLE_PAGE`, or set it to `""` to hide it.
+
+## 6f10. Rink Match (card matching game)
+
+`match/` (no-breakers.com/match/), linked by a 🃏 tile on the Other Stuff page. 12 cards, 6 pairs, with sound (on/off button), moves, time and a best score.
+- **Pictures:** six files next to the game, named exactly `skates.png`, `sticks.png`, `jersey.png`, `trophy.png`, `pond.png`, `player.png`. About 600 × 840 px, under 300 KB each. A missing one shows an "IMAGE # goes here" box.
+- **Test first:** upload new pictures to `dev/match/` and check no-breakers.com/dev/match/ (it also has a **Try my pictures** button that previews pictures without uploading). Promote copies the game and its pictures to `match/`.
+- No team logos, crests or player photos on the pictures.
+- Rename the tile with `RINK_MATCH`, or set it to `""` to hide it.
+
+## 6f11. Look: ice rink background and game tiles
+
+- **Ice rink background** on every page (light ice with faint blue lines and a red center line; a dark version in dark mode). Showcase player pages keep their jersey background. The colour is `--bg`; the lines are the `body:not(.jersey)` rule.
+- **Game tiles** (on the dev copy, not live yet) on Other Stuff (MVP Battles, Rink Match, Hockey Trivia) are light tints with a coloured badge, set per tile with `style="--c:#…"` (Battles red, Rink Match blue, Trivia gold).
+
+## 6f12. Shipping and returns
+
+*On the dev copy, not live yet.* A section on the home page, inside "Why No Breakers?", between About and Questions.
+- **Picture:** `shipping.png`, 1080 × 1350 px (4:5), PNG, under about 500 KB, next to `index.html`. Until it's there, a dashed box shows what's needed. Test it at `dev/shipping.png` first. The picture's description carries the whole policy, so Google and screen readers can read it.
+- **The rules** (also in the About paragraph and the FAQ): $2 plain envelope (no tracking) or $9 tracked and insured; +$1 for each extra card, up to 9; 10 or more cards ship in a box for $15 flat, tracked and insured. Returns within 24 hours of delivery; the buyer pays return shipping unless the card arrived damaged or isn't as pictured.
+- If you change the rules, change the About paragraph, the FAQ answers and the matching answers in the `ld-faq` script in `<head>`, and make a new picture.
 
 ## 6g. Rink Report: NHL stats, scores and your news (optional)
 

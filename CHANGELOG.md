@@ -3,12 +3,23 @@
 ## Next up (planned)
 
 - PayPal Checkout in the cart (pay instantly, cards marked sold automatically).
-- Search engine setup: page titles, product data, sitemap, Google Search Console.
 - Move hosting to Cloudflare Pages and make the GitHub repo private.
 - Other Stuff ideas (he likes all of them): sell the stickers ($1–3, or a free sticker with every order),
   mystery bags of singles, gift cards/store credit, pick-your-own lots ("any 10 from the $3 bin for $20"),
   show schedule + table photos, pull/new-adds videos (YouTube Shorts), a want-list service, supplies
   (sleeves/toploaders/team bags), a graded-cards section. Separate merch shipping for jerseys/big prints (asked, not decided).
+
+## v8.15 — December 17, 2026
+
+- **Ice rink background** on every page (dark ice in dark mode); showcase pages keep their jersey.
+- **Sizzle Reels page** (`?reels`): Now playing, rows by play type, watch by team, "Watch free" with the card price shown separately. Your logo and the site fonts.
+- **Rink Match** card matching game (`match/`), linked from Other Stuff, with sound and a best score. Pictures are tested in `dev/match/` first.
+- README: dev copy and promote, developer tools and the hourly pre-render job, automatic sitemap, and the new pages.
+
+## v8.14 — December 16, 2026
+
+- Smaller bin names (20px on a computer, 16px on a phone) and tier tile names.
+- "Why No Breakers?" box lines up with the bin tiles (no max width).
 
 ## v8.13 — December 15, 2026
 
