@@ -161,11 +161,28 @@ function noise(dur, { vol = .12, at = 0, hp = 1800 } = {}){   // skate "scrape"
   s.buffer = buf; f.type = "highpass"; f.frequency.value = hp; g.gain.value = vol;
   s.connect(f).connect(g).connect(a.destination); s.start(t);
 }
+/* Your own sounds: sounds/flip.mp3, match.mp3, miss.mp3, win.mp3 next to this page.
+   Each one that's there replaces the built-in sound; a missing one keeps the built-in. */
+const SOUND_FILES = ["flip", "match", "miss", "win"], BUF = {};
+function loadSounds(){
+  let a; try { a = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+  ac = a;                                   // starts paused; the first tap wakes it (ctx())
+  SOUND_FILES.forEach(name => fetch("./sounds/" + name + ".mp3")
+    .then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+    .then(b => new Promise((ok, no) => a.decodeAudioData(b, ok, no)))
+    .then(buf => { BUF[name] = buf; })
+    .catch(() => {}));
+}
+function playFile(name){
+  const buf = BUF[name], a = buf && soundOn && ctx(); if (!a) return false;
+  const src = a.createBufferSource(), g = a.createGain(); src.buffer = buf; g.gain.value = .9;
+  src.connect(g).connect(a.destination); src.start(); return true;
+}
 const SFX = {
-  flip(){ noise(.09, { vol: .16, hp: 2600 }); tone(520, .06, { type: "triangle", vol: .06 }); },
-  match(){ tone(660, .14, { type: "triangle" }); tone(990, .22, { type: "triangle", at: .1 }); tone(1320, .3, { type: "sine", vol: .1, at: .2 }); },
-  miss(){ tone(180, .18, { type: "square", vol: .05, slide: -60 }); noise(.12, { vol: .07, at: .02, hp: 400 }); },   // puck off the post
-  win(){ // goal horn + little organ run
+  flip(){ if (playFile("flip")) return; noise(.09, { vol: .16, hp: 2600 }); tone(520, .06, { type: "triangle", vol: .06 }); },
+  match(){ if (playFile("match")) return; tone(660, .14, { type: "triangle" }); tone(990, .22, { type: "triangle", at: .1 }); tone(1320, .3, { type: "sine", vol: .1, at: .2 }); },
+  miss(){ if (playFile("miss")) return; tone(180, .18, { type: "square", vol: .05, slide: -60 }); noise(.12, { vol: .07, at: .02, hp: 400 }); },   // puck off the post
+  win(){ if (playFile("win")) return; // built-in: horn + little organ run
     tone(155, 1.1, { type: "sawtooth", vol: .09 }); tone(233, 1.1, { type: "sawtooth", vol: .07 });
     [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, { type: "square", vol: .06, at: 1.15 + i * .14 }));
     tone(1047, .6, { type: "triangle", vol: .1, at: 1.75 });
@@ -286,6 +303,7 @@ if (/^\/dev\//.test(location.pathname)) {
   document.body.insertAdjacentHTML("beforeend", '<div style="position:fixed;left:10px;bottom:10px;z-index:9999;padding:6px 12px;border-radius:999px;background:#d64545;color:#fff;font:800 13px system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none">DEV · test copy</div>');
 }
 setSound(soundOn);
+loadSounds();
 $("#board").innerHTML = '<p style="grid-column:1/-1;text-align:center;font-weight:700;color:var(--mute)">Shuffling the deck…</p>';
 findPics().then(f => { POOL = f; newGame(); });
 </script>

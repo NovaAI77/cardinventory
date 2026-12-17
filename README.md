@@ -433,6 +433,7 @@ Rename the page with `TRIVIA`, or set it to `""` to hide it.
 `match/` (no-breakers.com/match/), linked by a 🃏 tile on the Other Stuff page. 12 cards, 6 pairs, with sound (on/off button), moves, time and a best score.
 - **Pictures:** as many as you like next to the game, numbered with no gaps: `1.jpg`, `2.jpg`, `3.jpg`… Each game picks 6 at random. The game counts up from `1.jpg` and stops at the first missing number. To swap one, upload a new picture with the same number. About 600 × 840 px (5:7, card shape), under 300 KB each. With fewer than 6, the rest show a "goes here" box. To put a line under a picture, add it to `LABELS` (e.g. `{ 3: "Skates" }`).
 - **Test first:** upload new pictures to `dev/match/` and check no-breakers.com/dev/match/ (it also has a **Try my pictures** button that previews pictures without uploading). Promote copies the game and its pictures to `match/`.
+- **Your own sounds (optional):** `sounds/flip.mp3`, `match.mp3`, `miss.mp3`, `win.mp3` next to the game (test in `dev/match/sounds/`). MP3, 44.1 kHz, mono is fine, 96–128 kbps, under 50 KB each (`win.mp3` under 150 KB). Flip under 0.3 s, match under 1 s, miss under 0.7 s, win 2–4 s. Cut the silence at the start and keep them about equally loud. A missing file keeps the built-in sound. No NHL goal horns, arena recordings or songs.
 - No team logos, crests or player photos on the pictures.
 - Rename the tile with `RINK_MATCH`, or set it to `""` to hide it.
 
