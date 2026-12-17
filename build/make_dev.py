@@ -9,6 +9,7 @@ s = src
 # pictures live in the site's top folder
 s = s.replace('url("header.jpg")', 'url("/header.jpg")')
 s = re.sub(r'"(headers/[^"\s]+|logo-badge\.png|logo-full\.png|share\.png|icon-[\w-]+\.png)"', r'"/\1"', s)
+s = re.sub(r'"(rips/[^"\s]+)"', r'"/\1"', s)   # box rip photos (RIPS list) also live in the top folder's rips/
 # hidden from Google, not counted as visits, no canonical pointing at the live site
 s = s.replace('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow">\n<meta name="viewport"', 1)
 s = re.sub(r'<link rel="canonical"[^>]*>\n?', '', s)

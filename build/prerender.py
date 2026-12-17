@@ -33,6 +33,20 @@ def tier_min(b):
     m = re.search(r"\$\s*(\d+(?:\.\d+)?)", SEP.split(b)[0])
     return float(m.group(1)) if m else 1e9
 
+def rip_list(src):
+    """The box rips in index.html's RIPS list (id, box, hit), only when RIPS_PAGE is on."""
+    if not const(src, "RIPS_PAGE"):
+        return []
+    m = re.search(r"^const RIPS = \[(.*?)^\];", src, re.M | re.S)
+    if not m:
+        return []
+    out = []
+    for entry in re.findall(r"\{(.*?)\}\s*,?\s*$", m.group(1), re.M | re.S):
+        f = dict(re.findall(r'\b(id|box|hit)\s*:\s*"((?:[^"\\]|\\.)*)"', entry))
+        if f.get("id") and f.get("box"):
+            out.append(f)
+    return out
+
 def main():
     src = open(INDEX, encoding="utf-8").read()
     if START not in src or END not in src:
@@ -77,6 +91,12 @@ def main():
             link = f'<a href="{q("player", r["Player"])}">{esc(who)}</a>' if r.get("Player") and not re.match(r"merch\b", b, re.I) else esc(who)
             out.append(f'<li>{link}' + (f' — {esc(what)}' if what else '') + (f' ({esc(team)})' if team else '') + (f' — {money(r["_price"])}' if r["_price"] else '') + '</li>')
         out.append('</ul></section>')
+    rips = rip_list(src)
+    if rips:
+        out.append('<section class="pre-bin"><h2><a href="?rips">Fresh rips</a></h2><p>Boxes I opened. Buy just the singles you want.</p><ul>')
+        for r in rips:
+            out.append(f'<li><a href="{q("rip", r["id"])}">{esc(r["box"])}</a>' + (f' — big hit: {esc(r["hit"])}' if r.get("hit") else '') + '</li>')
+        out.append('</ul></section>')
     out.append('</div>')
     block = START + "\n" + "\n".join(out) + "\n" + END
     new = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda m: block, src, flags=re.S)
@@ -89,6 +109,8 @@ def main():
     players, teams = uniq(r.get("Player") for r in cards_only), uniq(r.get("Team") for r in cards_only)
     tiers = uniq(SEP.split(r["Bin"])[0] for r in cards if len(SEP.split(r["Bin"])) > 1)
     urls = [("", "1.0"), ("?all", "0.8"), ("?stats", "0.5"), ("?stats&tab=team", "0.5"), ("?stats&tab=predict", "0.5"), ("?other", "0.5"), ("?trivia", "0.4"), ("?battle", "0.4"), ("?stars", "0.7")]
+    if rips:
+        urls += [("?rips", "0.7")] + [(q("rip", r["id"]), "0.8") for r in rips]
     urls += [(q("tier", v), "0.8") for v in tiers] + [(q("player", v), "0.7") for v in players] + [(q("team", v), "0.6") for v in teams] + [(q("bin", v), "0.6") for v in bins]
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(
         f"  <url><loc>{html.escape(site + '/' + u)}</loc><priority>{p}</priority></url>" for u, p in urls) + "\n</urlset>\n"

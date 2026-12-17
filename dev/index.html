@@ -81,6 +81,26 @@ const BATTLE_HOLIDAY = "auto";   // holiday look for the game: "auto" = Dec 1 to
 const BATTLE_BG = "";   // optional background picture for the game, e.g. "battle-bg.jpg" (your own art, no NHL logos)
 const TRIVIA = "Hockey Trivia";   // trivia page (?trivia), linked from the Other Stuff page: a daily 5-question quiz + Guess the player, built from your Rink Report stats. "" hides it.
 const SIZZLE_PAGE = "Sizzle Reels";   // page of every card with a highlight video (its Video column), built for watching: ?reels. "" hides it.
+const RIPS_PAGE = "Fresh Rips";   // box rip recaps: a list page (?rips) and one page per box (?rip=its id), linked from the top bar, home page and footer. "" hides them.
+const RIPS_SUB = "I open the boxes so you don't have to. No break spots, no gamble: buy just the singles you want.";
+const RIP_NEW_DAYS = 30;   // a rip this new gets the "Just pulled" banner on the home page
+/* One entry per box, newest first. Fields:
+   id     short name for the page address: no-breakers.com/?rip=ID (letters, numbers and dashes)
+   date   "2026-12-17" or "2026-12"        box    the box, as collectors search for it
+   hit    the big pull (put it in the page title)  player / team   who's on the hit (team colours the card art)
+   where  how you got the box               story  a few sentences in your own words (a blank line = new paragraph)
+   photos pictures in the repo's rips/ folder ("rips/boldy-front.jpg") or Google Drive links, hit first
+   video  a YouTube link to the pull (optional)    status  what's up with the hit: "Keeping it", "For sale", "Taking offers"…
+   cards  search words that find this box's singles in the sheet, e.g. "2025-26 Allure". Or add a "Rip" column to the sheet and put the id on each card from this box (more exact).
+   paid   what the box cost, if you want to share it (shows in the box's numbers) */
+const RIPS = [
+  { id: "2025-26-allure-hobby-box", date: "2026-12", box: "2025-26 Upper Deck Allure Hobby Box", hit: "Matt Boldy Golden Treasures Auto 1/1", player: "Matt Boldy", team: "Minnesota Wild",
+    where: "Bought the whole box on eBay Live and watched it opened on stream",
+    story: "I bought a full hobby box of 2025-26 Upper Deck Allure on eBay Live and watched it get opened on stream. The big one: a Matt Boldy Golden Treasures autograph, numbered 1 of 1. There's only one in the world.\n\nThe rest of the box goes into the bins as singles, so you can grab just the cards you want without buying a spot in a break.",
+    photos: [], video: "", status: "", cards: "", paid: "" },
+];
+const FEATURE_MIN = 5;   // "Just added" on the home page shows cards at this price and up, so the cheap singles don't crowd the better cards (0 = show everything)
+const BEST_FIRST = true;   // home page: price tiers from highest to lowest, and All cards sorted high to low (false = cheapest first, A–Z)
 const OTHER_PAGE = "Other Stuff";   // page for merch (bins named "Merch - Prints", "Merch - Jerseys"…) and the sheet's Links tab. "" hides it.
 const RINK_REPORT = "Rink Report";   // NHL stats page + stat boxes on player pages. Needs 🏒 Cards > Turn on hourly NHL stats in the sheet. "" turns it off.
 /* Showcase headers: your own wide image (about 1600 × 500) per star, uploaded to GitHub, e.g. headers/bedard.jpg.
@@ -464,6 +484,27 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 .fcard{flex:none;width:132px;scroll-snap-align:start;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.fcard:hover{border-color:var(--blue2)}
 .fimg{aspect-ratio:5/7;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--line) 55%,transparent);display:grid;place-items:center;margin-bottom:4px}.fimg img{width:100%;height:100%;object-fit:contain}.fimg span{font:700 26px Alfa Slab One,sans-serif;color:var(--mute)}
 .fcard b{font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.fcard > span{font-size:13px;color:var(--mute)}
+/* Fresh Rips */
+.ripban{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:14px 18px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(115deg,var(--r1,#154734),#0e1530 75%);border:2px solid #d4af37;box-shadow:0 8px 22px rgb(19 35 63/.18);transition:transform .12s}.ripban:hover{transform:translateY(-2px)}
+.ripban .rbimg{flex:none;width:64px;aspect-ratio:5/7;border-radius:7px;overflow:hidden;display:grid;place-items:center;background:#0b0f1c;border:1.5px solid #d4af37}.ripban .rbimg img{width:100%;height:100%;object-fit:cover}.ripban .rbimg span{font:700 18px Alfa Slab One,sans-serif;color:#d4af37}
+.ripban small{display:block;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#f3d77a;font-size:12px}.ripban b{display:block;font:600 19px/1.25 Alfa Slab One,sans-serif}.ripban span.rbsub{font-size:14px;color:#d7def0}
+.ripban em{margin-left:auto;font-style:normal;font-weight:800;padding:7px 15px;border-radius:999px;background:#d4af37;color:#1a1a1a;white-space:nowrap}
+@media(max-width:620px){.ripban{flex-wrap:wrap}.ripban em{margin-left:80px}}
+.riptile .art{display:grid;place-items:center;background:linear-gradient(135deg,#0e1530,#1f2a44)}.riptile .art span{font-size:58px}
+.riphero{display:grid;gap:22px;align-items:start;margin:0 0 26px}@media(min-width:760px){.riphero{grid-template-columns:minmax(220px,320px) 1fr}}
+.ripmedia{display:grid;gap:10px;width:100%;max-width:260px;justify-self:center}@media(min-width:760px){.ripmedia{max-width:none}}.ripmedia .pic{all:unset;cursor:zoom-in;display:block}.ripmedia img{display:block;width:100%;border-radius:14px;box-shadow:0 8px 22px rgb(19 35 63/.22)}.ripthumbs{display:flex;gap:8px;flex-wrap:wrap}.ripthumbs .pic img{width:64px;height:90px;object-fit:cover;border-radius:7px}
+.ripart{aspect-ratio:5/7;border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:linear-gradient(160deg,var(--r1,#154734),var(--r2,#0e1530));border:3px solid #d4af37;box-shadow:inset 0 0 0 6px rgb(0 0 0/.25),0 10px 26px rgb(19 35 63/.25);position:relative;overflow:hidden}
+.ripart::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 40%,rgb(255 255 255/.18) 50%,transparent 60%);pointer-events:none}
+.ripart .r11{align-self:flex-end;font:700 30px Alfa Slab One,sans-serif;color:#d4af37;background:#0b0f1c;padding:4px 12px;border-radius:10px;border:2px solid #d4af37}.ripart b{font:700 26px/1.15 Alfa Slab One,sans-serif}.ripart small{display:block;margin-top:6px;color:#f3d77a;font-weight:700;letter-spacing:.04em}
+.ripinfo h2{font:600 26px/1.2 Alfa Slab One,sans-serif;margin:0 0 6px}.ripinfo .ripmeta{color:var(--mute);margin:0 0 14px;font-size:15px}.ripinfo p{line-height:1.6;font-size:17px;margin:0 0 12px}
+.ripstat{display:inline-block;margin:0 0 14px;padding:5px 12px;border-radius:999px;font-weight:800;font-size:14px;background:#d4af37;color:#1a1a1a}
+.ripnums{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}.ripnums div{padding:8px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line)}.ripnums b{display:block;font:600 20px Alfa Slab One,sans-serif}.ripnums span{font-size:13px;color:var(--mute)}
+.ripvid{margin:0 0 26px;max-width:720px}.ripvid .ovf{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden}.ripvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ripsec{font:600 22px Alfa Slab One,sans-serif;margin:8px 0 6px}.ripsec + p{color:var(--mute);margin:0 0 14px}
+.riplist{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.ripcard{display:flex;gap:14px;padding:14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);text-decoration:none;color:inherit}.ripcard:hover{border-color:#d4af37}
+.ripcard .ripart{flex:none;width:92px;padding:8px;border-radius:9px;border-width:2px}.ripcard .ripart .r11{font-size:14px;padding:1px 6px;border-radius:6px}.ripcard .ripart b{font-size:12px}.ripcard .ripart small{display:none}
+.ripcard img{flex:none;width:92px;aspect-ratio:5/7;object-fit:cover;border-radius:9px}.ripcard b{display:block;font:600 17px/1.25 Alfa Slab One,sans-serif;margin-bottom:4px}.ripcard span{display:block;font-size:14px;color:var(--mute);line-height:1.45}.ripcard em{font-style:normal;color:#b8892a;font-weight:700}
 /* Footer */
 .sitefoot{background:#0e1530;color:#cfd6ec;margin-top:30px;font-size:15px}.sitefoot a{color:#fff}
 .fgrid{display:grid;gap:22px}.sitefoot h4{margin:0 0 6px;color:#fff;font:600 16px Alfa Slab One,sans-serif}.sitefoot p{margin:0 0 8px;line-height:1.55}
@@ -1373,7 +1414,7 @@ function listView(items, binName, collect){
 const WIDE = matchMedia("(min-width: 960px)");
 const BV = { key: null, teams: new Set(), bins: new Set(), year: "", min: "", max: "", photo: false, sort: "player", dir: 1, limit: 60,
   mode: (() => { try { return localStorage.getItem("bv_mode") || "table"; } catch { return "table"; } })() };
-function bvReset(key){ Object.assign(BV, { key, year: "", min: "", max: "", photo: false, video: false, sort: "player", dir: 1, limit: 60 }); BV.teams.clear(); BV.bins.clear(); }
+function bvReset(key){ Object.assign(BV, { key, year: "", min: "", max: "", photo: false, video: false, sort: BEST_FIRST && /^(all|rip:)/.test(key || "") ? "priceDown" : "player", dir: 1, limit: 60 }); BV.teams.clear(); BV.bins.clear(); }
 const SORTS = { player: "Player A–Z", priceUp: "Price: low to high", priceDown: "Price: high to low", year: "Year: newest first", added: "Newest added", team: "Team" };
 function browse(entries, ctx){
   if (BV.key !== ctx.key) bvReset(ctx.key);
@@ -1542,6 +1583,56 @@ const stats = (n, b) => $("#stats").innerHTML = (b != null ? `<div class="stat">
 const words = q => q.replace(/[#*]/g, " ").split(/\s+/).filter(Boolean);
 const matches = (it, ws) => { const t = text(it).toLowerCase().replace(/#/g, " "); return ws.every(w => t.includes(w)); };
 /* "Just added": newest cards (needs the Added column, which the scanner fills in for new cards). */
+/* ---------------- Fresh Rips: box recaps from the RIPS list ---------------- */
+const ripList = () => RIPS_PAGE ? RIPS.filter(r => r && r.id && r.box) : [];
+const ripFind = id => ripList().find(r => String(r.id).toLowerCase() === String(id || "").trim().toLowerCase());
+const ripDate = d => { const m = String(d || "").match(/^(\d{4})-(\d\d)(?:-(\d\d))?/); if (!m) return String(d || "");
+  return new Date(+m[1], m[2] - 1, +(m[3] || 1), 12).toLocaleDateString("en-US", m[3] ? { month: "long", day: "numeric", year: "numeric" } : { month: "long", year: "numeric" }); };
+const ripNew = r => { const m = String(r.date || "").match(/^(\d{4})-(\d\d)(?:-(\d\d))?/); if (!m) return false;
+  const t = new Date(+m[1], m[2] - 1, +(m[3] || 28), 12).getTime(); return Date.now() - t < RIP_NEW_DAYS * 864e5; };
+const ripPic = (u, w = 1000) => { u = String(u || "").trim(); if (!u) return ""; if (/drive\.google\.com/.test(u)) return driveImg(u, w); return /^(https?:)?\/\//.test(u) || /^[\w./-]+$/.test(u) ? u : ""; };
+const ripColors = r => { const tc = teamColor(r.team || ""); return tc ? `--r1:${tc[1]};--r2:${/^#f/i.test(tc[2]) ? "#0e1530" : tc[2]}` : ""; };
+const ripArt = r => { const one = /\b1\s*\/\s*1\b|one of one/i.test(r.hit || "");
+  return `<div class="ripart" style="${ripColors(r)}" role="img" aria-label="${esc(r.hit || r.box)}"><span class="r11">${one ? "1/1" : "HIT"}</span><div><b>${esc(r.player || r.hit || r.box)}</b><small>${esc(String(r.hit || "").replace(r.player || "", "").trim())}</small></div></div>`; };
+const ripTitle = r => r.hit ? `${r.box} Rip: ${r.hit}` : `${r.box} Rip`;
+// This box's singles: cards with the rip's id (or box name) in a "Rip" column, or that match the rip's search words
+function ripEntries(r){
+  const rc = cols.findIndex(c => /^(rip|box|from box|rip id)$/i.test(String(c).trim())), ws = words(String(r.cards || "").toLowerCase());
+  const keys = [r.id, r.box].map(v => String(v || "").trim().toLowerCase()).filter(Boolean);
+  if (rc < 0 && !ws.length) return [];
+  return bins.flatMap(b => b.items.map((it, i) => { it.__i = i; return { it, bin: b.name }; }))
+    .filter(x => (rc >= 0 && keys.includes(String(x.it[rc] || "").trim().toLowerCase())) || (ws.length && matches(x.it, ws)));
+}
+function ripBanner(){
+  const r = ripList()[0]; if (!r || !ripNew(r)) return "";
+  const ph = ripPic((r.photos || [])[0], 300);
+  return `<a class="ripban" href="?rip=${encodeURIComponent(r.id)}" style="${ripColors(r)}"><span class="rbimg">${ph ? `<img alt="" src="${esc(ph)}">` : `<span>${/\b1\s*\/\s*1\b/.test(r.hit || "") ? "1/1" : "🔥"}</span>`}</span><span><small>🔥 Just pulled</small><b>${esc(r.hit || r.box)}</b><span class="rbsub">From a ${esc(r.box)}</span></span><em>See the rip ›</em></a>`;
+}
+function ripsPage(){
+  const list = ripList();
+  if (!list.length) return `<div class="msg">No rips yet. <a href="?all">See all cards</a></div>`;
+  return `<div class="riplist">${list.map(r => { const ph = ripPic((r.photos || [])[0], 400), n = ripEntries(r).length;
+    return `<a class="ripcard" href="?rip=${encodeURIComponent(r.id)}">${ph ? `<img loading="lazy" alt="${esc(r.hit || r.box)}" src="${esc(ph)}">` : ripArt(r)}<div><b>${esc(r.box)}</b>${r.hit ? `<span><em>Big hit:</em> ${esc(r.hit)}</span>` : ""}<span>${esc([ripDate(r.date), n ? `${n} single${n === 1 ? "" : "s"} for sale` : ""].filter(Boolean).join(" · "))}</span></div></a>`; }).join("")}</div>`;
+}
+function ripPage(r){
+  window.__deck = [];
+  const entries = ripEntries(r), C = colIx();
+  const sale = entries.length ? browse(entries, { key: "rip:" + r.id, showBin: true })   // the singles go in the photo viewer first…
+    : `<div class="msg">The singles from this box are going into the bins now. Check back soon, or <a href="?all">browse all cards</a>.</div>`;
+  const photos = (r.photos || []).map(u => ({ s: ripPic(u, 900), b: ripPic(u, 1600) })).filter(p => p.s);
+  const hix = photos.length ? window.__deck.push({ photos: photos.map(p => p.b), title: r.hit || r.box, meta: r.box, price: "", k: null, free: 0, held: false, link: "" }) - 1 : -1;   // …then the hit's photos
+  const pic = (p, k) => `<button type="button" class="pic" data-ix="${hix}" data-start="${k}" data-photos="${esc(photos.map(x => x.b).join(" "))}" data-name="${esc(r.hit || r.box)}" aria-label="Larger photo of ${esc(r.hit || r.box)}"><img alt="${esc(r.hit || r.box)}" src="${esc(p.s)}"></button>`;
+  const media = photos.length ? `<div class="ripmedia">${pic(photos[0], 0)}${photos.length > 1 ? `<div class="ripthumbs">${photos.slice(1).map((p, k) => pic(p, k + 1)).join("")}</div>` : ""}</div>` : `<div class="ripmedia">${ripArt(r)}</div>`;
+  const val = entries.reduce((a, x) => { const v = C.PR >= 0 ? parseFloat(String(x.it[C.PR] || "").replace(/[^\d.]/g, "")) : NaN, p = isNaN(v) ? flatPrice(x.bin) : v; return a + (p > 0 ? p : 0); }, 0);
+  const nums = [entries.length ? [entries.length, entries.length === 1 ? "single for sale" : "singles for sale"] : null, val > 0 ? [money(val), "in singles"] : null, r.paid ? [r.paid, "paid for the box"] : null].filter(Boolean);
+  const story = String(r.story || "").split(/\n\s*\n|\\n\\n/).map(p => p.trim()).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join("");
+  const vid = ytId(r.video || "");
+  const more = ripList().filter(x => x !== r);
+  return `<section class="riphero">${media}<div class="ripinfo"><h2>${esc(r.hit || r.box)}</h2><p class="ripmeta">${esc([r.box, ripDate(r.date)].filter(Boolean).join(" · "))}${r.where ? `<br>${esc(r.where)}` : ""}</p>${r.status ? `<span class="ripstat">${esc(r.status)}</span>` : ""}${story}${r.player ? `<p><a href="?player=${encodeURIComponent(r.player)}">More ${esc(r.player)} cards →</a></p>` : ""}${nums.length ? `<div class="ripnums">${nums.map(([b, t]) => `<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("")}</div>` : ""}</div></section>`
+    + (vid ? `<figure class="ripvid"><div class="ovf"><iframe src="https://www.youtube-nocookie.com/embed/${vid}" title="${esc("The pull: " + (r.hit || r.box))}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div></figure>` : "")
+    + `<h2 class="ripsec">Singles from this box</h2><p>Every card from this box, sold one at a time. Add the ones you want to your cart.</p>` + sale
+    + (more.length ? `<h2 class="ripsec" style="margin-top:28px">More rips</h2><p></p><div class="riplist">${more.slice(0, 6).map(x => `<a class="ripcard" href="?rip=${encodeURIComponent(x.id)}">${ripPic((x.photos || [])[0], 400) ? `<img loading="lazy" alt="" src="${esc(ripPic(x.photos[0], 400))}">` : ripArt(x)}<div><b>${esc(x.box)}</b><span>${esc(x.hit || "")}</span></div></a>`).join("")}</div>` : "");
+}
 function freshStrip(){
   const C = colIx(); if (C.AD < 0) return "";
   // Newest first: date and time when the sheet has it ("2026-12-13 17:42"), then later rows first
@@ -1549,7 +1640,8 @@ function freshStrip(){
     if ((m = s.match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d?):(\d\d))?/))) return Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
     if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d\d?):(\d\d))?/))) return Date.UTC(+m[3], m[1] - 1, +m[2], +(m[4] || 0), +(m[5] || 0));
     return 0; };
-  const list = bins.flatMap(b => b.items.map((it, i) => ({ it, b, i, t: when(it[C.AD]) }))).filter(x => x.t)
+  const pr = (it, b) => { const v = C.PR >= 0 ? parseFloat(String(it[C.PR] || "").replace(/[^\d.]/g, "")) : NaN; return isNaN(v) ? flatPrice(b.name) : v; };
+  const list = bins.flatMap(b => b.items.map((it, i) => ({ it, b, i, t: when(it[C.AD]) }))).filter(x => x.t && (!FEATURE_MIN || (pr(x.it, x.b) || 0) >= FEATURE_MIN))
     .sort((a, b) => b.t - a.t || (b.it.row || 0) - (a.it.row || 0)).slice(0, 12);
   if (list.length < 3) return "";
   return `<section class="fresh"><div class="fhead"><h2>Just added</h2><a href="?all" data-fresh>See all cards →</a></div><div class="frow">${list.map(({ it, b, i }) => { const d = cardData(it, b.name, false, C, true);
@@ -2522,6 +2614,18 @@ function render(){
     $("#out").innerHTML = rrTabsHTML() + (!NHLD.loaded ? `<div class="msg">Loading stats…</div>` : tab === "team" ? utHTML() : tab === "predict" ? mpHTML() : rinkReport());
     return;
   }
+  if (RIPS_PAGE && (params.has("rips") || params.get("rip") !== null)){
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
+    const r = params.get("rip") !== null ? ripFind(params.get("rip")) : null;
+    if (r){ const cr = $("#crumb"); cr.href = "?rips"; cr.innerHTML = "&larr; " + esc(RIPS_PAGE);
+      $("#title").textContent = r.box; $("#sub").textContent = RIPS_SUB; document.title = ripTitle(r) + (SITE_TEXT ? " — " + SITE_TEXT : "");
+      const n = ripEntries(r).length; if (n) stats(n); else $("#stats").innerHTML = "";
+      $("#q").placeholder = "Search all cards…"; $("#out").innerHTML = ripPage(r); return; }
+    $("#title").textContent = RIPS_PAGE; $("#sub").textContent = RIPS_SUB; $("#stats").innerHTML = "";
+    document.title = RIPS_PAGE + (SITE_TEXT ? " — " + SITE_TEXT : "");
+    $("#out").innerHTML = (params.get("rip") !== null ? `<div class="msg">That rip isn't here any more. Here are the others.</div>` : "") + ripsPage();
+    return;
+  }
   if (params.has("all")){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#title").textContent = "All cards"; $("#sub").textContent = "Every card in every bin. Filter, sort and add to your cart.";
     document.title = "All cards" + (SITE_TEXT ? " — " + SITE_TEXT : "");
@@ -2548,15 +2652,18 @@ function render(){
     const hits = bins.flatMap(b => b.items.map((it, i) => ({ b, it, i })).filter(h => matches(h.it, ws)).map(h => ({ b: h.b, i: h.i, l: text(h.it) })));
     html += `<p style="color:var(--mute)">${hits.length} match${hits.length === 1 ? "" : "es"}</p>` + (hits.length ? `<div class="hits">${hits.slice(0, 300).map(h => `<div><a class="hit" href="?bin=${encodeURIComponent(h.b.name)}&card=${h.i}">${esc(h.l)}</a><a href="?bin=${encodeURIComponent(h.b.name)}">${esc(h.b.name)}</a></div>`).join("")}</div>` : "");
   }
-  if (!ws.length) html += freshStrip() + hotStrip();
+  if (!ws.length) html += ripBanner() + freshStrip() + hotStrip();
   const pics = (window.__pics ??= artFor(bins.map(b => b.name)));
   const tiers = [...new Set(bins.map(b => tierOf(b.name)).filter(Boolean))].filter(t => !isStarTier(t)).sort(tierSort);   // the SuperStars tile stands in for a "SuperStars › …" tier
   const tierTiles = tiers.map(t => { const inT = bins.filter(b => tierOf(b.name) === t), n = inT.reduce((a, b) => a + count(b.items), 0);
-    return `<a class="bin tiertile" href="?tier=${encodeURIComponent(t)}"><div class="art">${hockeyArt(pics[inT[0].name])}</div><div class="bt"><div class="bn">${esc(t)}</div><b>${n}</b> card${n === 1 ? "" : "s"} · ${inT.length} bin${inT.length === 1 ? "" : "s"}</div></a>`; }).join("");
+    return { k: t, h: `<a class="bin tiertile" href="?tier=${encodeURIComponent(t)}"><div class="art">${hockeyArt(pics[inT[0].name])}</div><div class="bt"><div class="bn">${esc(t)}</div><b>${n}</b> card${n === 1 ? "" : "s"} · ${inT.length} bin${inT.length === 1 ? "" : "s"}</div></a>` }; });
   const stl = STARS_PAGE && !ws.length ? starList() : [];
   const starTile = stl.length ? (() => { const im = starImg(stl[0].n, stl[0].all, 600); const n = stl.reduce((a, x) => a + cardsFor(x.n).n, 0);
     return `<a class="bin startile" href="?stars"><div class="art"${im.src ? ` style="--simg:${cssUrl(im.src)}"` : ""}><span>⭐</span></div><div class="bt"><div class="bn">${esc(STARS_PAGE)}</div><b>${stl.length}</b> player${stl.length === 1 ? "" : "s"} · ${n} card${n === 1 ? "" : "s"}</div></a>`; })() : "";
-  html += bins.length ? `<div class="grid">${starTile}${tierTiles}${bins.filter(b => !tierOf(b.name)).map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}${SIZZLE_PAGE && !ws.length && reelList().length ? `<a class="bin othertile reeltile" href="?reels"><div class="art"><span>🎬</span></div><div class="bt"><div class="bn">${esc(SIZZLE_PAGE)}</div>${reelList().length} highlight reels to watch</div></a>` : ""}${hasOther() && !ws.length ? `<a class="bin othertile" href="?other"><div class="art"><span>🎁</span></div><div class="bt"><div class="bn">${esc(OTHER_PAGE)}</div>Merch, prints &amp; links</div></a>` : ""}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
+  const binTiles = bins.filter(b => !tierOf(b.name)).map(b => { const n = count(b.items); return { k: b.name, h: `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>` }; });
+  // BEST_FIRST: price tiers and priced bins together, highest first; bins with no price in the name (Autos, MISC…) after them
+  const priced = k => /\$\s*\d/.test(k), tileList = BEST_FIRST ? [...tierTiles, ...binTiles].filter(t => priced(t.k)).sort((a, b) => tierSort(b.k.replace(/[^\d.$-]/g, ""), a.k.replace(/[^\d.$-]/g, ""))).concat([...tierTiles, ...binTiles].filter(t => !priced(t.k))) : [...tierTiles, ...binTiles];
+  html += bins.length ? `<div class="grid">${starTile}${tileList.map(t => t.h).join("")}${ripList().length && !ws.length ? `<a class="bin othertile riptile" href="?rips"><div class="art"><span>📦</span></div><div class="bt"><div class="bn">${esc(RIPS_PAGE)}</div>${ripList().length} box${ripList().length === 1 ? "" : "es"} opened · buy the singles</div></a>` : ""}${SIZZLE_PAGE && !ws.length && reelList().length ? `<a class="bin othertile reeltile" href="?reels"><div class="art"><span>🎬</span></div><div class="bt"><div class="bn">${esc(SIZZLE_PAGE)}</div>${reelList().length} highlight reels to watch</div></a>` : ""}${hasOther() && !ws.length ? `<a class="bin othertile" href="?other"><div class="art"><span>🎁</span></div><div class="bt"><div class="bn">${esc(OTHER_PAGE)}</div>Merch, prints &amp; links</div></a>` : ""}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
   $("#out").innerHTML = html;
 }
 
@@ -2857,7 +2964,7 @@ panel.addEventListener("submit", async e => {
 
 /* ---------------- wide screens: top bar, docked cart, footer ---------------- */
 const topbar = document.createElement("nav"); topbar.className = "topbar"; topbar.setAttribute("aria-label", "Site");
-topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>${RINK_REPORT ? `<a class="tl" href="?stats">${esc(RINK_REPORT)}</a>` : ""}${SIZZLE_PAGE ? `<a class="tl" href="?reels">${esc(SIZZLE_PAGE)}</a>` : ""}${OTHER_PAGE ? `<a class="tl" href="?other">${esc(OTHER_PAGE)}</a>` : ""}
+topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>${RINK_REPORT ? `<a class="tl" href="?stats">${esc(RINK_REPORT)}</a>` : ""}${RIPS_PAGE && RIPS.length ? `<a class="tl" href="?rips">${esc(RIPS_PAGE)}</a>` : ""}${SIZZLE_PAGE ? `<a class="tl" href="?reels">${esc(SIZZLE_PAGE)}</a>` : ""}${OTHER_PAGE ? `<a class="tl" href="?other">${esc(OTHER_PAGE)}</a>` : ""}
   <input id="tq" type="search" placeholder="Search all cards…" aria-label="Search"><kbd title="Press / to search">/</kbd>
   ${REQUEST_URL ? `<button type="button" class="tcart">🛒 Cart <span>0</span></button>` : ""}</div>`;
 document.body.prepend(topbar);
@@ -2907,7 +3014,7 @@ const sitefoot = document.createElement("footer"); sitefoot.className = "sitefoo
   sitefoot.innerHTML = `<div class="wrap fgrid">
     <div>${BRAND ? `<div class="fbrand">${brandWords()}</div>` : ""}${ABOUT ? `<p>${esc(ABOUT)}</p>` : ""}</div>
     <div><h4>Buying</h4><p>Add cards to your cart and send a request. ${PAYPAL_ME ? "Pay person-to-person with PayPal; secure checkout is coming soon." : "The seller will contact you to arrange payment."}</p>${mail ? `<p><a href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ""}</div>
-    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}${SIZZLE_PAGE ? `<a href="?reels">${esc(SIZZLE_PAGE)}</a><br>` : ""}${OTHER_PAGE ? `<a href="?other">${esc(OTHER_PAGE)}</a><br>` : ""}<a href="?labels">QR labels</a><br><a href="#" class="viewsw"></a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
+    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}${RIPS_PAGE && RIPS.length ? `<a href="?rips">${esc(RIPS_PAGE)}</a><br>` : ""}${SIZZLE_PAGE ? `<a href="?reels">${esc(SIZZLE_PAGE)}</a><br>` : ""}${OTHER_PAGE ? `<a href="?other">${esc(OTHER_PAGE)}</a><br>` : ""}<a href="?labels">QR labels</a><br><a href="#" class="viewsw"></a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
   </div>`; }
 document.querySelector("main").after(sitefoot);
 viewLinks();
@@ -2974,6 +3081,11 @@ function seo(){
   else if (p.has("battle") && ICE_BATTLES){ title = `${ICE_BATTLES}: Hockey Card Battle Game${tail}`; desc = "Real hockey cards head to head: pick the stat, flip the card, best of three. At No Breakers' card show table, everyone wins a free card."; canon = "?battle"; }
   else if (p.has("trivia") && TRIVIA){ title = `${TRIVIA}: Daily NHL Quiz & Guess the Player${tail}`; desc = "A new 5-question NHL quiz and a mystery player to guess every day, built from live stats."; canon = "?trivia"; }
   else if (p.has("reels") && SIZZLE_PAGE){ const r = reelList(); list = r.map(x => ({ it: x.it, b: x.b })); title = `${SIZZLE_PAGE}: Watch the Highlights Behind the Cards${tail}`; desc = `${r.length} hockey cards with the NHL highlight their QR code plays${from(list)}. Watch every play, then grab the card.`; canon = "?reels"; }
+  else if (RIPS_PAGE && p.get("rip") && ripFind(p.get("rip"))){ const r = ripFind(p.get("rip")); list = ripEntries(r).map(x => ({ it: x.it, b: { name: x.bin } }));
+    title = ripTitle(r) + tail; if (title.length > 75) title = ripTitle(r);
+    desc = `${r.hit ? r.hit + " pulled from a " + r.box + ". " : r.box + " opened. "}${list.length ? `${list.length} single${list.length === 1 ? "" : "s"} from the box for sale${from(list)}.` : "See the pull and the singles from the box."}${ship}`;
+    canon = "?rip=" + encodeURIComponent(r.id); }
+  else if (RIPS_PAGE && p.has("rips")){ const rl = ripList(); title = `${RIPS_PAGE}: Hockey Box Rips & Big Pulls${tail}`; desc = `${rl.length} box${rl.length === 1 ? "" : "es"} opened${rl[0] && rl[0].hit ? ", including a " + rl[0].hit : ""}. See every pull, then buy just the singles you want. No breaks.`; canon = "?rips"; }
   else if (p.has("other")){ list = merch.flatMap(b => b.items.filter(inStock).map(it => ({ it, b }))); title = `${OTHER_PAGE}: Merch, Prints & Links${tail}`; desc = `Merch, prints and more${from(list)}, plus links and videos.`; canon = "?other"; }
   else if (!location.search){ const n = all.length; title = HOME_PAGE_TITLE || title;
     desc = `${n} cards in stock${from(all)}. Every bin and what's in it.${ship} ${ABOUT ? String(ABOUT).slice(0, 80) : ""}`.trim(); canon = ""; }

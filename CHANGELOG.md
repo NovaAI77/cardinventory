@@ -9,6 +9,15 @@
   show schedule + table photos, pull/new-adds videos (YouTube Shorts), a want-list service, supplies
   (sleeves/toploaders/team bags), a graded-cards section. Separate merch shipping for jerseys/big prints (asked, not decided).
 
+## v8.16 (in dev, not live yet): December 17, 2026
+
+- **Fresh Rips** (`?rips`, one page per box at `?rip=ID`): box recaps with the big hit up top (photos, or gold 1/1 card art in the team's colours until photos are added), the story, an optional pull video and **Singles from this box** with Add buttons. First one: the 2025-26 Upper Deck Allure hobby box with the Matt Boldy Golden Treasures Auto 1/1.
+  - Edit the `RIPS` list near the top of the page. Photos go in a `rips/` folder (or Google Drive links).
+  - A box's singles: add a **Rip** column to the sheet and put the rip's id on each card from that box (or set `cards` to search words).
+  - **Just pulled** banner on the home page for the newest rip (30 days), a Fresh Rips tile, top-bar and footer links, page titles and descriptions for Google, and the rip pages in `sitemap.xml` and the pre-rendered list.
+- **Cheaper cards toned down:** **Just added** shows cards at $5 and up (`FEATURE_MIN`). The home page lists price bins highest first, and **All cards** opens sorted high to low (`BEST_FIRST`).
+- `make_dev.py` points `rips/` pictures at the top folder.
+
 ## v8.15 — December 17, 2026
 
 - **Ice rink background** on every page (dark ice in dark mode); showcase pages keep their jersey.
