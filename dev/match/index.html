@@ -97,7 +97,7 @@ h1:after{content:"";display:block;width:90px;height:5px;margin-top:8px;border-ra
   <div class="board" id="board" aria-label="Rink Match cards, 3 rows of 4"></div>
 
   <div class="tools" id="tools" hidden>
-    <p><b>Test copy only:</b> try pictures before uploading (they stay on this device). For real, upload them to the <code>match/</code> folder in the repo as skates.png, sticks.png, jersey.png, trophy.png, pond.png, player.png.</p>
+    <p><b>Test copy only:</b> try pictures before uploading (they stay on this device). For real, upload them to the <code>dev/match/</code> folder in the repo as skates.png, sticks.png, jersey.png, trophy.png, pond.png, player.png.</p>
     <label class="btn" for="pick">🖼 Try my pictures</label>
     <input id="pick" type="file" accept="image/*" multiple hidden>
   </div>
@@ -115,18 +115,19 @@ h1:after{content:"";display:block;width:90px;height:5px;margin-top:8px;border-ra
 <script>
 /* =====================================================================
    YOUR PICTURES GO HERE.
-   Six cards = six pairs. Upload the pictures to the match/ folder in the
-   cardinventory repo with these exact names. A picture that isn't there yet
+   Six cards = six pairs. The pictures sit next to this page: dev/match/ for
+   the test copy, match/ for the live game (promote copies them over).
+   Use these exact names. A picture that isn't there yet
    shows the "IMAGE # goes here" placeholder. Any other link (or a Google
    Drive share link) works too.
    ===================================================================== */
 const CARDS = [
-  { name: "Skates",       icon: "⛸️", img: "/match/skates.png" },
-  { name: "Sticks",       icon: "🏒", img: "/match/sticks.png" },
-  { name: "Jersey",       icon: "👕", img: "/match/jersey.png" },
-  { name: "Trophy",       icon: "🏆", img: "/match/trophy.png" },
-  { name: "Pond rink",    icon: "❄️", img: "/match/pond.png" },
-  { name: "The player",   icon: "🥅", img: "/match/player.png" },
+  { name: "Skates",       icon: "⛸️", img: "./skates.png" },
+  { name: "Sticks",       icon: "🏒", img: "./sticks.png" },
+  { name: "Jersey",       icon: "👕", img: "./jersey.png" },
+  { name: "Trophy",       icon: "🏆", img: "./trophy.png" },
+  { name: "Pond rink",    icon: "❄️", img: "./pond.png" },
+  { name: "The player",   icon: "🥅", img: "./player.png" },
 ];
 
 /* ---------- helpers ---------- */
