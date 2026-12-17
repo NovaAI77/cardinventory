@@ -79,6 +79,7 @@ const ICE_BATTLES = "MVP Battles";   // card battle game (?battle), linked from 
 const BATTLE_HOLIDAY = "auto";   // holiday look for the game: "auto" = Dec 1 to Jan 6, "on" = always, "" = never
 const BATTLE_BG = "";   // optional background picture for the game, e.g. "battle-bg.jpg" (your own art, no NHL logos)
 const TRIVIA = "Hockey Trivia";   // trivia page (?trivia), linked from the Other Stuff page: a daily 5-question quiz + Guess the player, built from your Rink Report stats. "" hides it.
+const SIZZLE_PAGE = "Sizzle Reels";   // page of every card with a highlight video (its Video column), built for watching: ?reels. "" hides it.
 const OTHER_PAGE = "Other Stuff";   // page for merch (bins named "Merch - Prints", "Merch - Jerseys"…) and the sheet's Links tab. "" hides it.
 const RINK_REPORT = "Rink Report";   // NHL stats page + stat boxes on player pages. Needs 🏒 Cards > Turn on hourly NHL stats in the sheet. "" turns it off.
 /* Showcase headers: your own wide image (about 1600 × 500) per star, uploaded to GitHub, e.g. headers/bedard.jpg.
@@ -572,6 +573,45 @@ a.add.view{background:var(--cta);color:var(--ctaText)}
 .srow .sl5{display:flex;gap:4px;align-items:center;margin-top:6px;flex-wrap:wrap}.srow .sl5 span{font-size:11px;color:#9aa7b4;font-weight:700;margin-right:4px}.srow .sl5 i{font-style:normal;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.1);color:#c9d1d9}.srow .sl5 i.hot{background:var(--t1);color:#fff}
 .srow .sgo{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;white-space:nowrap}.srow .sgo b{font-size:16px}.srow .sgo span{font-size:13px;color:#c9d1d9}.srow .sgo em{font-style:normal;font-weight:800;margin-top:4px;padding:5px 12px;border-radius:999px;background:var(--t1);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
 @media (max-width:720px){.srow{grid-template-columns:1fr auto;gap:10px 12px;padding:14px}.srow .sstat{grid-column:1/-1;grid-row:2}.srow .sid b{font-size:19px}.srow .ssn{gap:12px}.srow .ssn b{font-size:18px}.srow .sgo em{padding:4px 10px}}
+/* Sizzle Reels page (?reels): the Ice rink look, light whatever the site's theme */
+.reelspage header.top .row,.reelspage .tools{display:none}
+.reelspage .top{min-height:0!important;background:none!important;color:var(--ink);padding-top:14px}.reelspage .top .crumb{color:var(--ink);margin-bottom:6px}.reelspage .top::before,.reelspage .top::after{display:none!important}
+.reels{--ri:#0e1530;--rm:#3b4566;--rb:#1f43c9;--rr:#c8102e;--rl:#d5ddec;background:#eef3fa;color:var(--ri);border-radius:20px;overflow:hidden;margin:6px 0 10px}
+.rhero{position:relative;overflow:hidden;min-height:400px}
+.rice i{position:absolute;top:0;bottom:0;width:10px;background:var(--rb);opacity:.28}.rice i:nth-child(1){left:46%}.rice i:nth-child(2){left:66%;width:6px;background:var(--rr);opacity:.4}.rice i:nth-child(3){left:86%}
+.rice b{position:absolute;left:calc(66% - 150px);top:50px;width:300px;height:300px;border-radius:50%;border:6px solid rgba(31,67,201,.2)}
+.rstrip{position:absolute;right:-120px;top:110px;width:700px;height:160px;transform:rotate(-7deg);border-radius:6px;box-shadow:0 24px 60px rgba(14,21,48,.35);background:repeating-linear-gradient(90deg,transparent 0 14px,#2b3561 14px 30px,transparent 30px 40px) 0 6px/100% 16px no-repeat,repeating-linear-gradient(90deg,transparent 0 14px,#2b3561 14px 30px,transparent 30px 40px) 0 calc(100% - 6px)/100% 16px no-repeat,#05070f}
+.rframes{position:absolute;inset:28px 18px;display:flex;gap:14px}
+.rframes span{flex:1;border-radius:6px;background:#141b36;border:2px solid #26305a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9aa3c4;font:700 12px Barlow,sans-serif;letter-spacing:.1em}
+.rframes em{font-style:normal;font-size:20px}.rframes .on{border-color:#ffd23f;color:#ffd23f;background:#1d2650}
+.rhin{position:relative;padding:44px 40px;max-width:560px;display:flex;flex-direction:column;gap:12px}
+.rkick{margin:0;color:var(--rr);font:800 13px Barlow,sans-serif;letter-spacing:.2em}
+.rtitle{margin:0;text-transform:uppercase;font:400 92px/.95 "Faster One","Alfa Slab One",serif;color:var(--rb);text-shadow:-4px 0 0 var(--rr),-10px 0 0 rgba(200,16,46,.4),-17px 0 0 rgba(200,16,46,.15)}
+.rsub{margin:0;font:600 20px/1.4 Barlow,sans-serif}
+.rcta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:4px}.rcta>span{font-weight:700;color:var(--rm)}
+.reels .rbtn,.reels .rbtn2{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font-weight:800;text-decoration:none}
+.reels .rbtn{background:var(--rr);color:#fff}.reels .rbtn:hover{background:#a50d26;color:#fff}.reels .rbtn small{font-weight:600;opacity:.85}
+.reels .rbtn2{border:2px solid var(--rb);color:var(--ri)}.reels .rbtn2:hover{background:#fff;color:var(--ri)}
+.rbody{padding:8px 32px 32px;display:flex;flex-direction:column;gap:34px}
+.rnow{display:flex;flex-wrap:wrap;gap:34px;align-items:center;padding:26px;background:#fff;border:1px solid var(--rl);border-radius:18px}
+.rnpic{flex:0 1 250px;min-width:200px}.rntx{flex:999 1 380px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.rntx h2{margin:0;font:400 40px/1.1 "Alfa Slab One",serif;color:var(--ri)}.rntx p{margin:0;line-height:1.5}.rplay{font:700 22px/1.3 Barlow,sans-serif!important;color:var(--rb)}.rmeta{color:var(--rm)}
+.reels .pic{display:block;width:100%;padding:0;border:0;background:#dfe6f3;border-radius:12px;overflow:hidden;cursor:zoom-in}.reels .pic img{display:block;width:100%;aspect-ratio:5/7;object-fit:cover}
+.rnopic{display:grid;place-items:center;aspect-ratio:5/7;border-radius:12px;background:#dfe6f3;color:var(--rb);font-size:40px}
+.rsec h2{margin:0 0 14px;font:400 26px "Alfa Slab One",serif;color:var(--ri)}.rsec h2 span{font:600 15px Barlow,sans-serif;color:var(--rm)}
+.rscroll{display:flex;gap:18px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity;scrollbar-color:#b7c3dc transparent}
+.rtile{flex:0 0 340px;scroll-snap-align:start;display:flex;gap:14px;padding:14px;background:#fff;border:1px solid var(--rl);border-radius:16px}
+.rtile .pic,.rtile .rnopic{flex:none;width:104px}.rtx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rtag{color:var(--rr);font:700 12px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.rtx b{font:400 19px "Alfa Slab One",serif}.reels .rtx b a{color:var(--ri);text-decoration:none}.reels .rtx b a:hover{text-decoration:underline}
+.rtx p{margin:0;color:var(--rm);line-height:1.35}.rrow{margin-top:auto;display:flex;align-items:center;gap:14px}
+.reels .rwatch{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--rb)}.rwatch small{display:none}
+.rchips{display:flex;flex-wrap:wrap;gap:10px}.reels .rchip{display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #b7c3dc;color:var(--ri);text-decoration:none;font-weight:600}
+.rchip b{color:var(--rr)}.reels .rchip.on{background:var(--rb);border-color:var(--rb);color:#fff}.rchip.on b{color:#fff}
+.rband{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:24px 28px;background:var(--rb);color:#fff;border-radius:18px}.rband p{margin:0;flex:1 1 380px;font:600 18px/1.45 Barlow,sans-serif}
+.reels .rband a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;background:#fff;color:var(--rb);font-weight:800;text-decoration:none}
+.reeltile .art span{font-size:58px}
+@media (max-width:700px){.rhero{min-height:0}.rhin{padding:28px 20px}.rtitle{font-size:58px}.rstrip{display:none}.rice i{opacity:.15}.rice b{display:none}.rbody{padding:4px 14px 20px;gap:28px}.rnow{padding:18px;gap:18px}.rnpic{flex:1 1 100%;max-width:260px;margin:0 auto}.rntx h2{font-size:30px}.rtile{flex-basis:300px}}
 .othertile .art{display:grid;place-items:center;align-content:start;padding-top:8px}.othertile .art span{font-size:64px;opacity:.55}
 .osec{margin:0 0 28px}.osec h2{font:400 22px "Alfa Slab One",serif;margin:0 0 12px}
 .olinks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
@@ -1861,6 +1901,70 @@ $("#out").addEventListener("click", e => {
   if (e.target.closest("[data-rall]")){ RR.all = !RR.all; render(); }
 });
 
+/* ---------------- Sizzle Reels page (?reels): every card with a highlight video (Video column), built for watching ---------------- */
+const REEL_TAG = { goal: "Goals", save: "Big saves", pp: "Power plays", other: "More highlights" };
+// What the clip shows, from its NHL.com address: ".../tor-ott-knies-scores-goal-against-linus-ullmark-6371983311112" → "Scores against Linus Ullmark", TOR vs OTT, a goal.
+// A "Play" column in the sheet, if you add one, wins over this.
+function reelPlay(url, player){
+  let slug = String(url).split(/[?#]/)[0].replace(/\/+$/, "").split("/").pop() || "";
+  try { slug = decodeURIComponent(slug); } catch {}
+  let w = slug.toLowerCase().replace(/-\d{6,}$/, "").split("-").filter(Boolean), vs = "";
+  if (w.length > 3 && /^[a-z]{3}$/.test(w[0]) && /^[a-z]{3}$/.test(w[1])){ vs = w[0].toUpperCase() + " vs " + w[1].toUpperCase(); w = w.slice(2); }
+  const names = String(player || "").toLowerCase().split(/\s+/).filter(Boolean);
+  while (w.length > 2 && names.includes(w[0])) w.shift();
+  if (w[0] === "with") w.shift();
+  if (w[0] === "a" || w[0] === "an") w.shift();
+  const all = w.join(" ");
+  const kind = /\bsave/.test(all) ? "save" : /\bppg\b|power ?play|powerplay/.test(all) ? "pp" : /\b(scores|goal)\b/.test(all) ? "goal" : "other";
+  let cap = false;
+  const text = w.map((x, i) => {
+    if (x === "goal" && w[i - 1] === "scores") return "";
+    if (x === "ppg") return "PPG";
+    if (x === "powerplay") return "power-play";
+    const y = cap && !/^(vs|and|of|the|a|at)$/.test(x) ? x.replace(/^mc(\w)/, (m, c) => "Mc" + c.toUpperCase()).replace(/^\w/, c => c.toUpperCase()) : x;
+    if (/^(against|from|vs|on|for|by)$/.test(x)) cap = true;
+    return y; }).filter(Boolean).join(" ");
+  return { text: text ? text.charAt(0).toUpperCase() + text.slice(1) : "Watch the highlight", kind, vs };
+}
+function reelList(){
+  const C = colIx(), PL = cols.findIndex(c => /^(play|the play|highlight title)$/i.test(String(c).trim())), out = [];
+  bins.forEach(b => b.items.forEach(it => {
+    if (!it.video || (qtyCol >= 0 && (parseInt(it[qtyCol]) || 1) <= 0)) return;
+    const player = C.P >= 0 ? String(it[C.P] || "").trim() : "", p = reelPlay(it.video, player), own = PL >= 0 ? String(it[PL] || "").trim() : "";
+    out.push({ it, b, player, team: C.TM >= 0 ? String(it[C.TM] || "").trim() : "", num: C.N >= 0 ? String(it[C.N] || "").trim() : "", play: own || p.text, kind: p.kind, vs: p.vs });
+  }));
+  return out.sort((a, c) => a.player.localeCompare(c.player));
+}
+function reelsPage(){
+  const C = colIx(); window.__deck = [];
+  const all = reelList(), team = params.get("reelteam") || "";
+  if (!all.length) return `<div class="msg">No highlight reels yet. Cards with a link in the Video column show up here.</div>`;
+  const list = team && all.some(r => r.team === team) ? all.filter(r => r.team === team) : all;
+  const d = r => r.d || (r.d = cardData(r.it, r.b.name, true, C, true));
+  const priceOf = r => { const x = d(r); return x.price || (x.each != null ? money(x.each) : ""); };
+  const watch = (r, cls) => `<a class="${cls}" href="${esc(r.it.video)}" target="_blank" rel="noopener">▶ Watch the play${/nhl\.com/i.test(r.it.video) ? ` <small>on NHL.com</small>` : ""}</a>`;
+  const prices = [...new Set(all.map(priceOf).filter(Boolean))];
+  const tile = r => `<article class="rtile bitem" data-ix="${d(r).ix}">${d(r).pic || `<div class="rnopic" aria-hidden="true">▶</div>`}<div class="rtx"><span class="rtag">${esc([r.num && "#" + r.num, r.team].filter(Boolean).join(" · "))}</span><b>${r.player ? plink(r.player) : esc(d(r).title)}</b><p>${esc(r.play)}</p><div class="rrow">${watch(r, "rwatch")}<strong>${esc(priceOf(r))}</strong></div></div></article>`;
+  const hero = `<section class="rhero" aria-label="${esc(SIZZLE_PAGE)}"><div class="rice" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    <div class="rstrip" aria-hidden="true"><div class="rframes">${all.slice(0, 4).map((r, i) => `<span${i === 1 ? ' class="on"' : ""}><em>▶</em>${esc(r.num || "")}</span>`).join("")}</div></div>
+    <div class="rhin"><p class="rkick">${esc((SITE_TEXT || "Now").toUpperCase())} PRESENTS</p><h2 class="rtitle">${esc(SIZZLE_PAGE).replace(" ", "<br>")}</h2>
+      <p class="rsub">The plays behind the cards. Watch every highlight, then grab the card${prices.length === 1 ? " for " + esc(prices[0]) : ""}.</p>
+      <div class="rcta"><a class="rbtn" href="#rnow">▶ Start watching</a><span>${all.length} reel${all.length === 1 ? "" : "s"}${prices.length === 1 ? " · " + esc(prices[0]) + " each" : ""}</span></div></div></section>`;
+  const f = list[Math.floor(Date.now() / 864e5) % list.length], fd = d(f), fp = priceOf(f);   // a different reel up front each day
+  const now = `<section class="rnow bitem" id="rnow" data-ix="${fd.ix}" aria-label="Now playing"><div class="rnpic">${fd.pic || `<div class="rnopic" aria-hidden="true">▶</div>`}</div>
+    <div class="rntx"><p class="rkick">NOW PLAYING${f.num ? " · #" + esc(f.num) : ""}</p><h2>${esc(f.player || fd.title)}</h2><p class="rplay">${esc(f.play)}</p>
+      <p class="rmeta">${esc([f.vs, f.team, ...fd.meta].filter(Boolean).join(" · "))}</p>
+      <p>This is the clip the QR code on the back of the card plays. Like the play? The card is ${fp ? esc(fp) : "in my bins"}.</p>
+      <div class="rcta">${watch(f, "rbtn")}${f.player ? `<a class="rbtn2" href="?player=${encodeURIComponent(f.player)}">See the card${fp ? " · " + esc(fp) : ""}</a>` : ""}</div></div></section>`;
+  const row = (name, g) => `<section class="rsec"><h2>${esc(name)} <span>${g.length} reel${g.length === 1 ? "" : "s"}</span></h2><div class="rscroll">${g.map(tile).join("")}</div></section>`;
+  const rows = list !== all ? row(team, list) : ["goal", "save", "pp", "other"].map(k => { const g = all.filter(r => r.kind === k); return g.length ? row(REEL_TAG[k], g) : ""; }).join("");
+  const teams = [...all.reduce((m, r) => r.team ? m.set(r.team, (m.get(r.team) || 0) + 1) : m, new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const chips = teams.length > 1 ? `<section class="rsec"><h2>Watch by team</h2><div class="rchips">${list !== all ? `<a class="rchip" href="?reels">All teams</a>` : ""}${teams.map(([t, n]) => `<a class="rchip${t === team ? " on" : ""}" href="?reels&amp;reelteam=${encodeURIComponent(t)}"${t === team ? ' aria-current="page"' : ""}>${esc(t)} <b>${n}</b></a>`).join("")}</div></section>` : "";
+  const homes = [...new Set(all.map(r => r.b.name))];
+  const band = `<section class="rband"><p>These cards have a QR code on the back that plays the same highlight. Watch here first, then grab the one you like.</p>${homes.length === 1 ? `<a href="?bin=${encodeURIComponent(homes[0])}">See the bin</a>` : `<a href="?all">See all cards</a>`}</section>`;
+  return hero + `<div class="rbody">${now}${rows}${chips}${band}</div>`;
+}
+
 /* ---------------- Other Stuff page (?other): merch from "Merch - …" bins, plus links / videos / photos from the sheet's Links tab ---------------- */
 const LINKS = { rows: [], loaded: false };
 async function loadLinks(){
@@ -2268,6 +2372,7 @@ function render(){
   starHeader(null); starJersey(null);
   { const ab = $("#about"); if (ab) ab.hidden = true; const fq = $("#ld-faq"); if (fq) fq.type = "text/plain"; }   // "Why no breaks?" + its FAQ data: home page only (shown again below)
   { const cr = $("#crumb"); cr.href = "./"; cr.innerHTML = "&larr; All bins"; }
+  document.body.classList.toggle("reelspage", !!(SIZZLE_PAGE && params.has("reels")));
   if (STARS_PAGE && (params.has("stars") || (params.get("tier") !== null && params.get("bin") === null && isStarTier(params.get("tier"))))){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
     ["--cta", "--ctaText", "--titleShadow"].forEach(p => document.body.style.removeProperty(p));
@@ -2376,6 +2481,14 @@ function render(){
     if (!$("#trvBody")) $("#out").innerHTML = triviaPage();
     return;
   }
+  if (params.has("reels") && SIZZLE_PAGE){
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
+    $("#title").textContent = SIZZLE_PAGE; $("#sub").textContent = "";
+    document.title = SIZZLE_PAGE + (SITE_TEXT ? " — " + SITE_TEXT : "");
+    if (params.get("reelteam")){ const cr = $("#crumb"); cr.href = "?reels"; cr.innerHTML = "&larr; " + esc(SIZZLE_PAGE); }
+    $("#out").innerHTML = `<div class="reels">${reelsPage()}</div>`;
+    return;
+  }
   if (params.has("other") && OTHER_PAGE){
     $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#stats").innerHTML = "";
     $("#title").textContent = OTHER_PAGE; $("#sub").textContent = "Merch, prints, links and more.";
@@ -2428,7 +2541,7 @@ function render(){
   const stl = STARS_PAGE && !ws.length ? starList() : [];
   const starTile = stl.length ? (() => { const im = starImg(stl[0].n, stl[0].all, 600); const n = stl.reduce((a, x) => a + cardsFor(x.n).n, 0);
     return `<a class="bin startile" href="?stars"><div class="art"${im.src ? ` style="--simg:${cssUrl(im.src)}"` : ""}><span>⭐</span></div><div class="bt"><div class="bn">${esc(STARS_PAGE)}</div><b>${stl.length}</b> player${stl.length === 1 ? "" : "s"} · ${n} card${n === 1 ? "" : "s"}</div></a>`; })() : "";
-  html += bins.length ? `<div class="grid">${starTile}${tierTiles}${bins.filter(b => !tierOf(b.name)).map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}${hasOther() && !ws.length ? `<a class="bin othertile" href="?other"><div class="art"><span>🎁</span></div><div class="bt"><div class="bn">${esc(OTHER_PAGE)}</div>Merch, prints &amp; links</div></a>` : ""}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
+  html += bins.length ? `<div class="grid">${starTile}${tierTiles}${bins.filter(b => !tierOf(b.name)).map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}${SIZZLE_PAGE && !ws.length && reelList().length ? `<a class="bin othertile reeltile" href="?reels"><div class="art"><span>🎬</span></div><div class="bt"><div class="bn">${esc(SIZZLE_PAGE)}</div>${reelList().length} highlight reels to watch</div></a>` : ""}${hasOther() && !ws.length ? `<a class="bin othertile" href="?other"><div class="art"><span>🎁</span></div><div class="bt"><div class="bn">${esc(OTHER_PAGE)}</div>Merch, prints &amp; links</div></a>` : ""}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
   $("#out").innerHTML = html;
 }
 
@@ -2729,7 +2842,7 @@ panel.addEventListener("submit", async e => {
 
 /* ---------------- wide screens: top bar, docked cart, footer ---------------- */
 const topbar = document.createElement("nav"); topbar.className = "topbar"; topbar.setAttribute("aria-label", "Site");
-topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>${RINK_REPORT ? `<a class="tl" href="?stats">${esc(RINK_REPORT)}</a>` : ""}${OTHER_PAGE ? `<a class="tl" href="?other">${esc(OTHER_PAGE)}</a>` : ""}
+topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>${RINK_REPORT ? `<a class="tl" href="?stats">${esc(RINK_REPORT)}</a>` : ""}${SIZZLE_PAGE ? `<a class="tl" href="?reels">${esc(SIZZLE_PAGE)}</a>` : ""}${OTHER_PAGE ? `<a class="tl" href="?other">${esc(OTHER_PAGE)}</a>` : ""}
   <input id="tq" type="search" placeholder="Search all cards…" aria-label="Search"><kbd title="Press / to search">/</kbd>
   ${REQUEST_URL ? `<button type="button" class="tcart">🛒 Cart <span>0</span></button>` : ""}</div>`;
 document.body.prepend(topbar);
@@ -2779,7 +2892,7 @@ const sitefoot = document.createElement("footer"); sitefoot.className = "sitefoo
   sitefoot.innerHTML = `<div class="wrap fgrid">
     <div>${BRAND ? `<div class="fbrand">${brandWords()}</div>` : ""}${ABOUT ? `<p>${esc(ABOUT)}</p>` : ""}</div>
     <div><h4>Buying</h4><p>Add cards to your cart and send a request. ${PAYPAL_ME ? "Pay person-to-person with PayPal; secure checkout is coming soon." : "The seller will contact you to arrange payment."}</p>${mail ? `<p><a href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ""}</div>
-    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}${OTHER_PAGE ? `<a href="?other">${esc(OTHER_PAGE)}</a><br>` : ""}<a href="?labels">QR labels</a><br><a href="#" class="viewsw"></a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
+    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}${SIZZLE_PAGE ? `<a href="?reels">${esc(SIZZLE_PAGE)}</a><br>` : ""}${OTHER_PAGE ? `<a href="?other">${esc(OTHER_PAGE)}</a><br>` : ""}<a href="?labels">QR labels</a><br><a href="#" class="viewsw"></a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
   </div>`; }
 document.querySelector("main").after(sitefoot);
 viewLinks();
@@ -2845,6 +2958,7 @@ function seo(){
   else if (p.has("stats")){ title = `${RINK_REPORT}: NHL Stats, Scores & Standings${tail}`; desc = `Season stats for the players in the bins, plus NHL scores and standings, updated every hour.`; canon = "?stats"; }
   else if (p.has("battle") && ICE_BATTLES){ title = `${ICE_BATTLES}: Hockey Card Battle Game${tail}`; desc = "Real hockey cards head to head: pick the stat, flip the card, best of three. At No Breakers' card show table, everyone wins a free card."; canon = "?battle"; }
   else if (p.has("trivia") && TRIVIA){ title = `${TRIVIA}: Daily NHL Quiz & Guess the Player${tail}`; desc = "A new 5-question NHL quiz and a mystery player to guess every day, built from live stats."; canon = "?trivia"; }
+  else if (p.has("reels") && SIZZLE_PAGE){ const r = reelList(); list = r.map(x => ({ it: x.it, b: x.b })); title = `${SIZZLE_PAGE}: Watch the Highlights Behind the Cards${tail}`; desc = `${r.length} hockey cards with the NHL highlight their QR code plays${from(list)}. Watch every play, then grab the card.`; canon = "?reels"; }
   else if (p.has("other")){ list = merch.flatMap(b => b.items.filter(inStock).map(it => ({ it, b }))); title = `${OTHER_PAGE}: Merch, Prints & Links${tail}`; desc = `Merch, prints and more${from(list)}, plus links and videos.`; canon = "?other"; }
   else if (!location.search){ const n = all.length; title = HOME_PAGE_TITLE || title;
     desc = `${n} cards in stock${from(all)}. Every bin and what's in it.${ship} ${ABOUT ? String(ABOUT).slice(0, 80) : ""}`.trim(); canon = ""; }
