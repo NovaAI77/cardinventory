@@ -9,7 +9,7 @@
   show schedule + table photos, pull/new-adds videos (YouTube Shorts), a want-list service, supplies
   (sleeves/toploaders/team bags), a graded-cards section. Separate merch shipping for jerseys/big prints (asked, not decided).
 
-## v8.17 (in dev, not live yet): December 17, 2026
+## v8.17: December 17, 2026
 
 - **Under construction page** (`UNDER_CONSTRUCTION = true`): visitors see a "Restocking the bins / Back soon" page with your email. You still see the real site at `?letmein` (remembered on that device, with a small 🚧 badge); `?letmein=off` shows you what visitors see. Text in `UC_TITLE`, `UC_TEXT`, `UC_BACK` (optional date). Google still reads the card list in the page, so your search spots stay.
 
