@@ -99,6 +99,35 @@ const RIPS = [
     story: "I bought a full hobby box of 2023-24 Upper Deck Allure on eBay Live and watched it get opened on stream. The big one: a Matt Boldy Golden Treasures autograph, numbered 1 of 1. Golden Treasures are the rarest cards in Allure: each one is the only copy in the world.\n\nThe rest of the box goes into the bins as singles, so you can grab just the cards you want without buying a spot in a break.",
     photos: [], video: "", status: "", cards: "", paid: "" },
 ];
+/* Under construction: the whole site shows a "Back soon" page to visitors.
+   You still see the real site at no-breakers.com/?letmein (remembered on that device). ?letmein=off shows you what visitors see.
+   Google keeps your pages: the card list it reads is still in the page, only the screen is covered. */
+const UNDER_CONSTRUCTION = true;
+const UC_TITLE = "Restocking the bins";
+const UC_TEXT = "No Breakers is getting an upgrade: new photos, fresh rips and a better way to browse. Hang tight, the singles will be back soon.";
+const UC_BACK = "";   // e.g. "Back December 26" (blank = no date)
+(() => { if (!UNDER_CONSTRUCTION) return;
+  const q = new URLSearchParams(location.search), k = "nb_letmein";
+  try { if (q.has("letmein")) { if (q.get("letmein") === "off") localStorage.removeItem(k); else localStorage.setItem(k, "1"); } if (localStorage.getItem(k)) {
+    const show = () => document.body.insertAdjacentHTML("beforeend", `<a href="?letmein=off" style="position:fixed;right:10px;bottom:10px;z-index:9999;padding:6px 12px;border-radius:999px;background:#b8892a;color:#fff;font:800 12px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.3)">🚧 Visitors see "Back soon" · see it</a>`);
+    document.body ? show() : addEventListener("DOMContentLoaded", show); return; } } catch {}
+  const esc2 = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const put = () => {
+    document.documentElement.style.overflow = "hidden";
+    document.body.insertAdjacentHTML("beforeend", `<div id="uc" role="main" style="position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;overflow:auto;background:radial-gradient(1200px 600px at 50% -10%,#1f43c9 0%,#0f1d4a 45%,#070d22 100%);color:#fff;font:17px/1.55 Barlow,system-ui,sans-serif;text-align:center">
+      <div style="max-width:560px">
+        <img src="/logo-badge.png" alt="" style="width:120px;height:120px;margin:0 auto 10px;display:block;filter:drop-shadow(0 8px 24px rgba(0,0,0,.45))"><div style="font:400 26px 'Alfa Slab One',Georgia,serif;letter-spacing:.04em;margin:0 0 18px">NO BREAKERS</div>
+        <div style="display:inline-block;margin-bottom:14px;padding:5px 14px;border-radius:999px;background:#f5c518;color:#111;font:800 13px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase">🚧 Under construction</div>
+        <h1 style="font:400 clamp(30px,7vw,46px)/1.1 'Alfa Slab One',Georgia,serif;margin:0 0 14px">${esc2(UC_TITLE)}</h1>
+        <p style="margin:0 0 18px;color:#d7def0">${esc2(UC_TEXT)}</p>
+        ${UC_BACK ? `<p style="margin:0 0 18px;font:400 20px 'Alfa Slab One',Georgia,serif;color:#f5c518">${esc2(UC_BACK)}</p>` : ""}
+        <div style="height:6px;width:180px;margin:6px auto 22px;border-radius:99px;background:repeating-linear-gradient(135deg,#f5c518 0 12px,#111 12px 24px)"></div>
+        ${typeof CONTACT_EMAIL !== "undefined" && CONTACT_EMAIL ? `<p style="margin:0;color:#d7def0">Looking for a card? Email <a href="mailto:${esc2(CONTACT_EMAIL)}" style="color:#fff;font-weight:700">${esc2(CONTACT_EMAIL)}</a></p>` : ""}
+      </div></div>`);
+    document.title = "Back soon — No Breakers";
+  };
+  document.body ? put() : addEventListener("DOMContentLoaded", put);
+})();
 const CARD_PANEL = true;   // grid view: every picture the same size, and clicking a card opens a side panel (front + back, details, Add); expand the photos from the panel. false = old grid (click a photo to expand it)
 const FEATURE_MIN = 5;   // "Just added" on the home page shows cards at this price and up, so the cheap singles don't crowd the better cards (0 = show everything)
 const BEST_FIRST = true;   // home page: price tiers from highest to lowest, and All cards sorted high to low (false = cheapest first, A–Z)
