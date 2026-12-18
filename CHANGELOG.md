@@ -11,7 +11,7 @@
 
 ## v8.16 (in dev, not live yet): December 17, 2026
 
-- **Fresh Rips** (`?rips`, one page per box at `?rip=ID`): box recaps with the big hit up top (photos, or gold 1/1 card art in the team's colours until photos are added), the story, an optional pull video and **Singles from this box** with Add buttons. First one: the 2025-26 Upper Deck Allure hobby box with the Matt Boldy Golden Treasures Auto 1/1.
+- **Fresh Rips** (`?rips`, one page per box at `?rip=ID`): box recaps with the big hit up top (photos, or gold 1/1 card art in the team's colours until photos are added), the story, an optional pull video and **Singles from this box** with Add buttons. First one: the 2023-24 Upper Deck Allure hobby box with the Matt Boldy Golden Treasures Auto 1/1.
   - Edit the `RIPS` list near the top of the page. Photos go in a `rips/` folder (or Google Drive links).
   - A box's singles: add a **Rip** column to the sheet and put the rip's id on each card from that box (or set `cards` to search words).
   - **Just pulled** banner on the home page for the newest rip (30 days), a Fresh Rips tile, top-bar and footer links, page titles and descriptions for Google, and the rip pages in `sitemap.xml` and the pre-rendered list.
