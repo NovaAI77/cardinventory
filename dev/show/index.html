@@ -97,7 +97,7 @@ dialog .acts .go{background:var(--red);border-color:var(--red);color:#fff}
 </dialog>
 <script>
 /* Settings live in the sheet's Settings tab:
-     Show mode  on/off   (on = Hold buttons and the table banner)
+     Show holds on/off   (on = Hold buttons and the table banner; separate from Show mode, which runs MVP Battles prizes)
      Show name           e.g. Vehicle City Sports Card Show
      Show table          e.g. P10
    Hot column: yes = 🔥 next to the card. Nothing to buy here: holds only, and only while Show mode is on. */
@@ -195,7 +195,7 @@ async function load(){
   try {
     const r = await fetch(tabURL("Settings"), { cache: "no-store" });
     if (r.ok){ const rows = parseCSV(await r.text()), get = re => (rows.find(x => re.test(String(x[0] || "").trim())) || [])[1] || "";
-      SHOW = { on: /^(on|yes|true|1)$/i.test(get(/^show mode$/i).trim()), name: get(/^show name$/i).trim(), table: get(/^show table$/i).trim() };
+      SHOW = { on: /^(on|yes|true|1)$/i.test(get(/^show holds$/i).trim()), name: get(/^show name$/i).trim(), table: get(/^show table$/i).trim() };
       showBanner(); draw(); }
   } catch {}
 }
