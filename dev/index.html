@@ -99,6 +99,7 @@ const RIPS = [
     story: "I bought a full hobby box of 2023-24 Upper Deck Allure on eBay Live and watched it get opened on stream. The big one: a Matt Boldy Golden Treasures autograph, numbered 1 of 1. Golden Treasures are the rarest cards in Allure: each one is the only copy in the world.\n\nThe rest of the box goes into the bins as singles, so you can grab just the cards you want without buying a spot in a break.",
     photos: [], video: "", status: "", cards: "", paid: "" },
 ];
+const CARD_PANEL = true;   // grid view: every picture the same size, and clicking a card opens a side panel (front + back, details, Add); expand the photos from the panel. false = old grid (click a photo to expand it)
 const EBAY_LOOKUP = true;   // a "🔍 eBay" button on each card (Info box and photo viewer): search eBay for the player and set, editable first. false hides it.
 const FEATURE_MIN = 5;   // "Just added" on the home page shows cards at this price and up, so the cheap singles don't crowd the better cards (0 = show everything)
 const BEST_FIRST = true;   // home page: price tiers from highest to lowest, and All cards sorted high to low (false = cheapest first, A–Z)
@@ -461,6 +462,27 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 .gb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}.gb b{font-weight:700;line-height:1.25}.gb > span{color:var(--mute);font-size:14px}
 .gend{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px}.gend strong{font:600 18px Alfa Slab One,sans-serif;color:var(--blue2)}.gend em{font-style:normal;font-weight:600;font-size:13px;background:color-mix(in srgb,var(--yel) 45%,transparent);border-radius:99px;padding:1px 8px}
 .gact{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}.gact .info{margin:0}
+/* Card panel (CARD_PANEL): same-size pictures in the grid, details on the side */
+body.cpon .gimg{aspect-ratio:5/7}body.cpon .gimg .pic{padding:0;cursor:pointer}body.cpon .gimg .pic img{object-fit:cover;object-position:50% 18%}
+body.cpon .gcard{cursor:pointer}body.cpon .gcard.sel{border-color:var(--blue2);box-shadow:0 0 0 2.5px var(--blue2)}
+.cside{position:fixed;z-index:18;background:var(--card);color:var(--ink);display:flex;flex-direction:column;box-shadow:-10px 0 34px rgb(5 10 30/.22)}.cside[hidden]{display:none}
+.cside{top:0;right:0;bottom:0;width:min(420px,100%);border-left:1.5px solid var(--line)}
+@media(max-width:899px){.cside{left:0;width:auto;top:auto;max-height:92vh;border-radius:18px 18px 0 0;border-left:0;box-shadow:0 -10px 40px rgb(5 10 30/.35)}.cback{position:fixed;inset:0;z-index:17;background:rgb(5 10 30/.45)}.cback[hidden]{display:none}}
+@media(min-width:900px){body.cpopen .browse{margin-right:420px}.cback{display:none}}
+.cshead{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1.5px solid var(--line);flex:none}.cshead span{flex:1;color:var(--mute);font-size:14px}
+.cshead button{width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}.cshead button:disabled{opacity:.35;cursor:default}
+.csbody{overflow:auto;padding:16px 18px 22px;display:flex;flex-direction:column;gap:12px}
+.cspics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cspics.one{grid-template-columns:minmax(0,62%);justify-content:center}
+.cspics button{all:unset;cursor:zoom-in;position:relative;display:block;aspect-ratio:5/7;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--line) 55%,transparent)}
+.cspics img{width:100%;height:100%;object-fit:contain;display:block}.cspics small{position:absolute;left:6px;bottom:6px;font:700 11px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:rgb(5 10 30/.7);color:#fff;padding:2px 7px;border-radius:99px}
+.csnopic{aspect-ratio:5/7;width:62%;justify-self:center;margin:0 auto;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--line) 55%,transparent);font:700 40px Alfa Slab One,sans-serif;color:var(--mute)}
+.csmore{display:flex;gap:6px;flex-wrap:wrap}.csmore button{all:unset;cursor:zoom-in;width:46px;height:64px;border-radius:6px;overflow:hidden}.csmore img{width:100%;height:100%;object-fit:cover}
+.cshint{font-size:13px;color:var(--mute);text-align:center;margin:-4px 0 0}
+.csbody h2{font:600 22px/1.2 Alfa Slab One,sans-serif;margin:2px 0 0}.csbody h2 a{color:inherit}.csmeta{color:var(--mute);margin:0}
+.csbuy{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.csbuy strong{font:600 26px Alfa Slab One,sans-serif;color:var(--blue2)}.csbuy em{font-style:normal;font-size:14px;color:var(--mute)}.csbuy .abuy,.csbuy > span:last-child{margin-left:auto;display:flex;gap:8px;align-items:center}
+.csdet{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:4px 0 0;font-size:15px}.csdet dt{color:var(--mute)}.csdet dd{margin:0}
+.csnotes{background:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px}.csnotes ul{margin:6px 0;padding-left:18px}.csnotes small{color:var(--mute)}
+.csacts{display:flex;gap:8px;flex-wrap:wrap}.csacts .ebbtn{margin:0}
 .bitem.flash{background:color-mix(in srgb,var(--yel) 35%,transparent)}
 .bmore{display:block;margin:16px auto;font:600 15px Alfa Slab One,Barlow,sans-serif;padding:10px 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .vid{display:inline-flex;align-items:center;gap:2px;margin-left:8px;padding:2px 10px;min-height:28px;border-radius:99px;background:#c8102e;color:#fff;font:600 13px Alfa Slab One,Barlow,sans-serif;text-decoration:none;vertical-align:middle;white-space:nowrap}.vid:hover{background:#a50d26}.vid span{color:inherit!important}
@@ -1378,7 +1400,7 @@ function cardData(it, binName, collect, C, big){
   const note = T >= 0 ? String(it[T] || "").trim() : "";
   // Everything except player + year lives behind ⓘ Info: set, number, price, stock, other columns, AI notes.
   const det = [["Team", TM >= 0 && it[TM]], ["This season", RINK_REPORT && P >= 0 && seasonLine(it[P])], ["Set", S >= 0 && it[S]], ["Card #", N >= 0 && it[N]], ["Year", Y >= 0 && it[Y]], ["Bin", binName], ["Price", price || (flat != null ? "$" + flat : "")], ["In stock", q], ["Added", AD >= 0 && it[AD]]]
-    .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count|grade check)$/i.test(c)))
+    .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count|grade check|rip|rip id)$/i.test(c)))
     .concat(gradeRows(gradeCol() >= 0 ? it[gradeCol()] : ""))
     .filter(([, v]) => v !== false && v !== null && v !== undefined && String(v).trim() !== "");
   const info = `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-det="${esc(JSON.stringify(det))}" data-ebq="${esc([P >= 0 && it[P], S >= 0 && it[S]].filter(Boolean).join(" ").trim() || title)}" aria-label="Info about ${esc(title)}">ⓘ Info</button>`;
@@ -2741,6 +2763,53 @@ $("#out").addEventListener("click", e => {
   const start = seq.findIndex(s => s.c === +b.dataset.ix && s.p === (+b.dataset.start || 0)); if (start < 0) return;
   zoom.hidden = false; showZoom(start);
 });
+/* ---------------- Card panel: click a card in the grid, see it on the side (CARD_PANEL) ---------------- */
+const cside = document.createElement("aside"); cside.className = "cside"; cside.hidden = true; cside.setAttribute("aria-label", "Card details");
+const cback = document.createElement("div"); cback.className = "cback"; cback.hidden = true;
+document.body.append(cback, cside);
+let csIx = -1;
+const csCards = () => [...document.querySelectorAll(".bgrid .gcard[data-ix]")].filter(g => +g.dataset.ix >= 0);
+function openSide(ix){
+  const g = document.querySelector(`.bgrid .gcard[data-ix="${ix}"]`), d = deck()[ix]; if (!g || !d) return closeSide();
+  csIx = ix; document.querySelectorAll(".gcard.sel").forEach(x => x.classList.remove("sel")); g.classList.add("sel");
+  const all = csCards(), n = all.indexOf(g), ib = g.querySelector(".info"), vid = g.querySelector(".vid");
+  let det = []; try { det = JSON.parse(ib && ib.dataset.det || "[]"); } catch {}
+  const notes = String(ib && ib.dataset.note || "").split(/\n|;\s*|(?<=[.!?])\s+(?=[A-Z0-9"(])/).map(x => x.trim().replace(/^[-•*]\s*/, "")).filter(Boolean);
+  const ph = d.photos || [], lbl = ["Front", "Back"];
+  const pics = ph.length ? `<div class="cspics${ph.length === 1 ? " one" : ""}">${ph.slice(0, 2).map((u, p) => `<button type="button" data-csz="${p}" aria-label="Expand the ${lbl[p].toLowerCase()} photo"><img alt="${esc(d.title)}, ${lbl[p].toLowerCase()}" src="${esc(u.replace(/sz=w\d+/, "sz=w800"))}">${ph.length > 1 ? `<small>${lbl[p]}</small>` : ""}</button>`).join("")}</div>`
+      + (ph.length > 2 ? `<div class="csmore">${ph.slice(2).map((u, p) => `<button type="button" data-csz="${p + 2}" aria-label="Expand photo ${p + 3}"><img alt="" src="${esc(u)}"></button>`).join("")}</div>` : "") + `<p class="cshint">${WIDE.matches ? "Click" : "Tap"} a photo to expand it</p>`
+    : `<div class="csnopic">${esc(String(d.title).split(" ").map(w => w[0] || "").join("").slice(0, 3))}</div>`;
+  const buy = g.querySelector(".gact > .add, .gact > .abuy, .gact > .held, .gact > a.add");
+  const pl = g.querySelector(".gb b a.plink");
+  cside.innerHTML = `<div class="cshead"><button type="button" data-csnav="-1" aria-label="Previous card"${n <= 0 ? " disabled" : ""}>‹</button><button type="button" data-csnav="1" aria-label="Next card"${n >= all.length - 1 ? " disabled" : ""}>›</button><span>Card ${n + 1} of ${all.length}</span><button type="button" data-csx aria-label="Close">×</button></div>
+    <div class="csbody">${pics}<h2>${pl ? `<a href="${esc(pl.getAttribute("href"))}">${esc(d.title)}</a>` : esc(d.title)}</h2><p class="csmeta">${esc(d.meta)}</p>
+    <div class="csbuy"><strong>${esc(d.price || (g.querySelector(".gend strong") || {}).textContent || "")}</strong>${(g.querySelector(".gend em") || {}).outerHTML || ""}${buy ? `<span>${buy.outerHTML}</span>` : ""}</div>
+    ${det.length ? `<dl class="csdet">${det.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
+    ${notes.length ? `<div class="csnotes"><b>🤖 AI notes</b><ul>${notes.map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("")}</ul><small>Written by AI from the photos, so they can be wrong.</small></div>` : ""}
+    <div class="csacts">${EBAY_LOOKUP && d.ebq ? `<button type="button" class="ebbtn" data-ebi data-q="${esc(d.ebq)}">🔍 Look up on eBay</button>` : ""}${vid ? vid.outerHTML : ""}</div></div>`;
+  cside.hidden = false; cback.hidden = false; document.body.classList.add("cpopen");
+  if (!g.getBoundingClientRect || g.getBoundingClientRect().top < 0 || g.getBoundingClientRect().bottom > innerHeight) g.scrollIntoView({ block: "nearest" });
+}
+function closeSide(){ csIx = -1; cside.hidden = true; cback.hidden = true; document.body.classList.remove("cpopen"); document.querySelectorAll(".gcard.sel").forEach(x => x.classList.remove("sel")); }
+const sideOn = () => CARD_PANEL && document.querySelector(".bgrid");
+new MutationObserver(() => { document.body.classList.toggle("cpon", !!sideOn());
+  if (csIx >= 0){ if (document.querySelector(`.bgrid .gcard[data-ix="${csIx}"]`)) openSide(csIx); else closeSide(); } }).observe($("#out"), { childList: true });
+$("#out").addEventListener("click", e => {   // in the grid: a click on the card (or its photo) opens the panel instead of the big photo
+  if (!sideOn()) return; const g = e.target.closest(".bgrid .gcard"); if (!g) return;
+  if (e.target.closest("a,button:not(.pic),input,select,label")) return;
+  e.preventDefault(); e.stopImmediatePropagation(); openSide(+g.dataset.ix);
+}, true);
+cside.addEventListener("click", e => {
+  if (e.target.closest("[data-csx]")) return closeSide();
+  const nv = e.target.closest("[data-csnav]"); if (nv){ const all = csCards(), n = all.findIndex(x => +x.dataset.ix === csIx) + +nv.dataset.csnav; if (all[n]) openSide(+all[n].dataset.ix); return; }
+  const z = e.target.closest("[data-csz]"); if (z){ const d = deck()[csIx]; seq = d.photos.map((_, p) => ({ c: csIx, p })); zoom.hidden = false; showZoom(+z.dataset.csz); return; }
+  const a = e.target.closest(".add[data-k]"); if (a && !a.disabled && !cartOff){ const it = items.get(a.dataset.k); if (!it) return; dockOff = false;
+    const c = cart.find(x => x.k === a.dataset.k); if (c) c.qty = Math.min(it.stock, c.qty + 1); else cart.push({ k: a.dataset.k, qty: 1 }); saveCart(); render(); }
+});
+cback.addEventListener("click", closeSide);
+addEventListener("keydown", e => { if (cside.hidden || !zoom.hidden || !ibox.hidden || !ebx.hidden || !cov.hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+  if (e.key === "Escape") closeSide();
+  else if (e.key === "ArrowRight" || e.key === "ArrowLeft"){ const b = cside.querySelector(`[data-csnav="${e.key === "ArrowRight" ? 1 : -1}"]`); if (b && !b.disabled){ e.preventDefault(); b.click(); } } }, true);   // capture: runs before the photo viewer closes on the same Escape
 /* Info: the card's notes (written by the AI scanner) as bullet points, with a disclaimer. */
 const ibox = document.createElement("div"); ibox.className = "ibox"; ibox.hidden = true;
 ibox.innerHTML = `<div class="icard" role="dialog" aria-modal="true" aria-labelledby="ititle"><button type="button" class="x" aria-label="Close">×</button><h3 id="ititle"></h3><dl class="det"></dl><div class="notes"><div class="ai">🤖 These are AI notes</div><ul></ul><p class="fine">Written by AI from the card photos, so they can be wrong. Check the photos, or ask the seller if a detail matters to you.</p></div><button type="button" class="ebbtn" data-ebi hidden>🔍 Look up on eBay</button></div>`;
