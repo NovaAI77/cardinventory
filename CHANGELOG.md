@@ -17,6 +17,7 @@
   - **Just pulled** banner on the home page for the newest rip (30 days), a Fresh Rips tile, top-bar and footer links, page titles and descriptions for Google, and the rip pages in `sitemap.xml` and the pre-rendered list.
 - **Cheaper cards toned down:** **Just added** shows cards at $5 and up (`FEATURE_MIN`). The home page lists price bins highest first, and **All cards** opens sorted high to low (`BEST_FIRST`).
 - `make_dev.py` points `rips/` pictures at the top folder.
+- **🔍 eBay lookup on every card:** in the ⓘ Info box and the photo viewer. It starts as the player + set, you can change it first, then **Sold prices** (or Enter) or **For sale now** opens eBay in a new tab. `EBAY_LOOKUP = false` hides it.
 - **Scanner app: From a rip.** Pick a box from your Fresh Rips list (on the Add tab or Batch tab) and every card you add is tagged with it in the sheet's **Rip** column, so it shows on that box's page. The pick stays on, with a gold "📦 Tagging cards" note, until you clear it.
 
 ## v8.15 — December 17, 2026

@@ -99,6 +99,7 @@ const RIPS = [
     story: "I bought a full hobby box of 2023-24 Upper Deck Allure on eBay Live and watched it get opened on stream. The big one: a Matt Boldy Golden Treasures autograph, numbered 1 of 1. Golden Treasures are the rarest cards in Allure: each one is the only copy in the world.\n\nThe rest of the box goes into the bins as singles, so you can grab just the cards you want without buying a spot in a break.",
     photos: [], video: "", status: "", cards: "", paid: "" },
 ];
+const EBAY_LOOKUP = true;   // a "🔍 eBay" button on each card (Info box and photo viewer): search eBay for the player and set, editable first. false hides it.
 const FEATURE_MIN = 5;   // "Just added" on the home page shows cards at this price and up, so the cheap singles don't crowd the better cards (0 = show everything)
 const BEST_FIRST = true;   // home page: price tiers from highest to lowest, and All cards sorted high to low (false = cheapest first, A–Z)
 const OTHER_PAGE = "Other Stuff";   // page for merch (bins named "Merch - Prints", "Merch - Jerseys"…) and the sheet's Links tab. "" hides it.
@@ -402,6 +403,10 @@ body.hasCart main{padding-bottom:90px}
 .info:hover{border-color:var(--blue2)}
 .ibox{position:fixed;inset:0;z-index:19;background:rgb(5 10 30/.55);display:grid;place-items:center;padding:16px}
 .ibox[hidden]{display:none}
+.ebx{z-index:40}.ebx .icard{display:flex;flex-direction:column;gap:10px}.ebx label{font-weight:700;font-size:14px}.ebx input[type=search]{font:inherit;font-size:17px;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.ebx .ebsold{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}.ebx .ebsold input{width:18px;height:18px}.ebx small{color:var(--mute)}
+.ebx .ebgo{display:flex;gap:8px;flex-wrap:wrap}.ebx .ebgo button{flex:1;min-width:130px;padding:11px 14px;border-radius:999px;font:700 15px Barlow,sans-serif;cursor:pointer;border:2px solid var(--blue,#0f1d4a);background:var(--blue,#0f1d4a);color:#fff}.ebx .ebgo button.alt{background:transparent;color:var(--ink)}
+.ebbtn{font:700 13px Barlow,sans-serif;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.zcap .ebbtn{background:transparent;color:#fff;border-color:rgb(255 255 255/.6)}.icard .ebbtn{margin-top:12px}
 .icard{background:var(--card);color:var(--ink);border-radius:16px;padding:20px 20px 16px;width:min(440px,100%);max-height:85vh;overflow:auto;box-shadow:0 12px 40px rgb(5 10 30/.35);position:relative}
 .icard h3{font:600 22px Alfa Slab One,Barlow,sans-serif;margin:0 36px 2px 0;line-height:1.15}
 .icard .det{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 14px;font-size:15px}.icard dt{color:var(--mute)}.icard dd{margin:0;font-weight:600;overflow-wrap:anywhere}
@@ -1376,10 +1381,11 @@ function cardData(it, binName, collect, C, big){
     .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count|grade check)$/i.test(c)))
     .concat(gradeRows(gradeCol() >= 0 ? it[gradeCol()] : ""))
     .filter(([, v]) => v !== false && v !== null && v !== undefined && String(v).trim() !== "");
-  const info = `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-det="${esc(JSON.stringify(det))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>`;
+  const info = `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-det="${esc(JSON.stringify(det))}" data-ebq="${esc([P >= 0 && it[P], S >= 0 && it[S]].filter(Boolean).join(" ").trim() || title)}" aria-label="Info about ${esc(title)}">ⓘ Info</button>`;
   const yr = Y >= 0 && it[Y] ? it[Y] : "";
   const vid = it.video ? `<a class="vid" href="${esc(it.video)}" target="_blank" rel="noopener" aria-label="Watch the ${esc(title)} highlight video" title="Watch the highlight video">▶<span> Highlight</span></a>` : "";
-  const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free && !eb, link: eb ? lk : "" }) - 1 : -1;
+  const ebq = [P >= 0 && it[P], S >= 0 && it[S]].filter(Boolean).join(" ").trim() || title;   // eBay lookup starts as player + set
+  const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free && !eb, link: eb ? lk : "", ebq }) - 1 : -1;
   return { title, meta, yr, q, price, each, pic, addBtn: offerBtn ? `<span class="abuy">${addBtn}${offerBtn}</span>` : addBtn, offerBtn, info, vid, video: it.video || "", ix, bin: binName,
     team: TM >= 0 ? String(it[TM] || "").trim() : "", set: S >= 0 ? it[S] || "" : "", num: N >= 0 ? it[N] || "" : "",
     added: AD >= 0 ? String(it[AD] || "").trim() : "", photo: it.photo || "", card: it.__i };
@@ -2671,7 +2677,7 @@ $("#q").addEventListener("input", render);
 const _render = render; render = function(){ _render(); if (typeof syncSearch === "function") syncSearch(); if (docked() && !cov.hidden && panel.querySelector(".citems")) drawCart(); };
 /* Show the larger photo inside the page, so phones don't hand it to the Google Drive app. */
 const zoom = document.createElement("div"); zoom.className = "zoom"; zoom.hidden = true;
-zoom.innerHTML = `<button type="button" class="close" aria-label="Close">×</button><button type="button" class="nav prev" aria-label="Previous photo">‹</button><img alt=""><button type="button" class="nav next" aria-label="Next photo">›</button><div class="dots"></div><div class="zcap"><div><b></b><span></span></div><div class="zend"><strong></strong><span class="zadd"></span></div></div><p></p>`;
+zoom.innerHTML = `<button type="button" class="close" aria-label="Close">×</button><button type="button" class="nav prev" aria-label="Previous photo">‹</button><img alt=""><button type="button" class="nav next" aria-label="Next photo">›</button><div class="dots"></div><div class="zcap"><div><b></b><span></span></div><div class="zend"><strong></strong><span class="zadd"></span><button type="button" class="ebbtn" data-ebz hidden>🔍 eBay</button></div></div><p></p>`;
 document.body.appendChild(zoom);
 const zimg = zoom.querySelector("img");
 /* The viewer walks through every photo of every card in the bin, in list order:
@@ -2697,6 +2703,7 @@ function showZoom(i){
   zoom.querySelector(".zcap b").textContent = d.title;
   zoom.querySelector(".zcap span").textContent = d.meta;
   zoom.querySelector(".zend strong").textContent = d.price;
+  const zb = zoom.querySelector("[data-ebz]"); zb.hidden = !EBAY_LOOKUP || !d.ebq; zb.dataset.q = d.ebq || "";
   const cards = [...new Set(seq.map(s => s.c))], n = cards.indexOf(c) + 1;
   zoom.querySelector("p").textContent = cards.length > 1 ? `Card ${n} of ${cards.length}` : "";
   zoomAdd();
@@ -2736,7 +2743,7 @@ $("#out").addEventListener("click", e => {
 });
 /* Info: the card's notes (written by the AI scanner) as bullet points, with a disclaimer. */
 const ibox = document.createElement("div"); ibox.className = "ibox"; ibox.hidden = true;
-ibox.innerHTML = `<div class="icard" role="dialog" aria-modal="true" aria-labelledby="ititle"><button type="button" class="x" aria-label="Close">×</button><h3 id="ititle"></h3><dl class="det"></dl><div class="notes"><div class="ai">🤖 These are AI notes</div><ul></ul><p class="fine">Written by AI from the card photos, so they can be wrong. Check the photos, or ask the seller if a detail matters to you.</p></div></div>`;
+ibox.innerHTML = `<div class="icard" role="dialog" aria-modal="true" aria-labelledby="ititle"><button type="button" class="x" aria-label="Close">×</button><h3 id="ititle"></h3><dl class="det"></dl><div class="notes"><div class="ai">🤖 These are AI notes</div><ul></ul><p class="fine">Written by AI from the card photos, so they can be wrong. Check the photos, or ask the seller if a detail matters to you.</p></div><button type="button" class="ebbtn" data-ebi hidden>🔍 Look up on eBay</button></div>`;
 document.body.appendChild(ibox);
 function openInfo(b){
   const parts = b.dataset.note.split(/\n|;\s*|(?<=[.!?])\s+(?=[A-Z0-9"(])/).map(x => x.trim().replace(/^[-•*]\s*/, "")).filter(Boolean);
@@ -2745,11 +2752,27 @@ function openInfo(b){
   ibox.querySelector(".det").innerHTML = det.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
   ibox.querySelector(".notes").hidden = !parts.length;
   ibox.querySelector("ul").innerHTML = parts.map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("");
+  const ib = ibox.querySelector("[data-ebi]"); ib.hidden = !EBAY_LOOKUP || !b.dataset.ebq; ib.dataset.q = b.dataset.ebq || "";
   ibox.hidden = false; ibox.querySelector(".x").focus();
 }
 const closeInfo = () => { ibox.hidden = true; };
 ibox.addEventListener("click", e => { if (e.target === ibox || e.target.closest(".x")) closeInfo(); });
-addEventListener("keydown", e => { if (e.key === "Escape" && !ibox.hidden) closeInfo(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !ibox.hidden && ebx.hidden) closeInfo(); });
+/* eBay lookup: an editable search (player + set to start), then eBay's sold or for-sale results in a new tab. */
+const ebx = document.createElement("div"); ebx.className = "ibox ebx"; ebx.hidden = true;
+ebx.innerHTML = `<form class="icard" role="dialog" aria-modal="true" aria-labelledby="ebt"><button type="button" class="x" aria-label="Close">×</button><h3 id="ebt">Look up on eBay</h3>
+  <label for="ebq">Search for <small>(change it if you like: add a year, card number, parallel…)</small></label><input type="search" id="ebq" enterkeyhint="search" autocomplete="off">
+  <div class="ebgo"><button type="submit" data-m="sold">Sold prices ↗</button><button type="button" class="alt" data-m="live">For sale now ↗</button></div>
+  <small>Opens eBay in a new tab. Sold prices show what the card actually sold for.</small></form>`;
+document.body.appendChild(ebx);
+const ebGo = (q, sold) => window.open("https://www.ebay.com/sch/i.html?_nkw=" + encodeURIComponent(q) + (sold ? "&LH_Sold=1&LH_Complete=1&_sop=13" : ""), "_blank", "noopener");
+function openEbay(q){ const i = ebx.querySelector("#ebq"); i.value = q || ""; ebx.hidden = false; i.focus(); i.select(); }
+const closeEbay = () => { ebx.hidden = true; };
+ebx.addEventListener("click", e => { if (e.target === ebx || e.target.closest(".x")) return closeEbay();
+  const b = e.target.closest("[data-m=live]"); if (b){ const q = ebx.querySelector("#ebq").value.trim(); if (q){ ebGo(q, false); closeEbay(); } } });
+ebx.querySelector("form").addEventListener("submit", e => { e.preventDefault(); const q = ebx.querySelector("#ebq").value.trim(); if (!q) return ebx.querySelector("#ebq").focus(); ebGo(q, true); closeEbay(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !ebx.hidden){ e.stopImmediatePropagation(); closeEbay(); } }, true);
+document.addEventListener("click", e => { const b = e.target.closest("[data-ebz],[data-ebi]"); if (b){ e.stopPropagation(); openEbay(b.dataset.q); } }, true);
 $("#out").addEventListener("click", e => { const b = e.target.closest(".info"); if (b) openInfo(b); });
 /* Swipe left/right on a bin page to go to the next/previous bin. */
 let sx = null, sy = 0;
