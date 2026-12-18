@@ -15,6 +15,7 @@
   <url><loc>https://no-breakers.com/?tier=MISC</loc><priority>0.8</priority></url>
   <url><loc>https://no-breakers.com/?tier=SuperStars</loc><priority>0.8</priority></url>
   <url><loc>https://no-breakers.com/?player=Adam%20Klapka</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Adin%20Hill</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Adrian%20Kempe</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Aleksander%20Barkov</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Alex%20Ovechkin</loc><priority>0.7</priority></url>
@@ -33,8 +34,11 @@
   <url><loc>https://no-breakers.com/?player=Artyom%20Levshunov</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Auston%20Matthews</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Axel%20Sandin-Pellikka</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Baddest%20Ballers</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Beckett%20Sennecke</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Ben%20Chiarot</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Berkly%20Catton</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Blue%20Scarab</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Brady%20Martin</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Brady%20Tkachuk</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Braeden%20Cootes</loc><priority>0.7</priority></url>
@@ -47,8 +51,10 @@
   <url><loc>https://no-breakers.com/?player=Bryan%20Rust</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Cam%20Lund</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Carter%20Hart</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Carter%20Mazur</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Carter%20Verhaeghe</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Charlie%20McAvoy</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Checkerboard</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Chris%20Tanev</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Clayton%20Keller</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Cole%20Caufield</loc><priority>0.7</priority></url>
@@ -61,6 +67,7 @@
   <url><loc>https://no-breakers.com/?player=Cutter%20Gauthier%20%2F%20Olen%20Zellweger</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Dalibor%20Dvorsky</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=David%20Pastrnak</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Demon</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Dillon%20Dube</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Dustin%20Wolf</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Dylan%20Cozens</loc><priority>0.7</priority></url>
@@ -74,19 +81,23 @@
   <url><loc>https://no-breakers.com/?player=Evgeni%20Malkin</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Filip%20Forsberg</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Filip%20Gustavsson</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Flavor%20Flav</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Frank%20Nazar</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Frederik%20Andersen</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Gabe%20Perreault</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Gabe%20Vilardi</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Gabriel%20%22Fluffy%22%20Iglesias%20as%20Speedy%20Gonzales</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Gerald%20R.%20Ford</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Ian%20Mitchell</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Ilya%20Protas</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Isaac%20Ratcliffe</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Ivan%20Demidov</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jack%20Eichel</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Jack%20Finley</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jack%20Hughes</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jack%20Quinn</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jacob%20Fowler</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Jake%20Oettinger</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jake%20Sanderson</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=James%20A.%20Garfield</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=James%20van%20Riemsdyk</loc><priority>0.7</priority></url>
@@ -103,11 +114,14 @@
   <url><loc>https://no-breakers.com/?player=Jonathan%20Marchessault</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jonathan%20Toews</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Jordan%20Kyrou</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Juraj%20Slafkovsky</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Juraj%20Slafkovsk%C3%BD</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Kaedan%20Korczak</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Kevin%20Korchinski</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Kirill%20Kaprizov</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Kyle%20Connor</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Lane%20Hutson</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=LeBron%20James%20Cartoon</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Leo%20Carlsson</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Leon%20Draisaitl</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Linus%20Ullmark</loc><priority>0.7</priority></url>
@@ -115,7 +129,9 @@
   <url><loc>https://no-breakers.com/?player=Lukas%20Reichel%20%2F99</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Mackenzie%20Blackwood</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Macklin%20Celebrini</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Marco%20Kasper</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Mark%20Stone</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Mason%20Appleton</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Mason%20Lohrei</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Mathew%20Barzal</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Mathew%20Barzel</loc><priority>0.7</priority></url>
@@ -128,12 +144,14 @@
   <url><loc>https://no-breakers.com/?player=Matthew%20Wood</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Matty%20Beniers</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Michael%20Brandsegg-Nyg%C3%A5rd</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Michael%20Misa</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Mike%20Modano</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Mikko%20Rantanen</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Miro%20Heiskanen</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Mitch%20Marner</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Morgan%20Geekie</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Morgan%20Rielly</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Moritz%20Seider</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Nate%20Danielson</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Nathan%20MacKinnon</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Nazem%20Kadri</loc><priority>0.7</priority></url>
@@ -154,6 +172,7 @@
   <url><loc>https://no-breakers.com/?player=Ozzy%20Wiesblatt</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Patrik%20Laine</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Pekka%20Rinne</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Phantom%20of%20Milo%20Booth</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Pius%20Suter</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Porter%20Martone</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Pyotr%20Kochetkov</loc><priority>0.7</priority></url>
@@ -167,6 +186,8 @@
   <url><loc>https://no-breakers.com/?player=Ryan%20O%27Reilly</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Sam%20Reinhart</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Sam%20Rinzel</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Scooby-Doo%2FShaggy</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=Sculptor</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Sean%20Monahan</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Sebastian%20Aho</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Seth%20Jarvis</loc><priority>0.7</priority></url>
@@ -179,6 +200,7 @@
   <url><loc>https://no-breakers.com/?player=Steven%20Stamkos</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Tage%20Thompson</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Taylor%20Hall</loc><priority>0.7</priority></url>
+  <url><loc>https://no-breakers.com/?player=The%20Warden%20and%20the%20Guardian</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Thomas%20Harley</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Tim%20St%C3%BCtzle</loc><priority>0.7</priority></url>
   <url><loc>https://no-breakers.com/?player=Tomas%20Hertl</loc><priority>0.7</priority></url>
@@ -256,5 +278,6 @@
   <url><loc>https://no-breakers.com/?bin=SuperStars%20%3E%20Connor%20Bedard</loc><priority>0.6</priority></url>
   <url><loc>https://no-breakers.com/?bin=SuperStars%20%3E%20Macklin%20Celebrini</loc><priority>0.6</priority></url>
   <url><loc>https://no-breakers.com/?bin=SuperStars%20%3E%20Matthew%20Schaefer</loc><priority>0.6</priority></url>
+  <url><loc>https://no-breakers.com/?bin=UPPERDECK%20EPACK</loc><priority>0.6</priority></url>
   <url><loc>https://no-breakers.com/?bin=Merch%20-%20Stickers</loc><priority>0.6</priority></url>
 </urlset>
