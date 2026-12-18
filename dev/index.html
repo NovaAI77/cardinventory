@@ -465,7 +465,8 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 .fresh{margin:0 0 22px}
 .hotb{font-size:.95em}.heat .fcard{border-color:color-mix(in srgb,#e8590c 45%,var(--line))}.heat .fhead h2{color:#c2410c}
 .gcard.hot{border-color:color-mix(in srgb,#e8590c 55%,var(--line));box-shadow:0 0 0 2px color-mix(in srgb,#e8590c 25%,transparent)}
-.brest{margin-top:14px}.fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.fhead h2{font:600 22px Alfa Slab One,sans-serif;margin:0 0 10px}.fhead a{color:var(--blue2);font-weight:600;text-decoration:none;font-size:14px}
+.brest{margin-top:14px}
+.list .pic.mini,.tp .pic.mini,.pic.mini{display:inline-flex;align-items:center;gap:3px;width:auto;height:auto;min-height:32px;margin:0 6px 0 0;padding:2px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 13px Barlow,sans-serif;line-height:1;vertical-align:middle;overflow:visible}.pic.mini:hover{border-color:var(--blue2)}.fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.fhead h2{font:600 22px Alfa Slab One,sans-serif;margin:0 0 10px}.fhead a{color:var(--blue2);font-weight:600;text-decoration:none;font-size:14px}
 .frow{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .fcard{flex:none;width:132px;scroll-snap-align:start;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.fcard:hover{border-color:var(--blue2)}
 .fimg{aspect-ratio:5/7;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--line) 55%,transparent);display:grid;place-items:center;margin-bottom:4px}.fimg img{width:100%;height:100%;object-fit:contain}.fimg span{font:700 26px Alfa Slab One,sans-serif;color:var(--mute)}
@@ -1351,7 +1352,9 @@ function cardData(it, binName, collect, C, big){
   const price = pv && !isNaN(parseFloat(pv)) ? "$" + (parseFloat(pv) % 1 ? parseFloat(pv).toFixed(2) : parseFloat(pv)) : "";
   const n = (it.photos || []).length;
   const src = it.photo && big ? it.photo.replace(/sz=w\d+/, "sz=w600") : it.photo;
-  const pic = it.photo ? `<button type="button" class="pic" data-ix="${collect ? window.__deck.length : -1}" data-photos="${esc(it.photos.join(" "))}" data-name="${esc(title)}" aria-label="${n > 1 ? n + " photos" : "Larger photo"} of ${esc(title)}"><img loading="lazy" alt="" src="${esc(src)}">${n > 1 ? `<span class="npic">${n}</span>` : ""}</button>` : "";
+  const picAttrs = it.photo ? `data-ix="${collect ? window.__deck.length : -1}" data-photos="${esc(it.photos.join(" "))}" data-name="${esc(title)}" aria-label="${n > 1 ? n + " photos" : "Photo"} of ${esc(title)}"` : "";
+  const pic = it.photo ? `<button type="button" class="pic" ${picAttrs}><img loading="lazy" alt="" src="${esc(src)}">${n > 1 ? `<span class="npic">${n}</span>` : ""}</button>` : "";
+  const picMini = it.photo ? `<button type="button" class="pic mini" ${picAttrs} title="See the photo">📷${n > 1 ? ` ${n}` : ""}</button>` : "";   // list rows: a small photo button instead of a thumbnail
   const flat = flatPrice(binName), each = price ? parseFloat(pv) : flat;
   const free = Math.max(0, q - (it.held || 0));
   const eb = isEbay(binName), lk = it.link || "";
@@ -1371,7 +1374,7 @@ function cardData(it, binName, collect, C, big){
   const yr = Y >= 0 && it[Y] ? it[Y] : "";
   const vid = it.video ? `<a class="vid" href="${esc(it.video)}" target="_blank" rel="noopener" aria-label="Watch the ${esc(title)} highlight video" title="Watch the highlight video">▶<span> Highlight</span></a>` : "";
   const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free && !eb, link: eb ? lk : "" }) - 1 : -1;
-  return { title, meta, yr, q, price, each, pic, addBtn: offerBtn ? `<span class="abuy">${addBtn}${offerBtn}</span>` : addBtn, offerBtn, info, vid, video: it.video || "", ix, bin: binName,
+  return { title, meta, yr, q, price, each, pic, picMini, addBtn: offerBtn ? `<span class="abuy">${addBtn}${offerBtn}</span>` : addBtn, offerBtn, info, vid, video: it.video || "", ix, bin: binName,
     team: TM >= 0 ? String(it[TM] || "").trim() : "", set: S >= 0 ? it[S] || "" : "", num: N >= 0 ? it[N] || "" : "",
     added: AD >= 0 ? String(it[AD] || "").trim() : "", photo: it.photo || "", card: it.__i, hot: isHot(it, C), hotWhy: hotWhy(it, C) };
 }
@@ -1398,7 +1401,7 @@ function listView(items, binName, collect){
     let head = "";
     if (grouped){ const t = teamOf(it) || "Other"; if (t !== lastTeam){ lastTeam = t; head = `<li class="tgroup" id="${slug(t)}">${t === "Other" ? esc(t) : `<a href="?team=${encodeURIComponent(t)}">${esc(t)} <span>›</span></a>`}</li>`; } }
     const d = cardData(it, binName, collect, C);
-    return head + `<li class="bitem${it.photo ? " hasPic" : ""}${d.hot ? " hot" : ""}" data-ix="${d.ix}" data-card="${it.__i ?? ""}">${d.pic}<div class="txt"><b>${d.hot ? HOTB + " " : ""}${C.P >= 0 && it[C.P] ? plink(d.title) : esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.info}${d.vid}</div><span class="end">${d.price ? `<strong>${esc(d.price)}</strong>` : ""}${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`;
+    return head + `<li class="bitem${it.photo && d.hot ? " hasPic" : ""}${d.hot ? " hot" : ""}" data-ix="${d.ix}" data-card="${it.__i ?? ""}">${d.hot ? d.pic : ""}<div class="txt"><b>${d.hot ? HOTB + " " : ""}${C.P >= 0 && it[C.P] ? plink(d.title) : esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.hot ? "" : d.picMini}${d.info}${d.vid}</div><span class="end">${d.price ? `<strong>${esc(d.price)}</strong>` : ""}${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
 /* ---------------- browse view: filters + sortable table / photo grid ----------------
@@ -1452,9 +1455,9 @@ function browse(entries, ctx){
   let body;
   if (!rows.length) body = `<div class="msg">No cards match. ${anyF ? `<button type="button" class="bclear" data-f="clear">Clear filters</button>` : ""}</div>`;
   else if (mode === "table") body = `<div class="bwrap"><table class="btable"><thead><tr><th class="tp"></th>${th("player", "Player")}${C.TM >= 0 ? th("team", "Team") : ""}${th("year", "Year", "n")}${th("set", "Set", "c-set")}${th("num", "#", "n c-num")}${ctx.showBin ? th("bin", "Bin") : ""}${th("price", "Price", "n")}${th("qty", "Qty", "n c-qty")}<th></th></tr></thead><tbody>` +
-    rows.map(({ e, d }) => `<tr class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><td class="tp">${d.pic}</td><td><b>${d.hot ? HOTB + " " : ""}${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b></td>${C.TM >= 0 ? `<td>${tlink(d.team)}</td>` : ""}<td class="n">${esc(d.yr)}</td><td class="c-set">${esc(d.set)}</td><td class="n c-num">${esc(d.num)}</td>${ctx.showBin ? `<td>${binA(e.bin)}</td>` : ""}<td class="n"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong></td><td class="n c-qty">${d.q > 1 ? `×${d.q}` : "1"}</td><td class="tact">${d.vid}${d.info}${d.addBtn}</td></tr>`).join("") + `</tbody></table></div>`;
-  else body = (() => { const tiles = wide ? rows : rows.filter(r => r.d.hot || r.d.photo), rest = wide ? [] : rows.filter(r => !r.d.hot && !r.d.photo);
-    return (tiles.length ? `<div class="bgrid">` + tiles.map(gcardHTML).join("") + `</div>` : "") + (rest.length ? `<ul class="sheet list brest">` + rest.map(({ e, d }) => `<li class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><div class="txt"><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.team ? `<span> · ${esc(d.team)}</span>` : ""}${ctx.showBin ? `<span> · ${binA(e.bin)}</span>` : ""}${d.info}${d.vid}</div><span class="end"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`).join("") + `</ul>` : ""); })();
+    rows.map(({ e, d }) => `<tr class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><td class="tp">${d.hot ? d.pic : ""}</td><td><b>${d.hot ? HOTB + " " : ""}${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b></td>${C.TM >= 0 ? `<td>${tlink(d.team)}</td>` : ""}<td class="n">${esc(d.yr)}</td><td class="c-set">${esc(d.set)}</td><td class="n c-num">${esc(d.num)}</td>${ctx.showBin ? `<td>${binA(e.bin)}</td>` : ""}<td class="n"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong></td><td class="n c-qty">${d.q > 1 ? `×${d.q}` : "1"}</td><td class="tact">${d.hot ? "" : d.picMini}${d.vid}${d.info}${d.addBtn}</td></tr>`).join("") + `</tbody></table></div>`;
+  else body = (() => { const tiles = rows.filter(r => r.d.hot), rest = rows.filter(r => !r.d.hot);
+    return (tiles.length ? `<div class="bgrid">` + tiles.map(gcardHTML).join("") + `</div>` : "") + (rest.length ? `<ul class="sheet list brest">` + rest.map(({ e, d }) => `<li class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><div class="txt"><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.team ? `<span> · ${esc(d.team)}</span>` : ""}${ctx.showBin ? `<span> · ${binA(e.bin)}</span>` : ""}${d.picMini}${d.info}${d.vid}</div><span class="end"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`).join("") + `</ul>` : ""); })();
   function gcardHTML({ e, d }){ return `<div class="gcard bitem${d.hot ? " hot" : ""}" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><div class="gimg">${d.pic || `<div class="gnone">${esc(d.title.split(" ").map(w => w[0] || "").join("").slice(0, 3))}</div>`}</div>
       <div class="gb"><b>${d.hot ? HOTB + " " : ""}${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b><span>${esc(d.yr)}${d.yr && d.team ? " · " : ""}${d.team ? `<a class="tl2" href="?team=${encodeURIComponent(d.team)}">${esc(d.team)}</a>` : ""}</span>${ctx.showBin ? `<span>${binA(e.bin)}</span>` : ""}
       <div class="gend"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}</div><div class="gact"><span>${d.info}${d.vid}</span>${d.addBtn}</div></div></div>`; }
