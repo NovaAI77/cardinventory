@@ -81,6 +81,7 @@ const BATTLE_HOLIDAY = "auto";   // holiday look for the game: "auto" = Dec 1 to
 const BATTLE_BG = "";   // optional background picture for the game, e.g. "battle-bg.jpg" (your own art, no NHL logos)
 const TRIVIA = "Hockey Trivia";   // trivia page (?trivia), linked from the Other Stuff page: a daily 5-question quiz + Guess the player, built from your Rink Report stats. "" hides it.
 const HOT_PAGE = "Heating Up";   // hot cards: a 🔥 badge, a row on the home page and a page (?hot). "" turns it off.
+const COLD_TO_LIST = true;   // bin, tier, team and All cards pages show only 🔥 cards, plus a link to the full list (show/). Search results and player pages still show every card.
 const HOT_AUTO = 4;   // also mark up to this many players automatically from the NHL stats (3+ points, or 3+ wins for goalies, in the last 5 games). 0 = only your picks.
 // Your picks: a "Hot" column in the sheet. yes = always hot, no = never marked automatically, blank = up to the stats.
 const SIZZLE_PAGE = "Sizzle Reels";   // page of every card with a highlight video (its Video column), built for watching: ?reels. "" hides it.
@@ -466,6 +467,7 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 .hotb{font-size:.95em}.heat .fcard{border-color:color-mix(in srgb,#e8590c 45%,var(--line))}.heat .fhead h2{color:#c2410c}
 .gcard.hot{border-color:color-mix(in srgb,#e8590c 55%,var(--line));box-shadow:0 0 0 2px color-mix(in srgb,#e8590c 25%,transparent)}
 .brest{margin-top:14px}
+.fulllink{display:block;margin:16px 0 6px;padding:16px 18px;border:2px dashed color-mix(in srgb,var(--blue2) 55%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--blue2) 6%,var(--card));color:var(--ink);text-decoration:none;font-size:17px}.fulllink b{color:var(--blue2)}.fulllink small{display:block;color:var(--mute);font-size:14px;margin-top:2px}.fulllink:hover{border-style:solid}
 .list .pic.mini,.tp .pic.mini,.pic.mini{display:inline-flex;align-items:center;gap:3px;width:auto;height:auto;min-height:32px;margin:0 6px 0 0;padding:2px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 13px Barlow,sans-serif;line-height:1;vertical-align:middle;overflow:visible}.pic.mini:hover{border-color:var(--blue2)}.fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.fhead h2{font:600 22px Alfa Slab One,sans-serif;margin:0 0 10px}.fhead a{color:var(--blue2);font-weight:600;text-decoration:none;font-size:14px}
 .frow{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .fcard{flex:none;width:132px;scroll-snap-align:start;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.fcard:hover{border-color:var(--blue2)}
@@ -1337,6 +1339,14 @@ const isHot = (it, C) => !!hotWhy(it, C);
 const HOTB = `<span class="hotb" title="${esc(HOT_PAGE || "Heating up")}" aria-label="${esc(HOT_PAGE || "Heating up")}">🔥</span>`;
 function hotEntries(){ const C = colIx(); return bins.flatMap(b => b.items.map((it, i) => { it.__i = i; return { it, bin: b.name, i }; })).filter(x => isHot(x.it, C) && (qtyCol < 0 || (parseInt(x.it[qtyCol]) || 1) > 0)); }
 // Home row: the hot cards, photos first
+// Non-hot cards on bin/tier/team pages: counted, then sent to the full list
+function coldSplit(entries, full, itOf){
+  if (!COLD_TO_LIST || !full) return { entries, cold: 0 };
+  const C = colIx(), hot = [], cold = [];
+  for (const e of entries) (isHot(itOf(e), C) ? hot : cold).push(e);
+  return { entries: hot, cold: cold.reduce((a, e) => a + (qtyCol >= 0 ? parseInt(itOf(e)[qtyCol]) || 1 : 1), 0) };
+}
+const coldLink = (n, full, none) => !n ? "" : `<a class="fulllink" href="${esc(full)}">${none ? `No 🔥 cards here right now. ` : ""}<b>${none ? "See" : "+"} ${n.toLocaleString()} ${none ? "" : "more "}card${n === 1 ? "" : "s"}</b> in the full list →<small>One searchable list, no pictures</small></a>`;
 function heatStrip(){
   const list = HOT_PAGE ? hotEntries() : []; if (!list.length) return "";
   const C = colIx(); list.sort((a, b) => !!b.it.photo - !!a.it.photo);
@@ -1378,7 +1388,9 @@ function cardData(it, binName, collect, C, big){
     team: TM >= 0 ? String(it[TM] || "").trim() : "", set: S >= 0 ? it[S] || "" : "", num: N >= 0 ? it[N] || "" : "",
     added: AD >= 0 ? String(it[AD] || "").trim() : "", photo: it.photo || "", card: it.__i, hot: isHot(it, C), hotWhy: hotWhy(it, C) };
 }
-function listView(items, binName, collect){
+function listView(items, binName, collect, full){
+  const cs = coldSplit(items, full, it => it); items = cs.entries;
+  if (cs.cold && !items.length) return coldLink(cs.cold, full, true);
   if (collect) window.__deck = [];
   const C = colIx(), { P, TM } = C;
   // Bin pages with a Team column: cards grouped by team (A–Z, "Other" last), with team buttons on top.
@@ -1402,7 +1414,7 @@ function listView(items, binName, collect){
     if (grouped){ const t = teamOf(it) || "Other"; if (t !== lastTeam){ lastTeam = t; head = `<li class="tgroup" id="${slug(t)}">${t === "Other" ? esc(t) : `<a href="?team=${encodeURIComponent(t)}">${esc(t)} <span>›</span></a>`}</li>`; } }
     const d = cardData(it, binName, collect, C);
     return head + `<li class="bitem${it.photo && d.hot ? " hasPic" : ""}${d.hot ? " hot" : ""}" data-ix="${d.ix}" data-card="${it.__i ?? ""}">${d.hot ? d.pic : ""}<div class="txt"><b>${d.hot ? HOTB + " " : ""}${C.P >= 0 && it[C.P] ? plink(d.title) : esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.hot ? "" : d.picMini}${d.info}${d.vid}</div><span class="end">${d.price ? `<strong>${esc(d.price)}</strong>` : ""}${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`;
-  }).join("") + `</ul>`;
+  }).join("") + `</ul>` + coldLink(cs.cold, full);
 }
 /* ---------------- browse view: filters + sortable table / photo grid ----------------
    Used for bin pages on wide screens and for the "All cards" page (?all) on every screen. */
@@ -1412,6 +1424,8 @@ const BV = { key: null, teams: new Set(), bins: new Set(), year: "", min: "", ma
 function bvReset(key){ Object.assign(BV, { key, year: "", min: "", max: "", photo: false, video: false, hot: false, sort: "player", dir: 1, limit: 60 }); BV.teams.clear(); BV.bins.clear(); }
 const SORTS = { player: "Player A–Z", priceUp: "Price: low to high", priceDown: "Price: high to low", year: "Year: newest first", added: "Newest added", team: "Team" };
 function browse(entries, ctx){
+  const cs = coldSplit(entries, ctx.full, e => e.it); entries = cs.entries;
+  if (cs.cold && !entries.length) return coldLink(cs.cold, ctx.full, true);
   if (BV.key !== ctx.key) bvReset(ctx.key);
   window.__deck = [];
   const C = colIx(), wide = WIDE.matches, mode = wide ? BV.mode : "grid";
@@ -1462,7 +1476,7 @@ function browse(entries, ctx){
       <div class="gb"><b>${d.hot ? HOTB + " " : ""}${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b><span>${esc(d.yr)}${d.yr && d.team ? " · " : ""}${d.team ? `<a class="tl2" href="?team=${encodeURIComponent(d.team)}">${esc(d.team)}</a>` : ""}</span>${ctx.showBin ? `<span>${binA(e.bin)}</span>` : ""}
       <div class="gend"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}</div><div class="gact"><span>${d.info}${d.vid}</span>${d.addBtn}</div></div></div>`; }
   const more = shown.length > page.length ? `<button type="button" class="bmore" data-f="more">Show more (${shown.length - page.length} left)</button>` : "";
-  return `<div class="browse">${side}<div class="bmain">${tool}${body}${more}</div></div>`;
+  return `<div class="browse">${side}<div class="bmain">${tool}${body}${more}${coldLink(cs.cold, ctx.full)}</div></div>`;
 }
 /* Filter / sort / view controls */
 function bvChanged(focusSel){
@@ -2450,7 +2464,7 @@ function render(){
     const tiles = `<div class="grid">${inT.map(b => { const c = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(subOf(b.name))}</div><b>${c}</b> card${c === 1 ? "" : "s"}</div></a>`; }).join("")}</div>`;
     const entries = inT.flatMap(b => b.items.map((it, i) => { it.__i = i; return { it, bin: b.name }; })).filter(x => !ws.length || matches(x.it, ws));
     $("#q").placeholder = "Search these bins…";
-    $("#out").innerHTML = (ws.length ? "" : tiles) + (WIDE.matches ? `<h2 class="tierall">All ${esc(label)} cards</h2>` + browse(entries, { key: "tier:" + label, showBin: true })
+    $("#out").innerHTML = (ws.length ? "" : tiles) + (WIDE.matches ? `<h2 class="tierall">All ${esc(label)} cards</h2>` + browse(entries, { key: "tier:" + label, showBin: true, full: ws.length ? "" : "show/?q=" + encodeURIComponent(label) })
       : ws.length ? (entries.length ? `<div class="hits">${entries.slice(0, 300).map(x => `<div><a class="hit" href="?bin=${encodeURIComponent(x.bin)}&card=${x.it.__i}">${esc(text(x.it))}</a><a href="?bin=${encodeURIComponent(x.bin)}">${esc(subOf(x.bin))}</a></div>`).join("")}</div>` : `<div class="msg">Nothing matches.</div>`) : "");
     return;
   }
@@ -2467,10 +2481,11 @@ function render(){
     const bi = bins.indexOf(b), prev = bins.at(bi - 1), next = bins.at((bi + 1) % bins.length);
     const nav = bins.length > 1 ? `<nav class="binnav" aria-label="Other bins"><a href="?bin=${encodeURIComponent(prev.name)}" data-go="prev"><small>Previous bin</small>‹ ${esc(prev.name)}</a><a href="?bin=${encodeURIComponent(next.name)}" data-go="next"><small>Next bin</small>${esc(next.name)} ›</a></nav>` : "";
     const want = params.get("card"), key = "bin:" + b.name;   // want = came from a search result: jump to that card once
+    const binFull = ws.length || want !== null ? "" : "show/?bin=" + encodeURIComponent(b.name);   // a search or a linked card shows every card
     if (want !== null && !render.jumped && WIDE.matches){ bvReset(key); BV.limit = 1e9; }
     $("#out").innerHTML = (!list.length ? `<div class="msg">${b.items.length ? "Nothing matches." : "This bin is empty."}</div>`
-      : WIDE.matches ? browse(list.map(it => ({ it, bin: b.name })), { key, showBin: false })
-      : listView(list, b.name, true)) + nav;
+      : WIDE.matches ? browse(list.map(it => ({ it, bin: b.name })), { key, showBin: false, full: binFull })
+      : listView(list, b.name, true, binFull)) + nav;
     if (want !== null && !render.jumped){ render.jumped = true;
       const li = document.querySelector(`.bitem[data-card="${CSS.escape(want)}"]`);
       if (li) setTimeout(() => { li.scrollIntoView({ block: "center", behavior: "smooth" }); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 2500); }, 60);
@@ -2495,7 +2510,7 @@ function render(){
     }
     $("#q").placeholder = `Filter ${name} cards…`;
     $("#out").innerHTML = !all.length ? `<div class="msg">No ${esc(want)} cards right now. <a href="?all">See all cards</a></div>`
-      : !entries.length ? `<div class="msg">Nothing matches.</div>` : browse(entries, { key: "team:" + low, showBin: true });
+      : !entries.length ? `<div class="msg">Nothing matches.</div>` : browse(entries, { key: "team:" + low, showBin: true, full: ws.length ? "" : "show/?team=" + encodeURIComponent(name) });
     return;
   }
   if (params.get("player")){
@@ -2573,7 +2588,7 @@ function render(){
     document.title = "All cards" + (SITE_TEXT ? " — " + SITE_TEXT : "");
     $("#q").placeholder = "Search all cards…";
     const entries = bins.flatMap(b => b.items.map((it, i) => { it.__i = i; return { it, bin: b.name }; })).filter(x => !ws.length || matches(x.it, ws));
-    $("#out").innerHTML = entries.length || !ws.length ? browse(entries, { key: "all", showBin: true }) : `<div class="msg">Nothing matches “${esc(q)}”.</div>`;
+    $("#out").innerHTML = entries.length || !ws.length ? browse(entries, { key: "all", showBin: true, full: ws.length ? "" : "show/" }) : `<div class="msg">Nothing matches “${esc(q)}”.</div>`;
     return;
   }
   if (params.has("labels")){
@@ -2903,7 +2918,7 @@ panel.addEventListener("submit", async e => {
 
 /* ---------------- wide screens: top bar, docked cart, footer ---------------- */
 const topbar = document.createElement("nav"); topbar.className = "topbar"; topbar.setAttribute("aria-label", "Site");
-topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>${RINK_REPORT ? `<a class="tl" href="?stats">${esc(RINK_REPORT)}</a>` : ""}${SIZZLE_PAGE ? `<a class="tl" href="?reels">${esc(SIZZLE_PAGE)}</a>` : ""}${OTHER_PAGE ? `<a class="tl" href="?other">${esc(OTHER_PAGE)}</a>` : ""}
+topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>${COLD_TO_LIST ? `<a class="tl" href="show/">Full list</a>` : ""}${RINK_REPORT ? `<a class="tl" href="?stats">${esc(RINK_REPORT)}</a>` : ""}${SIZZLE_PAGE ? `<a class="tl" href="?reels">${esc(SIZZLE_PAGE)}</a>` : ""}${OTHER_PAGE ? `<a class="tl" href="?other">${esc(OTHER_PAGE)}</a>` : ""}
   <input id="tq" type="search" placeholder="Search all cards…" aria-label="Search"><kbd title="Press / to search">/</kbd>
   ${REQUEST_URL ? `<button type="button" class="tcart">🛒 Cart <span>0</span></button>` : ""}</div>`;
 document.body.prepend(topbar);
@@ -2953,7 +2968,7 @@ const sitefoot = document.createElement("footer"); sitefoot.className = "sitefoo
   sitefoot.innerHTML = `<div class="wrap fgrid">
     <div>${BRAND ? `<div class="fbrand">${brandWords()}</div>` : ""}${ABOUT ? `<p>${esc(ABOUT)}</p>` : ""}</div>
     <div><h4>Buying</h4><p>Add cards to your cart and send a request. ${PAYPAL_ME ? "Pay person-to-person with PayPal; secure checkout is coming soon." : "The seller will contact you to arrange payment."}</p>${mail ? `<p><a href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ""}</div>
-    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}${SIZZLE_PAGE ? `<a href="?reels">${esc(SIZZLE_PAGE)}</a><br>` : ""}${OTHER_PAGE ? `<a href="?other">${esc(OTHER_PAGE)}</a><br>` : ""}<a href="?labels">QR labels</a><br><a href="#" class="viewsw"></a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
+    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${COLD_TO_LIST ? `<a href="show/">Full card list</a><br>` : ""}${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}${SIZZLE_PAGE ? `<a href="?reels">${esc(SIZZLE_PAGE)}</a><br>` : ""}${OTHER_PAGE ? `<a href="?other">${esc(OTHER_PAGE)}</a><br>` : ""}<a href="?labels">QR labels</a><br><a href="#" class="viewsw"></a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
   </div>`; }
 document.querySelector("main").after(sitefoot);
 viewLinks();

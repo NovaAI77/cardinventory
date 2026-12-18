@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Full card list — No Breakers</title>
+<meta name="description" content="Every hockey card single No Breakers has, in one searchable list: player, year, set, number, team and price.">
+<link rel="icon" href="/logo-badge.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===================== Full card list (show/): one searchable text list, no bins, no pictures ===================== */
+:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0c1424);--card:light-dark(#fff,#151f33);--ink:light-dark(#13233f,#e8edf6);--mute:light-dark(#4a5a78,#a7b3c8);--line:light-dark(#d5ddec,#26324a);--blue:#1f43c9;--red:#c8102e;--gold:#c9a54a;--hold:light-dark(#fff4d6,#3a3016)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.45 Barlow,system-ui,sans-serif;color:var(--ink);background:
+  linear-gradient(90deg,transparent calc(50% - 4px),rgb(200 16 46/.12) calc(50% - 4px) calc(50% + 4px),transparent calc(50% + 4px)),
+  linear-gradient(90deg,transparent 18%,rgb(31 67 201/.1) 18% calc(18% + 8px),transparent calc(18% + 8px) 82%,rgb(31 67 201/.1) 82% calc(82% + 8px),transparent calc(82% + 8px)),var(--bg);background-attachment:fixed}
+a{color:var(--blue)}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 120px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.head img{height:58px;width:auto;display:block}
+.head a.back{font-weight:700;text-decoration:none;color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
+h1{margin:10px 0 2px;font:400 clamp(28px,5vw,40px)/1.1 "Alfa Slab One",serif}
+.sub{margin:0 0 12px;color:var(--mute);font-weight:600}
+.showbar{margin:0 0 14px;padding:12px 16px;border-radius:14px;background:var(--red);color:#fff;font-weight:700}
+.showbar b{font-weight:800}
+.tools{position:sticky;top:0;z-index:5;padding:10px 0;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools input[type=search]{flex:1 1 260px;min-height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 17px Barlow,sans-serif}
+.tools select{min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px Barlow,sans-serif}
+.count{flex:1 1 100%;color:var(--mute);font-weight:700;font-size:14px}
+.binonly{margin:0 0 10px;font-weight:700}.binonly button{margin-left:8px;min-height:40px;padding:0 14px;border:2px solid var(--blue);border-radius:10px;background:var(--card);color:var(--ink);font:800 14px Barlow,sans-serif;cursor:pointer}
+.status{color:var(--mute);font-size:13px;font-weight:600;margin:0 0 6px}
+ul.list{list-style:none;margin:0;padding:0;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.grp{padding:8px 14px;background:color-mix(in srgb,var(--blue) 8%,var(--card));font:400 17px "Alfa Slab One",serif;border-top:1.5px solid var(--line)}
+.grp:first-child{border-top:0}
+.row{display:flex;align-items:center;gap:12px;padding:9px 14px;border-top:1px solid var(--line)}
+.grp + .row{border-top:0}
+.row .t{flex:1;min-width:0}
+.row b{font-weight:800}
+.row .m{color:var(--mute);font-size:14px}
+.row .p{font-weight:800;white-space:nowrap}
+.row.held{background:var(--hold)}
+.row .h{font-size:13px;font-weight:800;color:#9a6700;white-space:nowrap}
+.hot{margin-right:4px}
+.hb{min-height:40px;min-width:72px;padding:0 12px;border:2px solid var(--blue);border-radius:10px;background:var(--card);color:var(--ink);font:800 14px Barlow,sans-serif;cursor:pointer}
+.hb[aria-pressed=true]{background:var(--blue);color:#fff}
+.more{display:block;margin:14px auto;min-height:48px;padding:0 22px;border:2px solid var(--blue);border-radius:12px;background:var(--card);color:var(--ink);font:800 16px Barlow,sans-serif;cursor:pointer}
+.msg{padding:28px 16px;text-align:center;color:var(--mute);font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:12px 16px;background:var(--ink);color:var(--bg);display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.bar[hidden]{display:none}
+.bar button{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--red);color:#fff;font:800 16px Barlow,sans-serif;cursor:pointer}
+.bar button.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+dialog{border:0;border-radius:18px;padding:22px;max-width:420px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog h2{margin:0 0 6px;font:400 24px "Alfa Slab One",serif}
+dialog label{display:block;font-weight:700;margin:12px 0 4px}
+dialog input{width:100%;min-height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 17px Barlow,sans-serif}
+dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+dialog .acts button{min-height:48px;padding:0 18px;border-radius:12px;font:800 16px Barlow,sans-serif;cursor:pointer;border:2px solid var(--blue);background:var(--card);color:var(--ink)}
+dialog .acts .go{background:var(--red);border-color:var(--red);color:#fff}
+.err{color:var(--red);font-weight:700;margin:8px 0 0}
+.trap{position:absolute;left:-9999px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:560px){.row{gap:8px;padding:9px 10px}.row .m{font-size:13px}.hb{min-width:62px;padding:0 8px}.tools select{flex:1 1 28%;min-width:0}.tools input[type=search]{flex-basis:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><a href="../"><img src="/logo-full.png" alt="No Breakers home"></a><a class="back" href="../">&larr; Back to the shop</a></div>
+  <h1>Full card list</h1>
+  <p class="sub">Every card I have, in one list. Search a player, team, set or year.</p>
+  <div class="showbar" id="showbar" hidden></div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search: player, team, set, year…" aria-label="Search all cards" autocomplete="off">
+    <select id="team" aria-label="Team"><option value="">All teams</option></select>
+    <select id="price" aria-label="Price"><option value="">Any price</option><option value="0-5">Under $5</option><option value="5-20">$5 to $20</option><option value="20-">$20 and up</option></select>
+    <select id="sort" aria-label="Sort"><option value="player">Player A–Z</option><option value="team">By team</option><option value="priceUp">Price: low to high</option><option value="priceDown">Price: high to low</option><option value="year">Newest year</option></select>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+  <p class="binonly" id="binOnly" hidden>Showing one bin: <b id="binName"></b> <button type="button" id="binAll">Show every card</button></p>
+  <p class="status" id="status"></p>
+  <div id="out"><div class="msg">Loading the list…</div></div>
+</div>
+<div class="bar" id="bar" hidden><span id="barTxt"></span><button type="button" id="holdGo">Hold these</button><button type="button" class="ghost" id="holdClear">Clear</button></div>
+<dialog id="dlg" aria-labelledby="dlgH">
+  <form method="dialog" id="holdForm">
+    <h2 id="dlgH">Hold these cards</h2>
+    <p id="dlgTxt" class="m"></p>
+    <label for="hn">Your first name</label><input id="hn" maxlength="60" autocomplete="given-name" required>
+    <label for="hc">Phone or email (optional)</label><input id="hc" maxlength="100" autocomplete="tel">
+    <input class="trap" id="hw" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="err" id="herr" role="alert"></p>
+    <div class="acts"><button type="button" id="hcancel">Cancel</button><button type="submit" class="go" id="hsend">Hold them</button></div>
+  </form>
+</dialog>
+<script>
+/* Settings live in the sheet's Settings tab:
+     Show mode  on/off   (on = Hold buttons and the table banner)
+     Show name           e.g. Vehicle City Sports Card Show
+     Show table          e.g. P10
+   Hot column: yes = 🔥 next to the card. Nothing to buy here: holds only, and only while Show mode is on. */
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1VdjCBUkYxIFgOT13XDs9TZUrWsuAs6zYno-kuubJ7WY/gviz/tq?tqx=out:csv&headers=1";
+const REQUEST_URL = "https://script.google.com/macros/s/AKfycbw3sYLr1sLNxnQ1-JtzF0dyXRFV2CCaXEsY7b91AU0xuxPimzjTVjECGn1XT1Z0P94W/exec";
+const PAGE = 200, MAX_HOLD = 10;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch {} } };
+const money = n => "$" + (n % 1 ? n.toFixed(2) : n);
+const tabURL = name => SHEET_CSV_URL.replace(/([?&])(gid|sheet)=[^&]*&?/g, "$1").replace(/[?&]$/, "") + "&sheet=" + encodeURIComponent(name);
+function parseCSV(t){ const rows = [[]]; let f = "", q = false;
+  for (let i = 0; i < t.length; i++){ const c = t[i];
+    if (q){ if (c === '"' && t[i + 1] === '"'){ f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true; else if (c === ","){ rows.at(-1).push(f); f = ""; }
+    else if (c === "\n"){ rows.at(-1).push(f); f = ""; rows.push([]); } else if (c !== "\r") f += c; }
+  rows.at(-1).push(f); return rows.filter(r => r.some(x => x.trim())); }
+const flatPrice = b => { const s = String(b || "").split(/\s*[›>|]\s*/).pop(), all = s.match(/\$\s*\d+(?:\.\d+)?/g) || [];
+  return all.length === 1 && !/\+|&|\bup\b|\bplus\b|\bor more\b|\bover\b|\bunder\b/i.test(s) ? parseFloat(all[0].replace(/[^\d.]/g, "")) : null; };
+const hidden = b => /^(merch|winner|battle)\b/i.test(b) || /\bebay\b/i.test(b);
+
+let CARDS = [], SHOW = { on: false, name: "", table: "" }, limit = PAGE;
+const URLP = new URLSearchParams(location.search);
+let binOnly = URLP.get("bin") || "";      // from a bin page: just that bin (with a way out)
+const picked = new Map();   // key -> card
+
+function toCards(csv){
+  const rows = parseCSV(csv).map(r => r.map(c => (c || "").trim())), head = rows[0] || [], low = head.map(h => h.toLowerCase());
+  const ix = re => low.findIndex(h => re.test(h));
+  const B = ix(/^(bin|bin name|box)$/), P = ix(/^(player|name|card name|subject)$/), Y = ix(/^year$/), S = ix(/^(set|brand|product)$/),
+    N = ix(/^(card ?#|no\.?|number|#)$/), TM = ix(/^team$/), PR = ix(/^(price|asking|ask|\$)$/), Q = ix(/^(qty|quantity|count|#\s*of)/), H = ix(/^held$/), HOT = ix(/^(hot|heating up|🔥)$/);
+  if (B < 0) return [];
+  return rows.slice(1).map((r, i) => {
+    const bin = (r[B] || "").replace(/\s+/g, " "), qty = Q >= 0 ? (r[Q] === "" ? 1 : parseInt(r[Q]) || 0) : 1;
+    const pv = PR >= 0 ? parseFloat(String(r[PR] || "").replace(/[^\d.]/g, "")) : NaN, price = isNaN(pv) ? flatPrice(bin) : pv;
+    const held = H >= 0 ? parseInt(r[H]) || 0 : 0;
+    const raw = {}; head.forEach((h, k) => { if (h && k !== Q && !/^(photo|image|held|link|url|video|hot)$/i.test(h)) raw[h] = r[k] || ""; });
+    return { i, bin, raw, player: P >= 0 ? r[P] : "", year: Y >= 0 ? r[Y] : "", set: S >= 0 ? r[S] : "", num: N >= 0 ? r[N] : "", team: TM >= 0 ? r[TM] : "",
+      price, qty, free: Math.max(0, qty - held), hot: HOT >= 0 && /^(y|yes|x|1|true|hot|🔥|✓|✔)$/i.test(r[HOT] || ""),
+      key: JSON.stringify([bin, Y >= 0 ? r[Y] : "", S >= 0 ? r[S] : "", P >= 0 ? r[P] : "", N >= 0 ? r[N] : ""]) };
+  }).filter(c => c.bin && c.qty > 0 && !hidden(c.bin) && (c.player || c.set));
+}
+function words(c){ return (c.w ??= [c.player, c.team, c.set, c.year, c.num && "#" + c.num, c.bin].join(" ").toLowerCase()); }
+
+function draw(){
+  const q = $("#q").value.trim().toLowerCase(), ws = q.split(/\s+/).filter(Boolean), team = $("#team").value, pr = $("#price").value, sort = $("#sort").value;
+  const [lo, hi] = pr ? pr.split("-").map(v => v === "" ? null : +v) : [null, null];
+  $("#binOnly").hidden = !binOnly; if (binOnly) $("#binName").textContent = binOnly.split(/\s*[›>|]\s*/).pop();
+  let list = CARDS.filter(c => (!binOnly || c.bin === binOnly) && ws.every(w => words(c).includes(w.replace(/^#/, "#"))) && (!team || c.team === team) &&
+    (lo == null || (c.price != null && c.price >= lo)) && (hi == null || (c.price != null && c.price < hi)));
+  const name = c => (c.player || c.set).toLowerCase();
+  const by = { player: (a, b) => name(a).localeCompare(name(b)), team: (a, b) => (a.team || "~").localeCompare(b.team || "~") || name(a).localeCompare(name(b)),
+    priceUp: (a, b) => (a.price ?? 1e9) - (b.price ?? 1e9) || name(a).localeCompare(name(b)), priceDown: (a, b) => (b.price ?? -1) - (a.price ?? -1) || name(a).localeCompare(name(b)),
+    year: (a, b) => (parseInt(b.year) || 0) - (parseInt(a.year) || 0) || name(a).localeCompare(name(b)) };
+  list.sort((a, b) => (sort === "player" ? b.hot - a.hot : 0) || (by[sort] || by.player)(a, b));
+  const n = list.reduce((s, c) => s + c.qty, 0);
+  $("#count").textContent = `${n.toLocaleString()} card${n === 1 ? "" : "s"}${ws.length || team || pr ? " match" : ""}`;
+  if (!list.length){ $("#out").innerHTML = `<div class="msg">Nothing matches. Try fewer words${SHOW.on ? ", or ask me at the table" : ""}.</div>`; return; }
+  let last = null, html = "";
+  for (const c of list.slice(0, limit)){
+    const g = sort === "team" ? (c.team || "Other") : sort === "player" ? (c.hot ? "🔥 Heating up" : (name(c)[0] || "#").toUpperCase()) : null;
+    if (g !== null && g !== last){ last = g; html += `<li class="grp">${esc(g)}</li>`; }
+    const meta = [c.year, c.set, c.num && "#" + c.num, sort !== "team" && c.team].filter(Boolean).join(" · ");
+    const on = picked.has(c.key), held = c.free <= 0;
+    html += `<li class="row${held ? " held" : ""}"><div class="t"><b>${c.hot ? `<span class="hot" title="Heating up">🔥</span>` : ""}${esc(c.player || c.set)}</b>${c.qty > 1 ? ` <span class="m">×${c.qty}</span>` : ""}<div class="m">${esc(meta)}</div></div>` +
+      `<span class="p">${c.price != null ? money(c.price) : ""}</span>` +
+      (held ? `<span class="h">On hold</span>` : SHOW.on ? `<button type="button" class="hb" data-k="${esc(c.key)}" aria-pressed="${on}" aria-label="${on ? "Remove" : "Hold"} ${esc(c.player || c.set)}">${on ? "✓ Held" : "Hold"}</button>` : "") + `</li>`;
+  }
+  $("#out").innerHTML = `<ul class="list">${html}</ul>` + (list.length > limit ? `<button type="button" class="more" id="more">Show more (${list.length - limit} left)</button>` : "");
+}
+function drawBar(){
+  const n = picked.size; $("#bar").hidden = !SHOW.on || !n;
+  $("#barTxt").textContent = `${n} card${n === 1 ? "" : "s"} to hold`;
+}
+function fillTeams(){
+  const t = [...new Set(CARDS.map(c => c.team).filter(Boolean))].sort(), cur = $("#team").value || (fillTeams.first ? "" : URLP.get("team") || ""); fillTeams.first = true;
+  $("#team").innerHTML = `<option value="">All teams</option>` + t.map(x => `<option${x === cur ? " selected" : ""}>${esc(x)}</option>`).join("");
+}
+function showBanner(){
+  const b = $("#showbar"); b.hidden = !SHOW.on;
+  if (SHOW.on) b.innerHTML = `At the show${SHOW.name ? ": <b>" + esc(SHOW.name) + "</b>" : ""}${SHOW.table ? `, table <b>${esc(SHOW.table)}</b>` : ""}. Tap <b>Hold</b> on any card and I'll pull it from my bins for you.`;
+  drawBar();
+}
+async function load(){
+  const saved = store.get("show_list_csv"), savedAt = store.get("show_list_at");
+  if (saved){ CARDS = toCards(saved); fillTeams(); draw(); }
+  try {
+    const r = await fetch(SHEET_CSV_URL, { cache: "no-store" }); if (!r.ok) throw 0;
+    const t = await r.text(); CARDS = toCards(t); store.set("show_list_csv", t); store.set("show_list_at", String(Date.now()));
+    $("#status").textContent = ""; fillTeams(); draw();
+  } catch {
+    $("#status").textContent = saved ? `No connection. Showing the list saved on this phone at ${new Date(+savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.` : "";
+    if (!saved) $("#out").innerHTML = `<div class="msg">Couldn't load the list. Check your connection and try again.</div>`;
+  }
+  try {
+    const r = await fetch(tabURL("Settings"), { cache: "no-store" });
+    if (r.ok){ const rows = parseCSV(await r.text()), get = re => (rows.find(x => re.test(String(x[0] || "").trim())) || [])[1] || "";
+      SHOW = { on: /^(on|yes|true|1)$/i.test(get(/^show mode$/i).trim()), name: get(/^show name$/i).trim(), table: get(/^show table$/i).trim() };
+      showBanner(); draw(); }
+  } catch {}
+}
+/* wiring */
+let tq; $("#q").addEventListener("input", () => { clearTimeout(tq); tq = setTimeout(() => { limit = PAGE; draw(); }, 120); });
+["#team", "#price", "#sort"].forEach(s => $(s).addEventListener("change", () => { limit = PAGE; draw(); }));
+$("#out").addEventListener("click", e => {
+  if (e.target.id === "more"){ limit += PAGE; draw(); return; }
+  const b = e.target.closest(".hb"); if (!b) return;
+  const c = CARDS.find(x => x.key === b.dataset.k); if (!c) return;
+  if (picked.has(c.key)) picked.delete(c.key); else { if (picked.size >= MAX_HOLD){ alert(`Up to ${MAX_HOLD} cards per hold. Come see me for more!`); return; } picked.set(c.key, c); }
+  draw(); drawBar();
+});
+$("#binAll").onclick = () => { binOnly = ""; history.replaceState(null, "", location.pathname); limit = PAGE; draw(); };
+if (URLP.get("q")) $("#q").value = URLP.get("q");
+$("#holdClear").onclick = () => { picked.clear(); draw(); drawBar(); };
+$("#holdGo").onclick = () => { $("#herr").textContent = ""; $("#dlgTxt").textContent = [...picked.values()].map(c => c.player || c.set).join(", "); $("#dlg").showModal(); $("#hn").focus(); };
+$("#hcancel").onclick = () => $("#dlg").close();
+$("#holdForm").addEventListener("submit", async e => {
+  e.preventDefault(); const name = $("#hn").value.trim(); if (!name){ $("#herr").textContent = "Please enter your first name."; return; }
+  $("#hsend").disabled = true; $("#herr").textContent = "";
+  try {
+    const items = [...picked.values()].map(c => ({ Bin: c.bin, ...c.raw, qty: 1 }));
+    const r = await fetch(REQUEST_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "showHold", name, contact: $("#hc").value.trim(), website: $("#hw").value, items }) });
+    const j = await r.json();
+    if (!j.ok){ $("#herr").textContent = j.error || "Couldn't hold them. Come see me at the table."; return; }
+    $("#dlg").close(); picked.clear(); drawBar();
+    alert(`Held for ${name}!${(j.unavailable || []).length ? "\nAlready gone: " + j.unavailable.join(", ") : ""}\nCome see me${SHOW.table ? " at table " + SHOW.table : " at my table"} and I'll have them ready.`);
+    load();
+  } catch { $("#herr").textContent = "No connection. Come see me at the table and I'll pull them for you."; }
+  finally { $("#hsend").disabled = false; }
+});
+if (/^\/dev\//.test(location.pathname)){ document.title = "[DEV] " + document.title;
+  document.body.insertAdjacentHTML("beforeend", '<div style="position:fixed;right:10px;top:10px;z-index:9999;padding:6px 12px;border-radius:999px;background:#d64545;color:#fff;font:800 13px system-ui,sans-serif;letter-spacing:.08em;pointer-events:none">DEV · test copy</div>'); }
+load();
+</script>
+</body>
+</html>
