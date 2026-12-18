@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Card Bin Inventory v8.18 (December 17, 2026) -->
+<!-- Card Bin Inventory v8.15 (December 17, 2026) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -80,101 +80,8 @@ const RINK_MATCH = "Rink Match";   // card matching game at match/ (pictures go 
 const BATTLE_HOLIDAY = "auto";   // holiday look for the game: "auto" = Dec 1 to Jan 6, "on" = always, "" = never
 const BATTLE_BG = "";   // optional background picture for the game, e.g. "battle-bg.jpg" (your own art, no NHL logos)
 const TRIVIA = "Hockey Trivia";   // trivia page (?trivia), linked from the Other Stuff page: a daily 5-question quiz + Guess the player, built from your Rink Report stats. "" hides it.
+const HOT_PAGE = "Heating Up";   // your hand-picked hot cards: type yes in a "Hot" column of the sheet. They get photo tiles, a 🔥 badge, a row on the home page and a page (?hot). "" turns it off.
 const SIZZLE_PAGE = "Sizzle Reels";   // page of every card with a highlight video (its Video column), built for watching: ?reels. "" hides it.
-const RIPS_PAGE = "Fresh Rips";   // box rip recaps: a list page (?rips) and one page per box (?rip=its id), linked from the top bar, home page and footer. "" hides them.
-const RIPS_SUB = "I open the boxes so you don't have to. No break spots, no gamble: buy just the singles you want.";
-const RIP_NEW_DAYS = 30;   // a rip this new gets the "Just pulled" banner on the home page
-/* One entry per box, newest first. Fields:
-   id     short name for the page address: no-breakers.com/?rip=ID (letters, numbers and dashes)
-   date   "2026-12-17" or "2026-12"        box    the box, as collectors search for it
-   hit    the big pull (put it in the page title)  player / team   who's on the hit (team colours the card art)
-   where  how you got the box               story  a few sentences in your own words (a blank line = new paragraph)
-   photos pictures in the repo's rips/ folder ("/rips/boldy-front.jpg") or Google Drive links, hit first
-   video  a YouTube link to the pull (optional)    status  what's up with the hit: "Keeping it", "For sale", "Taking offers"…
-   cards  search words that find this box's singles in the sheet, e.g. "2023-24 Allure". Or add a "Rip" column to the sheet and put the id on each card from this box (more exact).
-   paid   what the box cost, if you want to share it (shows in the box's numbers) */
-const RIPS = [
-  { id: "2023-24-allure-hobby-box", date: "2026-12", box: "2023-24 Upper Deck Allure Hobby Box", hit: "Matt Boldy Golden Treasures Auto 1/1", player: "Matt Boldy", team: "Minnesota Wild",
-    where: "Bought the whole box on eBay Live and watched it opened on stream",
-    story: "I bought a full hobby box of 2023-24 Upper Deck Allure on eBay Live and watched it get opened on stream. The big one: a Matt Boldy Golden Treasures autograph, numbered 1 of 1. Golden Treasures are the rarest cards in Allure: each one is the only copy in the world.\n\nThe rest of the box goes into the bins as singles, so you can grab just the cards you want without buying a spot in a break.",
-    photos: [], video: "", status: "", cards: "", paid: "" },
-];
-/* Under construction: the whole site shows a "Back soon" page to visitors.
-   You still see the real site at no-breakers.com/?letmein (remembered on that device). ?letmein=off shows you what visitors see.
-   Google keeps your pages: the card list it reads is still in the page, only the screen is covered. */
-const UNDER_CONSTRUCTION = false;
-const UC_TITLE = "Resurfacing the ice";
-const UC_TEXT = "No Breakers is getting an upgrade: new photos, fresh rips and a better way to browse. Hang tight, the singles will be back soon.";
-const UC_BACK = "";   // e.g. "Back December 26" (blank = no date)
-(() => { if (!UNDER_CONSTRUCTION) return;
-  const q = new URLSearchParams(location.search), k = "nb_letmein";
-  try { if (q.has("letmein")) { if (q.get("letmein") === "off") localStorage.removeItem(k); else localStorage.setItem(k, "1"); } if (localStorage.getItem(k)) {
-    const show = () => document.body.insertAdjacentHTML("beforeend", `<a href="?letmein=off" style="position:fixed;right:10px;bottom:10px;z-index:9999;padding:6px 12px;border-radius:999px;background:#b8892a;color:#fff;font:800 12px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.3)">🚧 Visitors see "Back soon" · see it</a>`);
-    document.body ? show() : addEventListener("DOMContentLoaded", show); return; } } catch {}
-  const esc2 = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  // Zamboni: drives across a scratched rink, fresh ice behind it, the message rises as it passes. Every 20 s it does another lap.
-  const zam = `<svg viewBox="0 0 260 150" width="260" height="150" aria-hidden="true">
-    <ellipse cx="130" cy="140" rx="118" ry="7" fill="rgba(15,29,74,.18)"/>
-    <rect x="18" y="44" width="186" height="74" rx="14" fill="#fff" stroke="#0f1d4a" stroke-width="4"/>
-    <rect x="18" y="84" width="186" height="16" fill="#1f43c9"/><rect x="18" y="100" width="186" height="5" fill="#c8102e"/>
-    <path d="M40 44 L58 14 H150 L170 44 Z" fill="#e9f3fb" stroke="#0f1d4a" stroke-width="4" stroke-linejoin="round"/>
-    <rect x="150" y="6" width="48" height="40" rx="6" fill="#bfe3f7" stroke="#0f1d4a" stroke-width="4"/>
-    <circle cx="176" cy="26" r="9" fill="#f2c9a0" stroke="#0f1d4a" stroke-width="3"/><path d="M166 21 q10-12 20 0 z" fill="#c8102e" stroke="#0f1d4a" stroke-width="2"/>
-    <circle cx="70" cy="66" r="15" fill="#0f1d4a"/><text x="70" y="71" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="13" font-weight="900" fill="#fff">NB</text>
-    <rect x="204" y="78" width="40" height="40" rx="6" fill="#9aa6bd" stroke="#0f1d4a" stroke-width="4"/><path d="M208 112 h32" stroke="#0f1d4a" stroke-width="3"/>
-    <g class="ucw"><circle cx="60" cy="122" r="17" fill="#222" stroke="#0f1d4a" stroke-width="3"/><circle cx="60" cy="122" r="6" fill="#9aa6bd"/><path d="M60 107 v30 M45 122 h30" stroke="#555" stroke-width="3"/></g>
-    <g class="ucw" style="transform-origin:170px 122px"><circle cx="170" cy="122" r="17" fill="#222" stroke="#0f1d4a" stroke-width="3"/><circle cx="170" cy="122" r="6" fill="#9aa6bd"/><path d="M170 107 v30 M155 122 h30" stroke="#555" stroke-width="3"/></g>
-    <g class="ucsn" fill="#fff" stroke="#9fc3dd" stroke-width="1"><circle cx="250" cy="118" r="4"/><circle cx="256" cy="108" r="3"/><circle cx="248" cy="98" r="2.5"/></g></svg>`;
-  const scratches = Array.from({ length: 70 }, () => { const x = Math.random() * 100, y = Math.random() * 100, l = 4 + Math.random() * 14, a = -30 + Math.random() * 60;
-    return `<i style="left:${x}%;top:${y}%;width:${l}vw;transform:rotate(${a}deg);opacity:${.25 + Math.random() * .5}"></i>`; }).join("");
-  const css = `<style>
-    #uc{--ucd:5.2s}
-    #uc .ucice{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,#ffffff 0%,#eef7fd 45%,#d9ecf8 100%);overflow:hidden}
-    #uc .ucice::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:10px;margin-left:-5px;background:rgba(200,16,46,.28)}
-    #uc .ucice::after{content:"";position:absolute;left:50%;top:50%;width:min(46vh,46vw);aspect-ratio:1;transform:translate(-50%,-50%);border:6px solid rgba(31,67,201,.22);border-radius:50%}
-    #uc .ucbl{position:absolute;top:0;bottom:0;width:14px;background:rgba(31,67,201,.22)}#uc .ucbl.l{left:22%}#uc .ucbl.r{right:22%}
-    #uc .ucsc{position:absolute;inset:0;animation:ucwipe var(--ucd) linear .4s both}
-    #uc .ucsc i{position:absolute;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(120,150,180,.9),transparent)}
-    #uc .ucgloss{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 45%,transparent 60%);background-size:300% 100%;animation:ucshine 2.2s ease-out calc(var(--ucd) + .4s) both;pointer-events:none}
-    #uc .uczam{position:absolute;left:0;bottom:6vh;z-index:2;animation:ucdrive var(--ucd) linear .4s both}
-    #uc .uczam.lap{bottom:2vh;transform:scale(.55);transform-origin:left bottom;animation:uclap 7s linear both}
-    #uc .ucw{transform-origin:60px 122px;animation:ucspin .5s linear infinite}
-    #uc .ucsn circle{animation:ucsnow .5s ease-out infinite}#uc .ucsn circle:nth-child(2){animation-delay:.15s}#uc .ucsn circle:nth-child(3){animation-delay:.3s}
-    #uc .uccard{position:relative;z-index:3;max-width:560px;animation:ucrise 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--ucd) * .55) both}
-    @keyframes ucdrive{from{transform:translateX(calc(100vw + 40px))}to{transform:translateX(-300px)}}
-    @keyframes uclap{from{transform:translateX(calc(100vw + 40px)) scale(.55)}to{transform:translateX(-300px) scale(.55)}}
-    @keyframes ucwipe{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 100% 0 0)}}
-    @keyframes ucshine{from{background-position:-60% 0}to{background-position:120% 0}}
-    @keyframes ucspin{to{transform:rotate(-360deg)}}
-    @keyframes ucsnow{from{transform:translate(0,0);opacity:1}to{transform:translate(22px,-10px);opacity:0}}
-    @keyframes ucrise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-    @media (max-width:620px){#uc .uczam:not(.lap){transform-origin:left bottom}#uc .uczam svg{width:180px;height:104px}}
-    @media (prefers-reduced-motion:reduce){#uc .ucsc,#uc .uczam,#uc .ucgloss{display:none}#uc .uccard{animation:none}}
-  </style>`;
-  const put = () => {
-    document.documentElement.style.overflow = "hidden";
-    document.body.insertAdjacentHTML("beforeend", `<div id="uc" role="main" style="position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;overflow:hidden;color:#0f1d4a;font:17px/1.55 Barlow,system-ui,sans-serif;text-align:center">${css}
-      <div class="ucice"><span class="ucbl l"></span><span class="ucbl r"></span><div class="ucsc">${scratches}</div><div class="ucgloss"></div></div>
-      <div class="uczam">${zam}</div>
-      <div class="uccard">
-        <img src="/logo-badge.png" alt="" style="width:110px;height:110px;margin:0 auto 8px;display:block;filter:drop-shadow(0 8px 18px rgba(15,29,74,.3))">
-        <div style="font:400 24px 'Alfa Slab One',Georgia,serif;letter-spacing:.04em;margin:0 0 14px">NO BREAKERS</div>
-        <div style="display:inline-block;margin-bottom:14px;padding:5px 14px;border-radius:999px;background:#f5c518;color:#111;font:800 13px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 4px 12px rgba(15,29,74,.18)">🚧 Under construction</div>
-        <h1 style="font:400 clamp(30px,7vw,46px)/1.1 'Alfa Slab One',Georgia,serif;margin:0 0 14px">${esc2(UC_TITLE)}</h1>
-        <p style="margin:0 0 18px;color:#33436b">${esc2(UC_TEXT)}</p>
-        ${UC_BACK ? `<p style="margin:0 0 18px;font:400 20px 'Alfa Slab One',Georgia,serif;color:#c8102e">${esc2(UC_BACK)}</p>` : ""}
-        ${typeof CONTACT_EMAIL !== "undefined" && CONTACT_EMAIL ? `<p style="margin:0;color:#33436b">Looking for a card? Email <a href="mailto:${esc2(CONTACT_EMAIL)}" style="color:#0f1d4a;font-weight:700">${esc2(CONTACT_EMAIL)}</a></p>` : ""}
-      </div></div>`);
-    document.title = "Back soon — No Breakers";
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => {   // another lap along the boards now and then
-      const uc = document.getElementById("uc"); if (!uc) return; const z = document.createElement("div"); z.className = "uczam lap"; z.innerHTML = zam; uc.appendChild(z); setTimeout(() => z.remove(), 7200);
-    }, 20000);
-  };
-  document.body ? put() : addEventListener("DOMContentLoaded", put);
-})();
-const CARD_PANEL = true;   // grid view: every picture the same size, and clicking a card opens a side panel (front + back, details, Add); expand the photos from the panel. false = old grid (click a photo to expand it)
-const FEATURE_MIN = 5;   // "Just added" on the home page shows cards at this price and up, so the cheap singles don't crowd the better cards (0 = show everything)
-const BEST_FIRST = true;   // home page: price tiers from highest to lowest, and All cards sorted high to low (false = cheapest first, A–Z)
 const OTHER_PAGE = "Other Stuff";   // page for merch (bins named "Merch - Prints", "Merch - Jerseys"…) and the sheet's Links tab. "" hides it.
 const RINK_REPORT = "Rink Report";   // NHL stats page + stat boxes on player pages. Needs 🏒 Cards > Turn on hourly NHL stats in the sheet. "" turns it off.
 /* Showcase headers: your own wide image (about 1600 × 500) per star, uploaded to GitHub, e.g. headers/bedard.jpg.
@@ -530,27 +437,6 @@ table.cards{width:100%;border-collapse:collapse;background:var(--card);border:1.
 .gb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}.gb b{font-weight:700;line-height:1.25}.gb > span{color:var(--mute);font-size:14px}
 .gend{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px}.gend strong{font:600 18px Alfa Slab One,sans-serif;color:var(--blue2)}.gend em{font-style:normal;font-weight:600;font-size:13px;background:color-mix(in srgb,var(--yel) 45%,transparent);border-radius:99px;padding:1px 8px}
 .gact{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}.gact .info{margin:0}
-/* Card panel (CARD_PANEL): same-size pictures in the grid, details on the side */
-body.cpon .gimg{aspect-ratio:5/7}body.cpon .gimg .pic{padding:0;cursor:pointer}body.cpon .gimg .pic img{object-fit:cover;object-position:50% 18%}
-body.cpon .gcard{cursor:pointer}body.cpon .gcard.sel{border-color:var(--blue2);box-shadow:0 0 0 2.5px var(--blue2)}
-.cside{position:fixed;z-index:18;background:var(--card);color:var(--ink);display:flex;flex-direction:column;box-shadow:-10px 0 34px rgb(5 10 30/.22)}.cside[hidden]{display:none}
-.cside{top:0;right:0;bottom:0;width:min(420px,100%);border-left:1.5px solid var(--line)}
-@media(max-width:899px){.cside{left:0;width:auto;top:auto;max-height:92vh;border-radius:18px 18px 0 0;border-left:0;box-shadow:0 -10px 40px rgb(5 10 30/.35)}.cback{position:fixed;inset:0;z-index:17;background:rgb(5 10 30/.45)}.cback[hidden]{display:none}}
-@media(min-width:900px){body.cpopen .browse{margin-right:420px}.cback{display:none}}
-.cshead{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1.5px solid var(--line);flex:none}.cshead span{flex:1;color:var(--mute);font-size:14px}
-.cshead button{width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}.cshead button:disabled{opacity:.35;cursor:default}
-.csbody{overflow:auto;padding:16px 18px 22px;display:flex;flex-direction:column;gap:12px}
-.cspics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cspics.one{grid-template-columns:minmax(0,62%);justify-content:center}
-.cspics button{all:unset;cursor:zoom-in;position:relative;display:block;aspect-ratio:5/7;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--line) 55%,transparent)}
-.cspics img{width:100%;height:100%;object-fit:contain;display:block}.cspics small{position:absolute;left:6px;bottom:6px;font:700 11px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:rgb(5 10 30/.7);color:#fff;padding:2px 7px;border-radius:99px}
-.csnopic{aspect-ratio:5/7;width:62%;justify-self:center;margin:0 auto;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--line) 55%,transparent);font:700 40px Alfa Slab One,sans-serif;color:var(--mute)}
-.csmore{display:flex;gap:6px;flex-wrap:wrap}.csmore button{all:unset;cursor:zoom-in;width:46px;height:64px;border-radius:6px;overflow:hidden}.csmore img{width:100%;height:100%;object-fit:cover}
-.cshint{font-size:13px;color:var(--mute);text-align:center;margin:-4px 0 0}
-.csbody h2{font:600 22px/1.2 Alfa Slab One,sans-serif;margin:2px 0 0}.csbody h2 a{color:inherit}.csmeta{color:var(--mute);margin:0}
-.csbuy{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.csbuy strong{font:600 26px Alfa Slab One,sans-serif;color:var(--blue2)}.csbuy em{font-style:normal;font-size:14px;color:var(--mute)}.csbuy .abuy,.csbuy > span:last-child{margin-left:auto;display:flex;gap:8px;align-items:center}
-.csdet{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:4px 0 0;font-size:15px}.csdet dt{color:var(--mute)}.csdet dd{margin:0}
-.csnotes{background:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px}.csnotes ul{margin:6px 0;padding-left:18px}.csnotes small{color:var(--mute)}
-.csacts{display:flex;gap:8px;flex-wrap:wrap}.csacts:empty{display:none}
 .bitem.flash{background:color-mix(in srgb,var(--yel) 35%,transparent)}
 .bmore{display:block;margin:16px auto;font:600 15px Alfa Slab One,Barlow,sans-serif;padding:10px 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .vid{display:inline-flex;align-items:center;gap:2px;margin-left:8px;padding:2px 10px;min-height:28px;border-radius:99px;background:#c8102e;color:#fff;font:600 13px Alfa Slab One,Barlow,sans-serif;text-decoration:none;vertical-align:middle;white-space:nowrap}.vid:hover{background:#a50d26}.vid span{color:inherit!important}
@@ -574,32 +460,14 @@ body.cpon .gcard{cursor:pointer}body.cpon .gcard.sel{border-color:var(--blue2);b
 .list li.tgroup a{color:inherit;text-decoration:none}.list li.tgroup a span{color:var(--mute);font-weight:400}.list li.tgroup a:hover{color:var(--blue2)}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--teambar,transparent)}
 /* Just added */
-.fresh{margin:0 0 22px}.fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.fhead h2{font:600 22px Alfa Slab One,sans-serif;margin:0 0 10px}.fhead a{color:var(--blue2);font-weight:600;text-decoration:none;font-size:14px}
+.fresh{margin:0 0 22px}
+.hotb{font-size:.95em}.heat .fcard{border-color:color-mix(in srgb,#e8590c 45%,var(--line))}.heat .fhead h2{color:#c2410c}
+.gcard.hot{border-color:color-mix(in srgb,#e8590c 55%,var(--line));box-shadow:0 0 0 2px color-mix(in srgb,#e8590c 25%,transparent)}
+.brest{margin-top:14px}.fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.fhead h2{font:600 22px Alfa Slab One,sans-serif;margin:0 0 10px}.fhead a{color:var(--blue2);font-weight:600;text-decoration:none;font-size:14px}
 .frow{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .fcard{flex:none;width:132px;scroll-snap-align:start;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.fcard:hover{border-color:var(--blue2)}
 .fimg{aspect-ratio:5/7;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--line) 55%,transparent);display:grid;place-items:center;margin-bottom:4px}.fimg img{width:100%;height:100%;object-fit:contain}.fimg span{font:700 26px Alfa Slab One,sans-serif;color:var(--mute)}
 .fcard b{font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.fcard > span{font-size:13px;color:var(--mute)}
-/* Fresh Rips */
-.ripban{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:14px 18px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(115deg,var(--r1,#154734),#0e1530 75%);border:2px solid #d4af37;box-shadow:0 8px 22px rgb(19 35 63/.18);transition:transform .12s}.ripban:hover{transform:translateY(-2px)}
-.ripban .rbimg{flex:none;width:64px;aspect-ratio:5/7;border-radius:7px;overflow:hidden;display:grid;place-items:center;background:#0b0f1c;border:1.5px solid #d4af37}.ripban .rbimg img{width:100%;height:100%;object-fit:cover}.ripban .rbimg span{font:700 18px Alfa Slab One,sans-serif;color:#d4af37}
-.ripban small{display:block;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#f3d77a;font-size:12px}.ripban b{display:block;font:600 19px/1.25 Alfa Slab One,sans-serif}.ripban span.rbsub{font-size:14px;color:#d7def0}
-.ripban em{margin-left:auto;font-style:normal;font-weight:800;padding:7px 15px;border-radius:999px;background:#d4af37;color:#1a1a1a;white-space:nowrap}
-@media(max-width:620px){.ripban{flex-wrap:wrap}.ripban em{margin-left:80px}}
-.riptile .art{display:grid;place-items:center;background:linear-gradient(135deg,#0e1530,#1f2a44)}.riptile .art span{font-size:58px}
-.riphero{display:grid;gap:22px;align-items:start;margin:0 0 26px}@media(min-width:760px){.riphero{grid-template-columns:minmax(220px,320px) 1fr}}
-.ripmedia{display:grid;gap:10px;width:100%;max-width:260px;justify-self:center}@media(min-width:760px){.ripmedia{max-width:none}}.ripmedia .pic{all:unset;cursor:zoom-in;display:block}.ripmedia img{display:block;width:100%;border-radius:14px;box-shadow:0 8px 22px rgb(19 35 63/.22)}.ripthumbs{display:flex;gap:8px;flex-wrap:wrap}.ripthumbs .pic img{width:64px;height:90px;object-fit:cover;border-radius:7px}
-.ripart{aspect-ratio:5/7;border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:linear-gradient(160deg,var(--r1,#154734),var(--r2,#0e1530));border:3px solid #d4af37;box-shadow:inset 0 0 0 6px rgb(0 0 0/.25),0 10px 26px rgb(19 35 63/.25);position:relative;overflow:hidden}
-.ripart::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 40%,rgb(255 255 255/.18) 50%,transparent 60%);pointer-events:none}
-.ripart .r11{align-self:flex-end;font:700 30px Alfa Slab One,sans-serif;color:#d4af37;background:#0b0f1c;padding:4px 12px;border-radius:10px;border:2px solid #d4af37}.ripart b{font:700 26px/1.15 Alfa Slab One,sans-serif}.ripart small{display:block;margin-top:6px;color:#f3d77a;font-weight:700;letter-spacing:.04em}
-.ripinfo h2{font:600 26px/1.2 Alfa Slab One,sans-serif;margin:0 0 6px}.ripinfo .ripmeta{color:var(--mute);margin:0 0 14px;font-size:15px}.ripinfo p{line-height:1.6;font-size:17px;margin:0 0 12px}
-.ripstat{display:inline-block;margin:0 0 14px;padding:5px 12px;border-radius:999px;font-weight:800;font-size:14px;background:#d4af37;color:#1a1a1a}
-.ripnums{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}.ripnums div{padding:8px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line)}.ripnums b{display:block;font:600 20px Alfa Slab One,sans-serif}.ripnums span{font-size:13px;color:var(--mute)}
-.ripvid{margin:0 0 26px;max-width:720px}.ripvid .ovf{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden}.ripvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.ripsec{font:600 22px Alfa Slab One,sans-serif;margin:8px 0 6px}.ripsec + p{color:var(--mute);margin:0 0 14px}
-.riplist{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-.ripcard{display:flex;gap:14px;padding:14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);text-decoration:none;color:inherit}.ripcard:hover{border-color:#d4af37}
-.ripcard .ripart{flex:none;width:92px;padding:8px;border-radius:9px;border-width:2px}.ripcard .ripart .r11{font-size:14px;padding:1px 6px;border-radius:6px}.ripcard .ripart b{font-size:12px}.ripcard .ripart small{display:none}
-.ripcard img{flex:none;width:92px;aspect-ratio:5/7;object-fit:cover;border-radius:9px}.ripcard b{display:block;font:600 17px/1.25 Alfa Slab One,sans-serif;margin-bottom:4px}.ripcard span{display:block;font-size:14px;color:var(--mute);line-height:1.45}.ripcard em{font-style:normal;color:#b8892a;font-weight:700}
 /* Footer */
 .sitefoot{background:#0e1530;color:#cfd6ec;margin-top:30px;font-size:15px}.sitefoot a{color:#fff}
 .fgrid{display:grid;gap:22px}.sitefoot h4{margin:0 0 6px;color:#fff;font:600 16px Alfa Slab One,sans-serif}.sitefoot p{margin:0 0 8px;line-height:1.55}
@@ -837,16 +705,14 @@ body.docked .btable .tpk span{display:none}
   <div id="cartnote" class="cartnote" role="status" hidden></div>
   <div id="out"><div class="splash" role="status"><span class="spuck" aria-hidden="true"></span><b>Loading inventory…</b><small>Grabbing every card from the bins</small></div><!-- PRERENDER:START -->
 <div class="pre">
-<p class="pre-sum"><b>327 hockey cards in stock</b>, from $1, in 22 bins. Every card is a single you can see before you buy. <a href="?all">Browse all cards</a>.</p>
-<section class="pre-bin"><h2><a href="?bin=%242-%245%20%3E%2025-26%20UD%20Inserts%20-%20AWT">$2-$5 &gt; 25-26 UD Inserts - AWT</a></h2><p>18 cards</p><ul>
+<p class="pre-sum"><b>310 hockey cards in stock</b>, from $1, in 19 bins. Every card is a single you can see before you buy. <a href="?all">Browse all cards</a>.</p>
+<section class="pre-bin"><h2><a href="?bin=%242-%245%20%3E%2025-26%20UD%20Inserts%20-%20AWT">$2-$5 &gt; 25-26 UD Inserts - AWT</a></h2><p>15 cards</p><ul>
 <li><a href="?player=Anze%20Kopitar">Anze Kopitar</a> — 2025-26 Upper Deck Extended Series #AWT-14 (Los Angeles Kings) — $3</li>
 <li><a href="?player=Brayden%20Point">Brayden Point</a> — 2025-26 Upper Deck Extended Series #AWT-7 (Tampa Bay Lightning) — $3</li>
 <li><a href="?player=Cole%20Caufield">Cole Caufield</a> — 2025-26 Upper Deck Extended Series #AWT-20 (Montreal Canadiens) — $3</li>
 <li><a href="?player=Connor%20Hellebuyck">Connor Hellebuyck</a> — 2025-26 Upper Deck Extended Series #AWT-9 (Winnipeg Jets) — $3</li>
 <li><a href="?player=David%20Pastrnak">David Pastrnak</a> — 2025-26 Upper Deck Extended Series #AWT-4 (Boston Bruins) — $3</li>
 <li><a href="?player=Filip%20Forsberg">Filip Forsberg</a> — 2025-26 Upper Deck Extended Series #AWT-1 (Nashville Predators) — $3</li>
-<li><a href="?player=Ilya%20Protas">Ilya Protas</a> — 2026 Upper Deck Artifacts Hockey Rookies #197 (Washington Capitals) — $3</li>
-<li><a href="?player=Jack%20Hughes">Jack Hughes</a> — 2025-26 Upper Deck Extended Series #AWT-15 (New Jersey Devils) — $4</li>
 <li><a href="?player=Kyle%20Connor">Kyle Connor</a> — 2025-26 Upper Deck Extended Series #AWT-5 (Winnipeg Jets) — $3</li>
 <li><a href="?player=Leon%20Draisaitl">Leon Draisaitl</a> — 2025-26 Upper Deck Extended Series #AWT-6 (Edmonton Oilers) — $3</li>
 <li><a href="?player=Matthew%20Tkachuk">Matthew Tkachuk</a> — 2025-26 Upper Deck Extended Series #AWT-10 (Florida Panthers) — $3</li>
@@ -856,7 +722,6 @@ body.docked .btable .tpk span{display:none}
 <li><a href="?player=Quinn%20Hughes">Quinn Hughes</a> — 2025-26 Upper Deck Extended Series #AWT-19 (Vancouver Canucks) — $3</li>
 <li><a href="?player=Rasmus%20Dahlin">Rasmus Dahlin</a> — 2025-26 Upper Deck Extended Series #AWT-8 (Buffalo Sabres) — $3</li>
 <li><a href="?player=Sebastian%20Aho">Sebastian Aho</a> — 2025-26 Upper Deck Extended Series #AWT-16 (Carolina Hurricanes) — $3</li>
-<li><a href="?player=Sebastian%20Aho">Sebastian Aho</a> — 2026 Upper Deck Artifacts Hockey Stars (Aqua Blue) #117 (Carolina Hurricanes) — $3</li>
 </ul></section>
 <section class="pre-bin"><h2><a href="?bin=%242-%245%20%3E%2025-26%20UD%20Inserts%20-%20PP">$2-$5 &gt; 25-26 UD Inserts - PP</a></h2><p>43 cards</p><ul>
 <li><a href="?player=Aleksander%20Barkov">Aleksander Barkov</a> — 2025-26 Upper Deck Extended Series Pros &amp; Prospects #PP-30 (Florida Panthers) — $3</li>
@@ -1026,38 +891,30 @@ body.docked .btable .tpk span{display:none}
 <li><a href="?player=Pyotr%20Kochetkov">Pyotr Kochetkov</a> — 2022-23 Upper Deck 2022-23 NHL Star Rookies Box Set #25 (Carolina Hurricanes) — $3</li>
 <li><a href="?player=Trey%20Fix-Wolansky">Trey Fix-Wolansky</a> — 2022-23 Upper Deck 2022-23 NHL Star Rookies Box Set #14 (Columbus Blue Jackets) — $3</li>
 </ul></section>
-<section class="pre-bin"><h2><a href="?bin=%242-%245%20%E2%80%BA%20Artifacts">$2-$5 › Artifacts</a></h2><p>11 cards</p><ul>
-<li><a href="?player=Alexis%20Lafreniere">Alexis Lafreniere</a> — 2026-27 Upper Deck Artifacts #80 (New York Rangers) — $3</li>
+<section class="pre-bin"><h2><a href="?bin=%242-%245%20%E2%80%BA%20Artifacts">$2-$5 › Artifacts</a></h2><p>3 cards</p><ul>
 <li><a href="?player=Chris%20Tanev">Chris Tanev</a> — 2026 Upper Deck Artifacts Hockey #96 (Toronto Maple Leafs) — $3</li>
-<li><a href="?player=Cutter%20Gauthier">Cutter Gauthier</a> — 2021 Upper Deck Artifacts (Philadelphia Flyers) — $3</li>
-<li><a href="?player=Dillon%20Dube">Dillon Dube</a> — 2021 Upper Deck Artifacts (Calgary Flames) — $3</li>
 <li><a href="?player=Frederik%20Andersen">Frederik Andersen</a> — 2019-20 Upper Deck Artifacts Hockey #33 (Toronto Maple Leafs) — $5</li>
-<li><a href="?player=Jordan%20Kyrou">Jordan Kyrou</a> — 2026-27 Upper Deck Artifacts (St. Louis Blues) — $3</li>
-<li><a href="?player=Mathew%20Barzel">Mathew Barzel</a> — 2019 Upper Deck Artifacts #76 (New York Islanders) — $3</li>
-<li><a href="?player=Morgan%20Rielly">Morgan Rielly</a> — 2022 Upper Deck Artifacts (Toronto Maple Leafs) — $3</li>
 <li><a href="?player=Nicklas%20Backstrom">Nicklas Backstrom</a> — 2019-20 Upper Deck Artifacts Hockey #69 (Washington Capitals) — $10</li>
-<li><a href="?player=Taylor%20Hall">Taylor Hall</a> — 2019 Upper Deck Artifacts (New Jersey Devils) — $3</li>
-<li><a href="?player=Tyson%20Foerster">Tyson Foerster</a> — 2026-27 Upper Deck Artifacts #26 (Philadelphia Flyers) — $3</li>
 </ul></section>
 <section class="pre-bin"><h2><a href="?bin=%242-%245%20%E2%80%BA%20Sizzle%20Reels%20%243">$2-$5 › Sizzle Reels $3</a></h2><p>18 cards, $3 each</p><ul>
-<li><a href="?player=Alexis%20Lafreniere">Alexis Lafreniere</a> — 2025-26 Upper Deck Series 2 Hockey #SR-65 (New York Rangers) — $2</li>
-<li><a href="?player=Dustin%20Wolf">Dustin Wolf</a> — 2025-26 Upper Deck Series 2 Hockey #SR-51 (Calgary Flames) — $2</li>
-<li><a href="?player=Dylan%20Guenther">Dylan Guenther</a> — 2025-26 Upper Deck Series 2 Hockey Sizzle Reel #SR-55 (Utah Mammoth) — $2</li>
-<li><a href="?player=Evgeni%20Malkin">Evgeni Malkin</a> — 2025-26 Upper Deck Series 2 Hockey #SR-66 (Pittsburgh Penguins) — $2</li>
-<li><a href="?player=Filip%20Gustavsson">Filip Gustavsson</a> — 2025-26 Upper Deck Extended Series Sizzle Reel #SR-74 (Minnesota Wild) — $2</li>
-<li><a href="?player=Kirill%20Kaprizov">Kirill Kaprizov</a> — 2025-26 Upper Deck Series 2 Hockey Sizzle Reel #SR-61 (Minnesota Wild) — $2</li>
-<li><a href="?player=Kirill%20Kaprizov">Kirill Kaprizov</a> — 2025-26 Upper Deck Series 2 Hockey #SR-61 (Minnesota Wild) — $2</li>
+<li><a href="?player=Alexis%20Lafreniere">Alexis Lafreniere</a> — 2025-26 Upper Deck Series 2 Hockey #SR-65 (New York Rangers) — $3</li>
+<li><a href="?player=Dustin%20Wolf">Dustin Wolf</a> — 2025-26 Upper Deck Series 2 Hockey #SR-51 (Calgary Flames) — $3</li>
+<li><a href="?player=Dylan%20Guenther">Dylan Guenther</a> — 2025-26 Upper Deck Series 2 Hockey Sizzle Reel #SR-55 (Utah Mammoth) — $3</li>
+<li><a href="?player=Evgeni%20Malkin">Evgeni Malkin</a> — 2025-26 Upper Deck Series 2 Hockey #SR-66 (Pittsburgh Penguins) — $3</li>
+<li><a href="?player=Filip%20Gustavsson">Filip Gustavsson</a> — 2025-26 Upper Deck Extended Series Sizzle Reel #SR-74 (Minnesota Wild) — $3</li>
+<li><a href="?player=Kirill%20Kaprizov">Kirill Kaprizov</a> — 2025-26 Upper Deck Series 2 Hockey Sizzle Reel #SR-61 (Minnesota Wild) — $3</li>
+<li><a href="?player=Kirill%20Kaprizov">Kirill Kaprizov</a> — 2025-26 Upper Deck Series 2 Hockey #SR-61 (Minnesota Wild) — $3</li>
 <li><a href="?player=Kyle%20Connor">Kyle Connor</a> — 2025-26 Upper Deck Series 2 Hockey #SR-49 (Winnipeg Jets) — $3</li>
-<li><a href="?player=Linus%20Ullmark">Linus Ullmark</a> — 2025-26 Upper Deck Series 2 Hockey #SR-50 (Ottawa Senators) — $2</li>
-<li><a href="?player=Mackenzie%20Blackwood">Mackenzie Blackwood</a> — 2025-26 Upper Deck Extended Series (2025-26) Sizzle Reel #SR-71 (Colorado Avalanche) — $2</li>
-<li><a href="?player=Matthew%20Knies">Matthew Knies</a> — 2025-26 Upper Deck Series 2 Hockey Sizzle Reel #SR-40 (Toronto Maple Leafs) — $2</li>
-<li><a href="?player=Robert%20Thomas">Robert Thomas</a> — 2025-26 Upper Deck Series 2 Hockey #SR-38 (St. Louis Blues) — $2</li>
-<li><a href="?player=Sebastian%20Aho">Sebastian Aho</a> — 2025-26 Upper Deck Series 2 Hockey #SR-44 (Carolina Hurricanes) — $2</li>
-<li><a href="?player=Spencer%20Knight">Spencer Knight</a> — 2025-26 Upper Deck Series 2 Hockey #SR-48 (Chicago Blackhawks) — $2</li>
-<li><a href="?player=Tage%20Thompson">Tage Thompson</a> — 2025-26 Upper Deck Series 2 Hockey #SR-46 (Buffalo Sabres) — $2</li>
-<li><a href="?player=Tomas%20Hertl">Tomas Hertl</a> — 2025-26 Upper Deck Series 2 Hockey Sizzle Reel #SR-58 (Vegas Golden Knights) — $2</li>
-<li><a href="?player=Tyler%20Toffoli">Tyler Toffoli</a> — 2025-26 Upper Deck Series 2 Hockey #SR-69 (San Jose Sharks) — $2</li>
-<li><a href="?player=Valeri%20Nichushkin">Valeri Nichushkin</a> — 2025-26 Upper Deck Series 2 Hockey #SR-39 (Colorado Avalanche) — $2</li>
+<li><a href="?player=Linus%20Ullmark">Linus Ullmark</a> — 2025-26 Upper Deck Series 2 Hockey #SR-50 (Ottawa Senators) — $3</li>
+<li><a href="?player=Mackenzie%20Blackwood">Mackenzie Blackwood</a> — 2025-26 Upper Deck Extended Series (2025-26) Sizzle Reel #SR-71 (Colorado Avalanche) — $3</li>
+<li><a href="?player=Matthew%20Knies">Matthew Knies</a> — 2025-26 Upper Deck Series 2 Hockey Sizzle Reel #SR-40 (Toronto Maple Leafs) — $3</li>
+<li><a href="?player=Robert%20Thomas">Robert Thomas</a> — 2025-26 Upper Deck Series 2 Hockey #SR-38 (St. Louis Blues) — $3</li>
+<li><a href="?player=Sebastian%20Aho">Sebastian Aho</a> — 2025-26 Upper Deck Series 2 Hockey #SR-44 (Carolina Hurricanes) — $3</li>
+<li><a href="?player=Spencer%20Knight">Spencer Knight</a> — 2025-26 Upper Deck Series 2 Hockey #SR-48 (Chicago Blackhawks) — $3</li>
+<li><a href="?player=Tage%20Thompson">Tage Thompson</a> — 2025-26 Upper Deck Series 2 Hockey #SR-46 (Buffalo Sabres) — $3</li>
+<li><a href="?player=Tomas%20Hertl">Tomas Hertl</a> — 2025-26 Upper Deck Series 2 Hockey Sizzle Reel #SR-58 (Vegas Golden Knights) — $3</li>
+<li><a href="?player=Tyler%20Toffoli">Tyler Toffoli</a> — 2025-26 Upper Deck Series 2 Hockey #SR-69 (San Jose Sharks) — $3</li>
+<li><a href="?player=Valeri%20Nichushkin">Valeri Nichushkin</a> — 2025-26 Upper Deck Series 2 Hockey #SR-39 (Colorado Avalanche) — $3</li>
 </ul></section>
 <section class="pre-bin"><h2><a href="?bin=%242-%245%20%E2%80%BA%20SP%20Auth">$2-$5 › SP Auth</a></h2><p>33 cards</p><ul>
 <li><a href="?player=Aleksander%20Barkov">Aleksander Barkov</a> — 2020-21 SP Hockey Authentic Profiles #AP-18 (Florida Panthers) — $5</li>
@@ -1134,11 +991,6 @@ body.docked .btable .tpk span{display:none}
 <li><a href="?player=Wayne%20Gretzky">Wayne Gretzky</a> — 2021 O-Pee-Chee Stature (Edmonton Oilers) — $45</li>
 <li><a href="?player=Wyatt%20Johnston">Wyatt Johnston</a> — 2022 Upper Deck Series 2 Hockey #459 (Dallas Stars) — $20</li>
 </ul></section>
-<section class="pre-bin"><h2><a href="?bin=Autos%20and%20Patches">Autos and Patches</a></h2><p>3 cards</p><ul>
-<li><a href="?player=Lane%20Hutson">Lane Hutson</a> — 2024-25 Upper Deck Ice Hockey (UD Ice Rookie Jersey) #133 (Montreal Canadiens)</li>
-<li><a href="?player=Mike%20Modano">Mike Modano</a> — 2015 Stars Comics Mike Modano ##9 (Dallas Stars) — $45</li>
-<li><a href="?player=Sophie%20Cunningham">Sophie Cunningham</a> — 2024 Indiana Fever Fever Comics #8 (Indiana Fever) — $150</li>
-</ul></section>
 <section class="pre-bin"><h2><a href="?bin=MISC%20%3E%20HALO%20343">MISC &gt; HALO 343</a></h2><p>1 card</p><ul>
 <li><a href="?player=Engineer%20%28Covenant%20unit%2C%20Halo%203%3A%20ODST%29">Engineer (Covenant unit, Halo 3: ODST)</a> — 2024 Upper Deck Halo Legacy Collection #43 — $4</li>
 </ul></section>
@@ -1150,7 +1002,7 @@ body.docked .btable .tpk span{display:none}
 <li><a href="?player=William%20L.%20Marcy">William L. Marcy</a> — 2025 Historic Autographs POTUS: The White House #HA 2025 POTUS — $20</li>
 <li><a href="?player=Woodrow%20Wilson">Woodrow Wilson</a> — 2025 Historic Autographs POTUS: The White House #/200 — $20</li>
 </ul></section>
-<section class="pre-bin"><h2><a href="?bin=SuperStars%20%3E%20Connor%20Bedard">SuperStars &gt; Connor Bedard</a></h2><p>18 cards</p><ul>
+<section class="pre-bin"><h2><a href="?bin=SuperStars%20%3E%20Connor%20Bedard">SuperStars &gt; Connor Bedard</a></h2><p>17 cards</p><ul>
 <li><a href="?player=Connor%20Bedard">Connor Bedard</a> — 2026-27 Upper Deck Series 1 Hockey Speckle #RP-3 (Chicago Blackhawks) — $8</li>
 <li><a href="?player=Connor%20Bedard">Connor Bedard</a> — 2026-27 Upper Deck MVP Hockey #109 (Chicago Blackhawks) — $3</li>
 <li><a href="?player=Connor%20Bedard">Connor Bedard</a> — 2025-26 Upper Deck Series 2 Hockey #285 (Chicago Blackhawks) — $3</li>
@@ -1168,10 +1020,6 @@ body.docked .btable .tpk span{display:none}
 <li><a href="?player=Connor%20Bedard">Connor Bedard</a> — 2023 Upper Deck MVP (Chicago Blackhawks) — $1</li>
 <li><a href="?player=Connor%20Bedard">Connor Bedard</a> — 2023 Upper Deck Chicago Blackhawks Centennial (Chicago Blackhawks) — $4</li>
 <li><a href="?player=Connor%20Bedard">Connor Bedard</a> — 2025-26 Upper Deck Series 1 Hockey #34 — $25</li>
-<li><a href="?player=Connor%20Bedard">Connor Bedard</a> — 2025-26 Upper Deck Extended Series #AWT-12 (Chicago Blackhawks) — $4</li>
-</ul></section>
-<section class="pre-bin"><h2><a href="?bin=SuperStars%20%3E%20Connor%20McDavid">SuperStars &gt; Connor McDavid</a></h2><p>1 card</p><ul>
-<li><a href="?player=Connor%20McDavid">Connor McDavid</a> — 2025-26 Upper Deck Extended Series #AWT-18 (Edmonton Oilers) — $4</li>
 </ul></section>
 <section class="pre-bin"><h2><a href="?bin=SuperStars%20%3E%20Macklin%20Celebrini">SuperStars &gt; Macklin Celebrini</a></h2><p>15 cards</p><ul>
 <li><a href="?player=Macklin%20Celebrini">Macklin Celebrini</a> — 2025-26 Upper Deck Stature Hockey #30 (San Jose Sharks) — $20</li>
@@ -1183,7 +1031,7 @@ body.docked .btable .tpk span{display:none}
 <li><a href="?player=Macklin%20Celebrini">Macklin Celebrini</a> — 2026 Upper Deck MVP Hockey #GH-4 (San Jose Sharks) — $20</li>
 <li><a href="?player=Macklin%20Celebrini">Macklin Celebrini</a> — 2025 Upper Deck MVP Hockey #17 (San Jose Sharks) — $20</li>
 <li><a href="?player=Macklin%20Celebrini">Macklin Celebrini</a> — 2025 Upper Deck MVP Hockey #PU-6 (San Jose Sharks) — $10</li>
-<li><a href="?player=Macklin%20Celebrini">Macklin Celebrini</a> — 2026 Upper Deck Series 1 Hockey (San Jose Sharks) — $10</li>
+<li><a href="?player=Macklin%20Celebrini">Macklin Celebrini</a> — 2026 Upper Deck Series 1 Hockey #UNKNOWN (San Jose Sharks) — $10</li>
 <li><a href="?player=Macklin%20Celebrini">Macklin Celebrini</a> — 2025 Upper Deck Extended Series #UA-14 (San Jose Sharks) — $20</li>
 <li><a href="?player=Macklin%20Celebrini">Macklin Celebrini</a> — 2024 Upper Deck Series 2 Hockey UD Portraits #P37 (San Jose Sharks) — $5</li>
 <li><a href="?player=Macklin%20Celebrini">Macklin Celebrini</a> — 2026 Upper Deck Series 1 Hockey #VC-36 (San Jose Sharks) — $20</li>
@@ -1204,9 +1052,6 @@ body.docked .btable .tpk span{display:none}
 <li><a href="?player=Matthew%20Schaefer">Matthew Schaefer</a> — 2025 Upper Deck Series 2 Hockey #487 — $50</li>
 <li><a href="?player=Matthew%20Schaefer%20%2F%20Michael%20Misa">Matthew Schaefer / Michael Misa</a> — 2025 Upper Deck Extended Series Pros &amp; Prospects #PP-10 (New York Islanders) — $5</li>
 </ul></section>
-<section class="pre-bin"><h2><a href="?bin=SuperStars%20%3E%20Sidney%20Crosby">SuperStars &gt; Sidney Crosby</a></h2><p>1 card</p><ul>
-<li><a href="?player=Sidney%20Crosby">Sidney Crosby</a> — 2025-26 Upper Deck Extended Series #AWT-11 (Pittsburgh Penguins) — $4</li>
-</ul></section>
 <section class="pre-bin"><h2><a href="?bin=Merch%20-%20Stickers">Merch - Stickers</a></h2><p>1 card</p><ul>
 <li>Bin Diver - coming soon — $2</li>
 </ul></section>
@@ -1220,7 +1065,7 @@ body.docked .btable .tpk span{display:none}
     <h2>About No Breakers</h2>
     <p>No Breakers is a one-person hockey card shop in <b>Michigan</b>. I sell hockey singles (rookies, inserts, parallels and star players) out of price-sorted bins, here at no-breakers.com and at Michigan card shows. Every card ships in a penny sleeve, toploader and team bag: $2 plain envelope or $9 tracked and insured, plus $1 for each extra card, and 10 or more cards ship in a box for $15 flat. Questions? Find me on <a href="https://www.instagram.com/no_breakers_official/" target="_blank" rel="noopener">Instagram</a> or email <a href="mailto:vinnie@no-breakers.com">vinnie@no-breakers.com</a>.</p>
     <h2>Shipping and returns</h2>
-    <figure class="shipimg"><img src="shipping.png" width="1080" height="1350" loading="lazy" alt="How No Breakers ships. Packing: every card ships in a penny sleeve, toploader and team bag. Shipping (USPS): $2 plain envelope, no tracking; $9 tracked and insured; add $1 for each extra card, up to 9; 10 or more cards ship in a box for $15 flat, tracked and insured. Condition: raw cards, not graded, never called mint, check every photo. Returns: tell me within 24 hours of delivery; the buyer pays return shipping unless the card arrived damaged or isn't as pictured. Damaged: tracked orders are insured; message me first and I'll help with the USPS claim." onerror="this.hidden=true;if(/^\/dev\//.test(location.pathname))this.nextElementSibling.hidden=false;else this.closest('figure').hidden=true">
+    <figure class="shipimg"><img src="shipping.png" width="1080" height="1350" loading="lazy" alt="How No Breakers ships. Packing: every card ships in a penny sleeve, toploader and team bag. Shipping (USPS): $2 plain envelope, no tracking; $9 tracked and insured; add $1 for each extra card, up to 9; 10 or more cards ship in a box for $15 flat, tracked and insured. Condition: raw cards, not graded, never called mint, check every photo. Returns: tell me within 24 hours of delivery; the buyer pays return shipping unless the card arrived damaged or isn't as pictured. Damaged: tracked orders are insured; message me first and I'll help with the USPS claim." onerror="this.hidden=true;this.nextElementSibling.hidden=false">
       <div class="shipph" hidden><b>Shipping picture goes here</b><span>File name: <code>shipping.png</code></span><span>Size: 1080 × 1350 px (4:5), PNG, under about 500 KB</span><span>Make it: download the big artboard of the "No Breakers shipping and returns" design as an image</span><span>Upload to: <code>dev/</code> in the cardinventory repo to test; promote copies it to the live site</span></div></figure>
     <h2>Questions</h2>
     <details><summary>What is a card break?</summary><p>A break (or group break) is when a seller opens a box or case of cards, usually on a livestream, and buyers pay for spots such as a team or a random slot. Whatever cards come out for your spot are yours, so you don't know what you'll get until the box is opened.</p></details>
@@ -1447,8 +1292,8 @@ function colIx(){
   const find = re => cols.findIndex(c => re.test(c.trim()));
   const C = { P: find(/^(player|name|card name|subject)$/i), Y: find(/^year$/i), S: find(/^(set|brand|product)$/i),
     N: find(/^(card ?#|no\.?|number|#)$/i), T: find(/^(notes?|details?)$/i), PR: find(/^(price|asking|ask|\$)$/i),
-    TM: find(/^team$/i), AD: find(/^(added|date added)$/i) };
-  C.used = new Set([C.P, C.Y, C.S, C.N, C.T, C.PR, qtyCol, C.TM, C.AD]);
+    TM: find(/^team$/i), AD: find(/^(added|date added)$/i), HOT: find(/^(hot|heating up|🔥)$/i) };
+  C.used = new Set([C.P, C.Y, C.S, C.N, C.T, C.PR, qtyCol, C.TM, C.AD, C.HOT]);
   return C;
 }
 /* Everything the pages need to show one card: text, price, photo button, Add button, Info button.
@@ -1468,6 +1313,17 @@ function gradeRows(text){
     ["Centering", [front && "front " + front, back && "back " + back].filter(Boolean).join("; ")],
     ["Corners", corners],
     ["Graded with", [model ? model + " (AI)" : "AI", "code-measured centering", when].filter(Boolean).join(", ")]];
+}
+// Hand-picked hot card: "yes" (or x, 1, 🔥) in the sheet's Hot column
+const isHot = (it, C) => !!HOT_PAGE && C.HOT >= 0 && /^(y|yes|x|1|true|hot|🔥|✓|✔)$/i.test(String(it[C.HOT] || "").trim());
+const HOTB = `<span class="hotb" title="${esc(HOT_PAGE || "Heating up")}" aria-label="${esc(HOT_PAGE || "Heating up")}">🔥</span>`;
+function hotEntries(){ const C = colIx(); return bins.flatMap(b => b.items.map((it, i) => { it.__i = i; return { it, bin: b.name, i }; })).filter(x => isHot(x.it, C) && (qtyCol < 0 || (parseInt(x.it[qtyCol]) || 1) > 0)); }
+// Home row: the hot cards, photos first
+function heatStrip(){
+  const list = HOT_PAGE ? hotEntries() : []; if (!list.length) return "";
+  const C = colIx(); list.sort((a, b) => !!b.it.photo - !!a.it.photo);
+  return `<section class="fresh heat"><div class="fhead"><h2>🔥 ${esc(HOT_PAGE)}</h2><a href="?hot">See all ${list.length} →</a></div><div class="frow">${list.slice(0, 16).map(({ it, bin, i }) => { const d = cardData(it, bin, false, C, true);
+    return `<a class="fcard" href="?bin=${encodeURIComponent(bin)}&card=${i}"><div class="fimg">${d.photo ? `<img loading="lazy" alt="" src="${esc(d.photo.replace(/sz=w\d+/, "sz=w400"))}">` : `<span>${esc(d.title.split(" ").map(w => w[0] || "").join("").slice(0, 3))}</span>`}</div><b>${HOTB} ${esc(d.title)}</b><span>${esc([d.team || d.yr, d.price || (d.each != null ? money(d.each) : "")].filter(Boolean).join(" · "))}</span></a>`; }).join("")}</div></section>`;
 }
 function cardData(it, binName, collect, C, big){
   const { P, Y, S, N, T, PR, TM, AD, used } = C;
@@ -1491,7 +1347,7 @@ function cardData(it, binName, collect, C, big){
   const note = T >= 0 ? String(it[T] || "").trim() : "";
   // Everything except player + year lives behind ⓘ Info: set, number, price, stock, other columns, AI notes.
   const det = [["Team", TM >= 0 && it[TM]], ["This season", RINK_REPORT && P >= 0 && seasonLine(it[P])], ["Set", S >= 0 && it[S]], ["Card #", N >= 0 && it[N]], ["Year", Y >= 0 && it[Y]], ["Bin", binName], ["Price", price || (flat != null ? "$" + flat : "")], ["In stock", q], ["Added", AD >= 0 && it[AD]]]
-    .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count|grade check|rip|rip id)$/i.test(c)))
+    .concat(cols.map((c, i) => [c.trim(), !used.has(i) && i !== P && it[i]]).filter(([c, v]) => v && !/^(bin|photos?|pictures?|images?|held|qty|quantity|count|grade check)$/i.test(c)))
     .concat(gradeRows(gradeCol() >= 0 ? it[gradeCol()] : ""))
     .filter(([, v]) => v !== false && v !== null && v !== undefined && String(v).trim() !== "");
   const info = `<button type="button" class="info" data-note="${esc(note)}" data-title="${esc(title)}" data-det="${esc(JSON.stringify(det))}" aria-label="Info about ${esc(title)}">ⓘ Info</button>`;
@@ -1500,7 +1356,7 @@ function cardData(it, binName, collect, C, big){
   const ix = collect ? window.__deck.push({ photos: it.photos || [], title, meta: meta.join(" · "), price, k, free, held: REQUEST_URL && !free && !eb, link: eb ? lk : "" }) - 1 : -1;
   return { title, meta, yr, q, price, each, pic, addBtn: offerBtn ? `<span class="abuy">${addBtn}${offerBtn}</span>` : addBtn, offerBtn, info, vid, video: it.video || "", ix, bin: binName,
     team: TM >= 0 ? String(it[TM] || "").trim() : "", set: S >= 0 ? it[S] || "" : "", num: N >= 0 ? it[N] || "" : "",
-    added: AD >= 0 ? String(it[AD] || "").trim() : "", photo: it.photo || "", card: it.__i };
+    added: AD >= 0 ? String(it[AD] || "").trim() : "", photo: it.photo || "", card: it.__i, hot: isHot(it, C) };
 }
 function listView(items, binName, collect){
   if (collect) window.__deck = [];
@@ -1509,7 +1365,8 @@ function listView(items, binName, collect){
   const teamOf = it => (TM >= 0 && String(it[TM] || "").trim()) || "";
   const grouped = collect && TM >= 0 && items.some(teamOf);
   const byName = (a, b) => (P >= 0 ? (a[P] || "").localeCompare(b[P] || "") : 0);
-  const sorted = items.slice().sort((a, b) => grouped ? (!teamOf(a) - !teamOf(b)) || teamOf(a).localeCompare(teamOf(b)) || byName(a, b) : byName(a, b));
+  const hotFirst = (a, b) => isHot(b, C) - isHot(a, C);
+  const sorted = items.slice().sort((a, b) => grouped ? (!teamOf(a) - !teamOf(b)) || teamOf(a).localeCompare(teamOf(b)) || hotFirst(a, b) || byName(a, b) : hotFirst(a, b) || byName(a, b));
   const slug = t => "team-" + (t || "other").toLowerCase().replace(/[^a-z0-9]+/g, "-");
   let lastTeam = null, chips = "", shown = sorted;
   if (grouped){
@@ -1524,7 +1381,7 @@ function listView(items, binName, collect){
     let head = "";
     if (grouped){ const t = teamOf(it) || "Other"; if (t !== lastTeam){ lastTeam = t; head = `<li class="tgroup" id="${slug(t)}">${t === "Other" ? esc(t) : `<a href="?team=${encodeURIComponent(t)}">${esc(t)} <span>›</span></a>`}</li>`; } }
     const d = cardData(it, binName, collect, C);
-    return head + `<li class="bitem${it.photo ? " hasPic" : ""}" data-ix="${d.ix}" data-card="${it.__i ?? ""}">${d.pic}<div class="txt"><b>${C.P >= 0 && it[C.P] ? plink(d.title) : esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.info}${d.vid}</div><span class="end">${d.price ? `<strong>${esc(d.price)}</strong>` : ""}${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`;
+    return head + `<li class="bitem${it.photo ? " hasPic" : ""}${d.hot ? " hot" : ""}" data-ix="${d.ix}" data-card="${it.__i ?? ""}">${d.pic}<div class="txt"><b>${d.hot ? HOTB + " " : ""}${C.P >= 0 && it[C.P] ? plink(d.title) : esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.info}${d.vid}</div><span class="end">${d.price ? `<strong>${esc(d.price)}</strong>` : ""}${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`;
   }).join("") + `</ul>`;
 }
 /* ---------------- browse view: filters + sortable table / photo grid ----------------
@@ -1532,7 +1389,7 @@ function listView(items, binName, collect){
 const WIDE = matchMedia("(min-width: 960px)");
 const BV = { key: null, teams: new Set(), bins: new Set(), year: "", min: "", max: "", photo: false, sort: "player", dir: 1, limit: 60,
   mode: (() => { try { return localStorage.getItem("bv_mode") || "table"; } catch { return "table"; } })() };
-function bvReset(key){ Object.assign(BV, { key, year: "", min: "", max: "", photo: false, video: false, sort: BEST_FIRST && /^(all|rip:)/.test(key || "") ? "priceDown" : "player", dir: 1, limit: 60 }); BV.teams.clear(); BV.bins.clear(); }
+function bvReset(key){ Object.assign(BV, { key, year: "", min: "", max: "", photo: false, video: false, hot: false, sort: "player", dir: 1, limit: 60 }); BV.teams.clear(); BV.bins.clear(); }
 const SORTS = { player: "Player A–Z", priceUp: "Price: low to high", priceDown: "Price: high to low", year: "Year: newest first", added: "Newest added", team: "Team" };
 function browse(entries, ctx){
   if (BV.key !== ctx.key) bvReset(ctx.key);
@@ -1543,7 +1400,7 @@ function browse(entries, ctx){
   const lo = parseFloat(BV.min), hi = parseFloat(BV.max);
   const shown = all.filter(({ e, d }) =>
     (!BV.teams.size || BV.teams.has(d.team || "Other")) && (!BV.bins.size || BV.bins.has(e.bin)) &&
-    (!BV.year || d.yr === BV.year) && (!BV.photo || d.photo) && (!BV.video || d.video) &&
+    (!BV.year || d.yr === BV.year) && (!BV.photo || d.photo) && (!BV.video || d.video) && (!BV.hot || d.hot) &&
     (isNaN(lo) || (d.each != null && d.each >= lo)) && (isNaN(hi) || (d.each != null && d.each <= hi)));
   // sort
   const by = { player: x => x.d.title.toLowerCase(), team: x => (x.d.team || "~").toLowerCase(), set: x => String(x.d.set).toLowerCase(),
@@ -1551,18 +1408,18 @@ function browse(entries, ctx){
     year: x => parseInt(x.d.yr) || 0, added: x => x.d.added || "", price: x => x.d.each ?? Infinity };
   const s = BV.sort === "priceUp" ? ["price", 1] : BV.sort === "priceDown" ? ["price", -1] : BV.sort === "year" ? ["year", -1] : BV.sort === "added" ? ["added", -1] : [BV.sort, BV.dir];
   const f = by[s[0]] || by.player;
-  shown.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * s[1] || by.player(a).localeCompare(by.player(b)); });
+  shown.sort((a, b) => (s[0] === "player" && s[1] > 0 ? b.d.hot - a.d.hot : 0) || (() => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * s[1]; })() || by.player(a).localeCompare(by.player(b)));   // A–Z puts 🔥 cards first
   if (s[0] === "price" && s[1] < 0) shown.sort((a, b) => (a.d.each == null) - (b.d.each == null));   // unpriced last either way
   // sidebar
   const tally = key => { const m = new Map(); for (const x of all){ const v = key(x); if (v) m.set(v, (m.get(v) || 0) + x.d.q); } return [...m].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })); };
   const teams = tally(x => x.d.team || (C.TM >= 0 ? "Other" : "")), years = tally(x => x.d.yr).reverse(), binsT = ctx.showBin ? tally(x => x.e.bin) : [];
   const checks = (list, f, set) => list.map(([v, n]) => `<label class="bchk"><input type="checkbox" data-f="${f}" value="${esc(v)}"${set.has(v) ? " checked" : ""}>${f === "team" && v !== "Other" ? teamPuck(v, 30) : ""}<span>${esc(v)}</span><em>${n}</em></label>`).join("");
-  const anyF = BV.teams.size || BV.bins.size || BV.year || BV.min || BV.max || BV.photo || BV.video;
+  const anyF = BV.teams.size || BV.bins.size || BV.year || BV.min || BV.max || BV.photo || BV.video || BV.hot;
   const side = `<details class="bfilt"${wide ? " open" : ""}><summary>Filters${anyF ? " (on)" : ""}</summary><div class="bside">
     ${teams.length > 1 ? `<div class="bsec"><h4>Teams</h4><div class="blist">${checks(teams, "team", BV.teams)}</div></div>` : ""}
     <div class="bsec"><h4>Price</h4><div class="brange"><input data-f="min" inputmode="decimal" placeholder="$ min" value="${esc(BV.min)}"><span>–</span><input data-f="max" inputmode="decimal" placeholder="$ max" value="${esc(BV.max)}"></div></div>
     ${years.length > 1 ? `<div class="bsec"><h4>Year</h4><select data-f="year"><option value="">Any year</option>${years.map(([y, n]) => `<option${BV.year === y ? " selected" : ""} value="${esc(y)}">${esc(y)} (${n})</option>`).join("")}</select></div>` : ""}
-    <div class="bsec"><label class="bchk"><input type="checkbox" data-f="photo"${BV.photo ? " checked" : ""}><span>Has a photo</span></label>${all.some(x => x.d.video) ? `<label class="bchk"><input type="checkbox" data-f="video"${BV.video ? " checked" : ""}><span>▶ Has a highlight video</span></label>` : ""}</div>
+    <div class="bsec">${all.some(x => x.d.hot) ? `<label class="bchk"><input type="checkbox" data-f="hot"${BV.hot ? " checked" : ""}><span>🔥 ${esc(HOT_PAGE)} only</span></label>` : ""}<label class="bchk"><input type="checkbox" data-f="photo"${BV.photo ? " checked" : ""}><span>Has a photo</span></label>${all.some(x => x.d.video) ? `<label class="bchk"><input type="checkbox" data-f="video"${BV.video ? " checked" : ""}><span>▶ Has a highlight video</span></label>` : ""}</div>
     ${binsT.length > 1 ? `<div class="bsec"><h4>Bins</h4><div class="blist">${checks(binsT, "bin", BV.bins)}</div></div>` : ""}
     ${anyF ? `<button type="button" class="bclear" data-f="clear">Clear filters</button>` : ""}
   </div></details>`;
@@ -1578,10 +1435,12 @@ function browse(entries, ctx){
   let body;
   if (!rows.length) body = `<div class="msg">No cards match. ${anyF ? `<button type="button" class="bclear" data-f="clear">Clear filters</button>` : ""}</div>`;
   else if (mode === "table") body = `<div class="bwrap"><table class="btable"><thead><tr><th class="tp"></th>${th("player", "Player")}${C.TM >= 0 ? th("team", "Team") : ""}${th("year", "Year", "n")}${th("set", "Set", "c-set")}${th("num", "#", "n c-num")}${ctx.showBin ? th("bin", "Bin") : ""}${th("price", "Price", "n")}${th("qty", "Qty", "n c-qty")}<th></th></tr></thead><tbody>` +
-    rows.map(({ e, d }) => `<tr class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><td class="tp">${d.pic}</td><td><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b></td>${C.TM >= 0 ? `<td>${tlink(d.team)}</td>` : ""}<td class="n">${esc(d.yr)}</td><td class="c-set">${esc(d.set)}</td><td class="n c-num">${esc(d.num)}</td>${ctx.showBin ? `<td>${binA(e.bin)}</td>` : ""}<td class="n"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong></td><td class="n c-qty">${d.q > 1 ? `×${d.q}` : "1"}</td><td class="tact">${d.vid}${d.info}${d.addBtn}</td></tr>`).join("") + `</tbody></table></div>`;
-  else body = `<div class="bgrid">` + rows.map(({ e, d }) => `<div class="gcard bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><div class="gimg">${d.pic || `<div class="gnone">${esc(d.title.split(" ").map(w => w[0] || "").join("").slice(0, 3))}</div>`}</div>
-      <div class="gb"><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b><span>${esc(d.yr)}${d.yr && d.team ? " · " : ""}${d.team ? `<a class="tl2" href="?team=${encodeURIComponent(d.team)}">${esc(d.team)}</a>` : ""}</span>${ctx.showBin ? `<span>${binA(e.bin)}</span>` : ""}
-      <div class="gend"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}</div><div class="gact"><span>${d.info}${d.vid}</span>${d.addBtn}</div></div></div>`).join("") + `</div>`;
+    rows.map(({ e, d }) => `<tr class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><td class="tp">${d.pic}</td><td><b>${d.hot ? HOTB + " " : ""}${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b></td>${C.TM >= 0 ? `<td>${tlink(d.team)}</td>` : ""}<td class="n">${esc(d.yr)}</td><td class="c-set">${esc(d.set)}</td><td class="n c-num">${esc(d.num)}</td>${ctx.showBin ? `<td>${binA(e.bin)}</td>` : ""}<td class="n"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong></td><td class="n c-qty">${d.q > 1 ? `×${d.q}` : "1"}</td><td class="tact">${d.vid}${d.info}${d.addBtn}</td></tr>`).join("") + `</tbody></table></div>`;
+  else body = (() => { const tiles = wide ? rows : rows.filter(r => r.d.hot || r.d.photo), rest = wide ? [] : rows.filter(r => !r.d.hot && !r.d.photo);
+    return (tiles.length ? `<div class="bgrid">` + tiles.map(gcardHTML).join("") + `</div>` : "") + (rest.length ? `<ul class="sheet list brest">` + rest.map(({ e, d }) => `<li class="bitem" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><div class="txt"><b>${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b>${d.yr ? `<span> · ${esc(d.yr)}</span>` : ""}${d.team ? `<span> · ${esc(d.team)}</span>` : ""}${ctx.showBin ? `<span> · ${binA(e.bin)}</span>` : ""}${d.info}${d.vid}</div><span class="end"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}${d.addBtn}</span></li>`).join("") + `</ul>` : ""); })();
+  function gcardHTML({ e, d }){ return `<div class="gcard bitem${d.hot ? " hot" : ""}" data-ix="${d.ix}" data-card="${e.it.__i ?? ""}"><div class="gimg">${d.pic || `<div class="gnone">${esc(d.title.split(" ").map(w => w[0] || "").join("").slice(0, 3))}</div>`}</div>
+      <div class="gb"><b>${d.hot ? HOTB + " " : ""}${C.P >= 0 && e.it[C.P] ? plink(d.title) : esc(d.title)}</b><span>${esc(d.yr)}${d.yr && d.team ? " · " : ""}${d.team ? `<a class="tl2" href="?team=${encodeURIComponent(d.team)}">${esc(d.team)}</a>` : ""}</span>${ctx.showBin ? `<span>${binA(e.bin)}</span>` : ""}
+      <div class="gend"><strong>${esc(d.price || (d.each != null ? money(d.each) : ""))}</strong>${d.q > 1 ? `<em>×${d.q}</em>` : ""}</div><div class="gact"><span>${d.info}${d.vid}</span>${d.addBtn}</div></div></div>`; }
   const more = shown.length > page.length ? `<button type="button" class="bmore" data-f="more">Show more (${shown.length - page.length} left)</button>` : "";
   return `<div class="browse">${side}<div class="bmain">${tool}${body}${more}</div></div>`;
 }
@@ -1602,6 +1461,7 @@ $("#out").addEventListener("change", e => {
   if (f === "team" || f === "bin"){ const set = f === "team" ? BV.teams : BV.bins; el.checked ? set.add(el.value) : set.delete(el.value); bvChanged(`.browse [data-f="${f}"][value="${CSS.escape(el.value)}"]`); }
   else if (f === "year"){ BV.year = el.value; bvChanged(); }
   else if (f === "photo"){ BV.photo = el.checked; bvChanged(); }
+  else if (f === "hot"){ BV.hot = el.checked; bvChanged(); }
   else if (f === "video"){ BV.video = el.checked; bvChanged(); }
   else if (f === "sort"){ BV.sort = el.value; BV.dir = 1; bvChanged(); }
 });
@@ -1701,56 +1561,6 @@ const stats = (n, b) => $("#stats").innerHTML = (b != null ? `<div class="stat">
 const words = q => q.replace(/[#*]/g, " ").split(/\s+/).filter(Boolean);
 const matches = (it, ws) => { const t = text(it).toLowerCase().replace(/#/g, " "); return ws.every(w => t.includes(w)); };
 /* "Just added": newest cards (needs the Added column, which the scanner fills in for new cards). */
-/* ---------------- Fresh Rips: box recaps from the RIPS list ---------------- */
-const ripList = () => RIPS_PAGE ? RIPS.filter(r => r && r.id && r.box) : [];
-const ripFind = id => ripList().find(r => String(r.id).toLowerCase() === String(id || "").trim().toLowerCase());
-const ripDate = d => { const m = String(d || "").match(/^(\d{4})-(\d\d)(?:-(\d\d))?/); if (!m) return String(d || "");
-  return new Date(+m[1], m[2] - 1, +(m[3] || 1), 12).toLocaleDateString("en-US", m[3] ? { month: "long", day: "numeric", year: "numeric" } : { month: "long", year: "numeric" }); };
-const ripNew = r => { const m = String(r.date || "").match(/^(\d{4})-(\d\d)(?:-(\d\d))?/); if (!m) return false;
-  const t = new Date(+m[1], m[2] - 1, +(m[3] || 28), 12).getTime(); return Date.now() - t < RIP_NEW_DAYS * 864e5; };
-const ripPic = (u, w = 1000) => { u = String(u || "").trim(); if (!u) return ""; if (/drive\.google\.com/.test(u)) return driveImg(u, w); return /^(https?:)?\/\//.test(u) || /^[\w./-]+$/.test(u) ? u : ""; };
-const ripColors = r => { const tc = teamColor(r.team || ""); return tc ? `--r1:${tc[1]};--r2:${/^#f/i.test(tc[2]) ? "#0e1530" : tc[2]}` : ""; };
-const ripArt = r => { const one = /\b1\s*\/\s*1\b|one of one/i.test(r.hit || "");
-  return `<div class="ripart" style="${ripColors(r)}" role="img" aria-label="${esc(r.hit || r.box)}"><span class="r11">${one ? "1/1" : "HIT"}</span><div><b>${esc(r.player || r.hit || r.box)}</b><small>${esc(String(r.hit || "").replace(r.player || "", "").trim())}</small></div></div>`; };
-const ripTitle = r => r.hit ? `${r.box} Rip: ${r.hit}` : `${r.box} Rip`;
-// This box's singles: cards with the rip's id (or box name) in a "Rip" column, or that match the rip's search words
-function ripEntries(r){
-  const rc = cols.findIndex(c => /^(rip|box|from box|rip id)$/i.test(String(c).trim())), ws = words(String(r.cards || "").toLowerCase());
-  const keys = [r.id, r.box].map(v => String(v || "").trim().toLowerCase()).filter(Boolean);
-  if (rc < 0 && !ws.length) return [];
-  return bins.flatMap(b => b.items.map((it, i) => { it.__i = i; return { it, bin: b.name }; }))
-    .filter(x => (rc >= 0 && keys.includes(String(x.it[rc] || "").trim().toLowerCase())) || (ws.length && matches(x.it, ws)));
-}
-function ripBanner(){
-  const r = ripList()[0]; if (!r || !ripNew(r)) return "";
-  const ph = ripPic((r.photos || [])[0], 300);
-  return `<a class="ripban" href="?rip=${encodeURIComponent(r.id)}" style="${ripColors(r)}"><span class="rbimg">${ph ? `<img alt="" src="${esc(ph)}">` : `<span>${/\b1\s*\/\s*1\b/.test(r.hit || "") ? "1/1" : "🔥"}</span>`}</span><span><small>🔥 Just pulled</small><b>${esc(r.hit || r.box)}</b><span class="rbsub">From a ${esc(r.box)}</span></span><em>See the rip ›</em></a>`;
-}
-function ripsPage(){
-  const list = ripList();
-  if (!list.length) return `<div class="msg">No rips yet. <a href="?all">See all cards</a></div>`;
-  return `<div class="riplist">${list.map(r => { const ph = ripPic((r.photos || [])[0], 400), n = ripEntries(r).length;
-    return `<a class="ripcard" href="?rip=${encodeURIComponent(r.id)}">${ph ? `<img loading="lazy" alt="${esc(r.hit || r.box)}" src="${esc(ph)}">` : ripArt(r)}<div><b>${esc(r.box)}</b>${r.hit ? `<span><em>Big hit:</em> ${esc(r.hit)}</span>` : ""}<span>${esc([ripDate(r.date), n ? `${n} single${n === 1 ? "" : "s"} for sale` : ""].filter(Boolean).join(" · "))}</span></div></a>`; }).join("")}</div>`;
-}
-function ripPage(r){
-  window.__deck = [];
-  const entries = ripEntries(r), C = colIx();
-  const sale = entries.length ? browse(entries, { key: "rip:" + r.id, showBin: true })   // the singles go in the photo viewer first…
-    : `<div class="msg">The singles from this box are going into the bins now. Check back soon, or <a href="?all">browse all cards</a>.</div>`;
-  const photos = (r.photos || []).map(u => ({ s: ripPic(u, 900), b: ripPic(u, 1600) })).filter(p => p.s);
-  const hix = photos.length ? window.__deck.push({ photos: photos.map(p => p.b), title: r.hit || r.box, meta: r.box, price: "", k: null, free: 0, held: false, link: "" }) - 1 : -1;   // …then the hit's photos
-  const pic = (p, k) => `<button type="button" class="pic" data-ix="${hix}" data-start="${k}" data-photos="${esc(photos.map(x => x.b).join(" "))}" data-name="${esc(r.hit || r.box)}" aria-label="Larger photo of ${esc(r.hit || r.box)}"><img alt="${esc(r.hit || r.box)}" src="${esc(p.s)}"></button>`;
-  const media = photos.length ? `<div class="ripmedia">${pic(photos[0], 0)}${photos.length > 1 ? `<div class="ripthumbs">${photos.slice(1).map((p, k) => pic(p, k + 1)).join("")}</div>` : ""}</div>` : `<div class="ripmedia">${ripArt(r)}</div>`;
-  const val = entries.reduce((a, x) => { const v = C.PR >= 0 ? parseFloat(String(x.it[C.PR] || "").replace(/[^\d.]/g, "")) : NaN, p = isNaN(v) ? flatPrice(x.bin) : v; return a + (p > 0 ? p : 0); }, 0);
-  const nums = [entries.length ? [entries.length, entries.length === 1 ? "single for sale" : "singles for sale"] : null, val > 0 ? [money(val), "in singles"] : null, r.paid ? [r.paid, "paid for the box"] : null].filter(Boolean);
-  const story = String(r.story || "").split(/\n\s*\n|\\n\\n/).map(p => p.trim()).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join("");
-  const vid = ytId(r.video || "");
-  const more = ripList().filter(x => x !== r);
-  return `<section class="riphero">${media}<div class="ripinfo"><h2>${esc(r.hit || r.box)}</h2><p class="ripmeta">${esc([r.box, ripDate(r.date)].filter(Boolean).join(" · "))}${r.where ? `<br>${esc(r.where)}` : ""}</p>${r.status ? `<span class="ripstat">${esc(r.status)}</span>` : ""}${story}${r.player ? `<p><a href="?player=${encodeURIComponent(r.player)}">More ${esc(r.player)} cards →</a></p>` : ""}${nums.length ? `<div class="ripnums">${nums.map(([b, t]) => `<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("")}</div>` : ""}</div></section>`
-    + (vid ? `<figure class="ripvid"><div class="ovf"><iframe src="https://www.youtube-nocookie.com/embed/${vid}" title="${esc("The pull: " + (r.hit || r.box))}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div></figure>` : "")
-    + `<h2 class="ripsec">Singles from this box</h2><p>Every card from this box, sold one at a time. Add the ones you want to your cart.</p>` + sale
-    + (more.length ? `<h2 class="ripsec" style="margin-top:28px">More rips</h2><p></p><div class="riplist">${more.slice(0, 6).map(x => `<a class="ripcard" href="?rip=${encodeURIComponent(x.id)}">${ripPic((x.photos || [])[0], 400) ? `<img loading="lazy" alt="" src="${esc(ripPic(x.photos[0], 400))}">` : ripArt(x)}<div><b>${esc(x.box)}</b><span>${esc(x.hit || "")}</span></div></a>`).join("")}</div>` : "");
-}
 function freshStrip(){
   const C = colIx(); if (C.AD < 0) return "";
   // Newest first: date and time when the sheet has it ("2026-12-13 17:42"), then later rows first
@@ -1758,8 +1568,7 @@ function freshStrip(){
     if ((m = s.match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d?):(\d\d))?/))) return Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
     if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d\d?):(\d\d))?/))) return Date.UTC(+m[3], m[1] - 1, +m[2], +(m[4] || 0), +(m[5] || 0));
     return 0; };
-  const pr = (it, b) => { const v = C.PR >= 0 ? parseFloat(String(it[C.PR] || "").replace(/[^\d.]/g, "")) : NaN; return isNaN(v) ? flatPrice(b.name) : v; };
-  const list = bins.flatMap(b => b.items.map((it, i) => ({ it, b, i, t: when(it[C.AD]) }))).filter(x => x.t && (!FEATURE_MIN || (pr(x.it, x.b) || 0) >= FEATURE_MIN))
+  const list = bins.flatMap(b => b.items.map((it, i) => ({ it, b, i, t: when(it[C.AD]) }))).filter(x => x.t)
     .sort((a, b) => b.t - a.t || (b.it.row || 0) - (a.it.row || 0)).slice(0, 12);
   if (list.length < 3) return "";
   return `<section class="fresh"><div class="fhead"><h2>Just added</h2><a href="?all" data-fresh>See all cards →</a></div><div class="frow">${list.map(({ it, b, i }) => { const d = cardData(it, b.name, false, C, true);
@@ -2732,16 +2541,11 @@ function render(){
     $("#out").innerHTML = rrTabsHTML() + (!NHLD.loaded ? `<div class="msg">Loading stats…</div>` : tab === "team" ? utHTML() : tab === "predict" ? mpHTML() : rinkReport());
     return;
   }
-  if (RIPS_PAGE && (params.has("rips") || params.get("rip") !== null)){
-    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true;
-    const r = params.get("rip") !== null ? ripFind(params.get("rip")) : null;
-    if (r){ const cr = $("#crumb"); cr.href = "?rips"; cr.innerHTML = "&larr; " + esc(RIPS_PAGE);
-      $("#title").textContent = r.box; $("#sub").textContent = RIPS_SUB; document.title = ripTitle(r) + (SITE_TEXT ? " — " + SITE_TEXT : "");
-      const n = ripEntries(r).length; if (n) stats(n); else $("#stats").innerHTML = "";
-      $("#q").placeholder = "Search all cards…"; $("#out").innerHTML = ripPage(r); return; }
-    $("#title").textContent = RIPS_PAGE; $("#sub").textContent = RIPS_SUB; $("#stats").innerHTML = "";
-    document.title = RIPS_PAGE + (SITE_TEXT ? " — " + SITE_TEXT : "");
-    $("#out").innerHTML = (params.get("rip") !== null ? `<div class="msg">That rip isn't here any more. Here are the others.</div>` : "") + ripsPage();
+  if (params.has("hot") && HOT_PAGE){
+    $("#crumb").hidden = false; $("#labLink").hidden = true; $("#allLink").hidden = true; $("#title").textContent = "🔥 " + HOT_PAGE; $("#sub").textContent = "Players who are scoring, stopping pucks and playing well right now. Grab their cards before everyone else does.";
+    document.title = HOT_PAGE + (SITE_TEXT ? " — " + SITE_TEXT : "");
+    const entries = hotEntries().filter(x => !ws.length || matches(x.it, ws));
+    $("#out").innerHTML = entries.length ? browse(entries, { key: "hot", showBin: true }) : `<div class="msg">${ws.length ? `Nothing matches “${esc(q)}”.` : "No hot cards right now. Check back soon."}</div>`;
     return;
   }
   if (params.has("all")){
@@ -2770,18 +2574,15 @@ function render(){
     const hits = bins.flatMap(b => b.items.map((it, i) => ({ b, it, i })).filter(h => matches(h.it, ws)).map(h => ({ b: h.b, i: h.i, l: text(h.it) })));
     html += `<p style="color:var(--mute)">${hits.length} match${hits.length === 1 ? "" : "es"}</p>` + (hits.length ? `<div class="hits">${hits.slice(0, 300).map(h => `<div><a class="hit" href="?bin=${encodeURIComponent(h.b.name)}&card=${h.i}">${esc(h.l)}</a><a href="?bin=${encodeURIComponent(h.b.name)}">${esc(h.b.name)}</a></div>`).join("")}</div>` : "");
   }
-  if (!ws.length) html += ripBanner() + freshStrip() + hotStrip();
+  if (!ws.length){ const heat = heatStrip(); html += heat + freshStrip() + (heat ? "" : hotStrip()); }
   const pics = (window.__pics ??= artFor(bins.map(b => b.name)));
   const tiers = [...new Set(bins.map(b => tierOf(b.name)).filter(Boolean))].filter(t => !isStarTier(t)).sort(tierSort);   // the SuperStars tile stands in for a "SuperStars › …" tier
   const tierTiles = tiers.map(t => { const inT = bins.filter(b => tierOf(b.name) === t), n = inT.reduce((a, b) => a + count(b.items), 0);
-    return { k: t, h: `<a class="bin tiertile" href="?tier=${encodeURIComponent(t)}"><div class="art">${hockeyArt(pics[inT[0].name])}</div><div class="bt"><div class="bn">${esc(t)}</div><b>${n}</b> card${n === 1 ? "" : "s"} · ${inT.length} bin${inT.length === 1 ? "" : "s"}</div></a>` }; });
+    return `<a class="bin tiertile" href="?tier=${encodeURIComponent(t)}"><div class="art">${hockeyArt(pics[inT[0].name])}</div><div class="bt"><div class="bn">${esc(t)}</div><b>${n}</b> card${n === 1 ? "" : "s"} · ${inT.length} bin${inT.length === 1 ? "" : "s"}</div></a>`; }).join("");
   const stl = STARS_PAGE && !ws.length ? starList() : [];
   const starTile = stl.length ? (() => { const im = starImg(stl[0].n, stl[0].all, 600); const n = stl.reduce((a, x) => a + cardsFor(x.n).n, 0);
     return `<a class="bin startile" href="?stars"><div class="art"${im.src ? ` style="--simg:${cssUrl(im.src)}"` : ""}><span>⭐</span></div><div class="bt"><div class="bn">${esc(STARS_PAGE)}</div><b>${stl.length}</b> player${stl.length === 1 ? "" : "s"} · ${n} card${n === 1 ? "" : "s"}</div></a>`; })() : "";
-  const binTiles = bins.filter(b => !tierOf(b.name)).map(b => { const n = count(b.items); return { k: b.name, h: `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>` }; });
-  // BEST_FIRST: price tiers and priced bins together, highest first; bins with no price in the name (Autos, MISC…) after them
-  const priced = k => /\$\s*\d/.test(k), tileList = BEST_FIRST ? [...tierTiles, ...binTiles].filter(t => priced(t.k)).sort((a, b) => tierSort(b.k.replace(/[^\d.$-]/g, ""), a.k.replace(/[^\d.$-]/g, ""))).concat([...tierTiles, ...binTiles].filter(t => !priced(t.k))) : [...tierTiles, ...binTiles];
-  html += bins.length ? `<div class="grid">${starTile}${tileList.map(t => t.h).join("")}${ripList().length && !ws.length ? `<a class="bin othertile riptile" href="?rips"><div class="art"><span>📦</span></div><div class="bt"><div class="bn">${esc(RIPS_PAGE)}</div>${ripList().length} box${ripList().length === 1 ? "" : "es"} opened · buy the singles</div></a>` : ""}${SIZZLE_PAGE && !ws.length && reelList().length ? `<a class="bin othertile reeltile" href="?reels"><div class="art"><span>🎬</span></div><div class="bt"><div class="bn">${esc(SIZZLE_PAGE)}</div>${reelList().length} highlight reels to watch</div></a>` : ""}${hasOther() && !ws.length ? `<a class="bin othertile" href="?other"><div class="art"><span>🎁</span></div><div class="bt"><div class="bn">${esc(OTHER_PAGE)}</div>Merch, prints &amp; links</div></a>` : ""}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
+  html += bins.length ? `<div class="grid">${starTile}${tierTiles}${bins.filter(b => !tierOf(b.name)).map(b => { const n = count(b.items); return `<a class="bin" href="?bin=${encodeURIComponent(b.name)}"><div class="art">${hockeyArt(pics[b.name])}</div><div class="bt"><div class="bn">${esc(b.name)}</div><b>${n}</b> card${n === 1 ? "" : "s"}</div></a>`; }).join("")}${SIZZLE_PAGE && !ws.length && reelList().length ? `<a class="bin othertile reeltile" href="?reels"><div class="art"><span>🎬</span></div><div class="bt"><div class="bn">${esc(SIZZLE_PAGE)}</div>${reelList().length} highlight reels to watch</div></a>` : ""}${hasOther() && !ws.length ? `<a class="bin othertile" href="?other"><div class="art"><span>🎁</span></div><div class="bt"><div class="bn">${esc(OTHER_PAGE)}</div>Merch, prints &amp; links</div></a>` : ""}</div>` : `<div class="msg">No bins yet. Add rows to your sheet with a bin name in the Bin column.</div>`;
   $("#out").innerHTML = html;
 }
 
@@ -2852,53 +2653,6 @@ $("#out").addEventListener("click", e => {
   const start = seq.findIndex(s => s.c === +b.dataset.ix && s.p === (+b.dataset.start || 0)); if (start < 0) return;
   zoom.hidden = false; showZoom(start);
 });
-/* ---------------- Card panel: click a card in the grid, see it on the side (CARD_PANEL) ---------------- */
-const cside = document.createElement("aside"); cside.className = "cside"; cside.hidden = true; cside.setAttribute("aria-label", "Card details");
-const cback = document.createElement("div"); cback.className = "cback"; cback.hidden = true;
-document.body.append(cback, cside);
-let csIx = -1;
-const csCards = () => [...document.querySelectorAll(".bgrid .gcard[data-ix]")].filter(g => +g.dataset.ix >= 0);
-function openSide(ix){
-  const g = document.querySelector(`.bgrid .gcard[data-ix="${ix}"]`), d = deck()[ix]; if (!g || !d) return closeSide();
-  csIx = ix; document.querySelectorAll(".gcard.sel").forEach(x => x.classList.remove("sel")); g.classList.add("sel");
-  const all = csCards(), n = all.indexOf(g), ib = g.querySelector(".info"), vid = g.querySelector(".vid");
-  let det = []; try { det = JSON.parse(ib && ib.dataset.det || "[]"); } catch {}
-  const notes = String(ib && ib.dataset.note || "").split(/\n|;\s*|(?<=[.!?])\s+(?=[A-Z0-9"(])/).map(x => x.trim().replace(/^[-•*]\s*/, "")).filter(Boolean);
-  const ph = d.photos || [], lbl = ["Front", "Back"];
-  const pics = ph.length ? `<div class="cspics${ph.length === 1 ? " one" : ""}">${ph.slice(0, 2).map((u, p) => `<button type="button" data-csz="${p}" aria-label="Expand the ${lbl[p].toLowerCase()} photo"><img alt="${esc(d.title)}, ${lbl[p].toLowerCase()}" src="${esc(u.replace(/sz=w\d+/, "sz=w800"))}">${ph.length > 1 ? `<small>${lbl[p]}</small>` : ""}</button>`).join("")}</div>`
-      + (ph.length > 2 ? `<div class="csmore">${ph.slice(2).map((u, p) => `<button type="button" data-csz="${p + 2}" aria-label="Expand photo ${p + 3}"><img alt="" src="${esc(u)}"></button>`).join("")}</div>` : "") + `<p class="cshint">${WIDE.matches ? "Click" : "Tap"} a photo to expand it</p>`
-    : `<div class="csnopic">${esc(String(d.title).split(" ").map(w => w[0] || "").join("").slice(0, 3))}</div>`;
-  const buy = g.querySelector(".gact > .add, .gact > .abuy, .gact > .held, .gact > a.add");
-  const pl = g.querySelector(".gb b a.plink");
-  cside.innerHTML = `<div class="cshead"><button type="button" data-csnav="-1" aria-label="Previous card"${n <= 0 ? " disabled" : ""}>‹</button><button type="button" data-csnav="1" aria-label="Next card"${n >= all.length - 1 ? " disabled" : ""}>›</button><span>Card ${n + 1} of ${all.length}</span><button type="button" data-csx aria-label="Close">×</button></div>
-    <div class="csbody">${pics}<h2>${pl ? `<a href="${esc(pl.getAttribute("href"))}">${esc(d.title)}</a>` : esc(d.title)}</h2><p class="csmeta">${esc(d.meta)}</p>
-    <div class="csbuy"><strong>${esc(d.price || (g.querySelector(".gend strong") || {}).textContent || "")}</strong>${(g.querySelector(".gend em") || {}).outerHTML || ""}${buy ? `<span>${buy.outerHTML}</span>` : ""}</div>
-    ${det.length ? `<dl class="csdet">${det.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
-    ${notes.length ? `<div class="csnotes"><b>🤖 AI notes</b><ul>${notes.map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("")}</ul><small>Written by AI from the photos, so they can be wrong.</small></div>` : ""}
-    <div class="csacts">${vid ? vid.outerHTML : ""}</div></div>`;
-  cside.hidden = false; cback.hidden = false; document.body.classList.add("cpopen");
-  if (!g.getBoundingClientRect || g.getBoundingClientRect().top < 0 || g.getBoundingClientRect().bottom > innerHeight) g.scrollIntoView({ block: "nearest" });
-}
-function closeSide(){ csIx = -1; cside.hidden = true; cback.hidden = true; document.body.classList.remove("cpopen"); document.querySelectorAll(".gcard.sel").forEach(x => x.classList.remove("sel")); }
-const sideOn = () => CARD_PANEL && document.querySelector(".bgrid");
-new MutationObserver(() => { document.body.classList.toggle("cpon", !!sideOn());
-  if (csIx >= 0){ if (document.querySelector(`.bgrid .gcard[data-ix="${csIx}"]`)) openSide(csIx); else closeSide(); } }).observe($("#out"), { childList: true });
-$("#out").addEventListener("click", e => {   // in the grid: a click on the card (or its photo) opens the panel instead of the big photo
-  if (!sideOn()) return; const g = e.target.closest(".bgrid .gcard"); if (!g) return;
-  if (e.target.closest("a,button:not(.pic),input,select,label")) return;
-  e.preventDefault(); e.stopImmediatePropagation(); openSide(+g.dataset.ix);
-}, true);
-cside.addEventListener("click", e => {
-  if (e.target.closest("[data-csx]")) return closeSide();
-  const nv = e.target.closest("[data-csnav]"); if (nv){ const all = csCards(), n = all.findIndex(x => +x.dataset.ix === csIx) + +nv.dataset.csnav; if (all[n]) openSide(+all[n].dataset.ix); return; }
-  const z = e.target.closest("[data-csz]"); if (z){ const d = deck()[csIx]; seq = d.photos.map((_, p) => ({ c: csIx, p })); zoom.hidden = false; showZoom(+z.dataset.csz); return; }
-  const a = e.target.closest(".add[data-k]"); if (a && !a.disabled && !cartOff){ const it = items.get(a.dataset.k); if (!it) return; dockOff = false;
-    const c = cart.find(x => x.k === a.dataset.k); if (c) c.qty = Math.min(it.stock, c.qty + 1); else cart.push({ k: a.dataset.k, qty: 1 }); saveCart(); render(); }
-});
-cback.addEventListener("click", closeSide);
-addEventListener("keydown", e => { if (cside.hidden || !zoom.hidden || !ibox.hidden || !cov.hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
-  if (e.key === "Escape") closeSide();
-  else if (e.key === "ArrowRight" || e.key === "ArrowLeft"){ const b = cside.querySelector(`[data-csnav="${e.key === "ArrowRight" ? 1 : -1}"]`); if (b && !b.disabled){ e.preventDefault(); b.click(); } } }, true);   // capture: runs before the photo viewer closes on the same Escape
 /* Info: the card's notes (written by the AI scanner) as bullet points, with a disclaimer. */
 const ibox = document.createElement("div"); ibox.className = "ibox"; ibox.hidden = true;
 ibox.innerHTML = `<div class="icard" role="dialog" aria-modal="true" aria-labelledby="ititle"><button type="button" class="x" aria-label="Close">×</button><h3 id="ititle"></h3><dl class="det"></dl><div class="notes"><div class="ai">🤖 These are AI notes</div><ul></ul><p class="fine">Written by AI from the card photos, so they can be wrong. Check the photos, or ask the seller if a detail matters to you.</p></div></div>`;
@@ -3129,7 +2883,7 @@ panel.addEventListener("submit", async e => {
 
 /* ---------------- wide screens: top bar, docked cart, footer ---------------- */
 const topbar = document.createElement("nav"); topbar.className = "topbar"; topbar.setAttribute("aria-label", "Site");
-topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>${RINK_REPORT ? `<a class="tl" href="?stats">${esc(RINK_REPORT)}</a>` : ""}${RIPS_PAGE && RIPS.length ? `<a class="tl" href="?rips">${esc(RIPS_PAGE)}</a>` : ""}${SIZZLE_PAGE ? `<a class="tl" href="?reels">${esc(SIZZLE_PAGE)}</a>` : ""}${OTHER_PAGE ? `<a class="tl" href="?other">${esc(OTHER_PAGE)}</a>` : ""}
+topbar.innerHTML = `<div class="tin"><a class="tlogo" href="./"></a><a class="tl" href="./">Bins</a><a class="tl" href="?all">All cards</a>${RINK_REPORT ? `<a class="tl" href="?stats">${esc(RINK_REPORT)}</a>` : ""}${SIZZLE_PAGE ? `<a class="tl" href="?reels">${esc(SIZZLE_PAGE)}</a>` : ""}${OTHER_PAGE ? `<a class="tl" href="?other">${esc(OTHER_PAGE)}</a>` : ""}
   <input id="tq" type="search" placeholder="Search all cards…" aria-label="Search"><kbd title="Press / to search">/</kbd>
   ${REQUEST_URL ? `<button type="button" class="tcart">🛒 Cart <span>0</span></button>` : ""}</div>`;
 document.body.prepend(topbar);
@@ -3179,7 +2933,7 @@ const sitefoot = document.createElement("footer"); sitefoot.className = "sitefoo
   sitefoot.innerHTML = `<div class="wrap fgrid">
     <div>${BRAND ? `<div class="fbrand">${brandWords()}</div>` : ""}${ABOUT ? `<p>${esc(ABOUT)}</p>` : ""}</div>
     <div><h4>Buying</h4><p>Add cards to your cart and send a request. ${PAYPAL_ME ? "Pay person-to-person with PayPal; secure checkout is coming soon." : "The seller will contact you to arrange payment."}</p>${mail ? `<p><a href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ""}</div>
-    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}${RIPS_PAGE && RIPS.length ? `<a href="?rips">${esc(RIPS_PAGE)}</a><br>` : ""}${SIZZLE_PAGE ? `<a href="?reels">${esc(SIZZLE_PAGE)}</a><br>` : ""}${OTHER_PAGE ? `<a href="?other">${esc(OTHER_PAGE)}</a><br>` : ""}<a href="?labels">QR labels</a><br><a href="#" class="viewsw"></a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
+    <div><h4>Browse</h4><p><a href="./">All bins</a><br><a href="?all">All cards</a><br>${RINK_REPORT ? `<a href="?stats">${esc(RINK_REPORT)}</a><br>` : ""}${SIZZLE_PAGE ? `<a href="?reels">${esc(SIZZLE_PAGE)}</a><br>` : ""}${OTHER_PAGE ? `<a href="?other">${esc(OTHER_PAGE)}</a><br>` : ""}<a href="?labels">QR labels</a><br><a href="#" class="viewsw"></a></p>${SHOWS ? `<p>${esc(SHOWS)}</p>` : ""}</div>
   </div>`; }
 document.querySelector("main").after(sitefoot);
 viewLinks();
@@ -3246,11 +3000,6 @@ function seo(){
   else if (p.has("battle") && ICE_BATTLES){ title = `${ICE_BATTLES}: Hockey Card Battle Game${tail}`; desc = "Real hockey cards head to head: pick the stat, flip the card, best of three. At No Breakers' card show table, everyone wins a free card."; canon = "?battle"; }
   else if (p.has("trivia") && TRIVIA){ title = `${TRIVIA}: Daily NHL Quiz & Guess the Player${tail}`; desc = "A new 5-question NHL quiz and a mystery player to guess every day, built from live stats."; canon = "?trivia"; }
   else if (p.has("reels") && SIZZLE_PAGE){ const r = reelList(); list = r.map(x => ({ it: x.it, b: x.b })); title = `${SIZZLE_PAGE}: Watch the Highlights Behind the Cards${tail}`; desc = `${r.length} hockey cards with the NHL highlight their QR code plays${from(list)}. Watch every play, then grab the card.`; canon = "?reels"; }
-  else if (RIPS_PAGE && p.get("rip") && ripFind(p.get("rip"))){ const r = ripFind(p.get("rip")); list = ripEntries(r).map(x => ({ it: x.it, b: { name: x.bin } }));
-    title = ripTitle(r) + tail; if (title.length > 75) title = ripTitle(r);
-    desc = `${r.hit ? r.hit + " pulled from a " + r.box + ". " : r.box + " opened. "}${list.length ? `${list.length} single${list.length === 1 ? "" : "s"} from the box for sale${from(list)}.` : "See the pull and the singles from the box."}${ship}`;
-    canon = "?rip=" + encodeURIComponent(r.id); }
-  else if (RIPS_PAGE && p.has("rips")){ const rl = ripList(); title = `${RIPS_PAGE}: Hockey Box Rips & Big Pulls${tail}`; desc = `${rl.length} box${rl.length === 1 ? "" : "es"} opened${rl[0] && rl[0].hit ? ", including a " + rl[0].hit : ""}. See every pull, then buy just the singles you want. No breaks.`; canon = "?rips"; }
   else if (p.has("other")){ list = merch.flatMap(b => b.items.filter(inStock).map(it => ({ it, b }))); title = `${OTHER_PAGE}: Merch, Prints & Links${tail}`; desc = `Merch, prints and more${from(list)}, plus links and videos.`; canon = "?other"; }
   else if (!location.search){ const n = all.length; title = HOME_PAGE_TITLE || title;
     desc = `${n} cards in stock${from(all)}. Every bin and what's in it.${ship} ${ABOUT ? String(ABOUT).slice(0, 80) : ""}`.trim(); canon = ""; }
