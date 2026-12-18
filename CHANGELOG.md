@@ -9,6 +9,10 @@
   show schedule + table photos, pull/new-adds videos (YouTube Shorts), a want-list service, supplies
   (sleeves/toploaders/team bags), a graded-cards section. Separate merch shipping for jerseys/big prints (asked, not decided).
 
+## v8.18 (in dev, not live yet): December 17, 2026
+
+- **Animated under construction page:** a Zamboni (drawn in the page, no files) drives across a scratched-up rink, fresh glossy ice behind it, and the message rises in as it passes. It does a small lap along the boards every 20 seconds. Turned off for people who've asked their device for less motion. Title is now "Resurfacing the ice" (`UC_TITLE`).
+
 ## v8.17: December 17, 2026
 
 - **Under construction page** (`UNDER_CONSTRUCTION = true`): visitors see a "Restocking the bins / Back soon" page with your email. You still see the real site at `?letmein` (remembered on that device, with a small 🚧 badge); `?letmein=off` shows you what visitors see. Text in `UC_TITLE`, `UC_TEXT`, `UC_BACK` (optional date). Google still reads the card list in the page, so your search spots stay.
