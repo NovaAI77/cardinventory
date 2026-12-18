@@ -9,7 +9,7 @@
   show schedule + table photos, pull/new-adds videos (YouTube Shorts), a want-list service, supplies
   (sleeves/toploaders/team bags), a graded-cards section. Separate merch shipping for jerseys/big prints (asked, not decided).
 
-## v8.16 (in dev, not live yet): December 17, 2026
+## v8.16: December 17, 2026
 
 - **Fresh Rips** (`?rips`, one page per box at `?rip=ID`): box recaps with the big hit up top (photos, or gold 1/1 card art in the team's colours until photos are added), the story, an optional pull video and **Singles from this box** with Add buttons. First one: the 2023-24 Upper Deck Allure hobby box with the Matt Boldy Golden Treasures Auto 1/1.
   - Edit the `RIPS` list near the top of the page. Photos go in a `rips/` folder (or Google Drive links).
@@ -17,6 +17,8 @@
   - **Just pulled** banner on the home page for the newest rip (30 days), a Fresh Rips tile, top-bar and footer links, page titles and descriptions for Google, and the rip pages in `sitemap.xml` and the pre-rendered list.
 - **Cheaper cards toned down:** **Just added** shows cards at $5 and up (`FEATURE_MIN`). The home page lists price bins highest first, and **All cards** opens sorted high to low (`BEST_FIRST`).
 - `make_dev.py` points `rips/` pictures at the top folder.
+- Also promoted from the dev copy: the new shipping and returns text (About page and FAQ), and **Rink Match** with numbered pictures (`match/1.jpg`…`18.jpg`, 6 picked at random each game) and your own sounds (`match/sounds/`).
+- The shipping picture (`shipping.png`) hides itself on the live site until you upload it; the dev copy still shows the "picture goes here" box.
 - **Tidier grid + card panel** (`CARD_PANEL`): in the grid view every picture is the same card shape (a 5×7 frame, slabs trimmed at the bottom). Clicking a card (or its picture) opens a panel on the side (a sheet from the bottom on phones) with the front and back side by side, price and Add, the details, AI notes and highlight video. Click a photo in the panel to expand it. ‹ › or the arrow keys go to the next card; Esc closes. The grid makes room for the panel on wide screens. The Rip column is no longer shown in card details.
 - **Scanner app: From a rip.** Pick a box from your Fresh Rips list (on the Add tab or Batch tab) and every card you add is tagged with it in the sheet's **Rip** column, so it shows on that box's page. The pick stays on, with a gold "📦 Tagging cards" note, until you clear it.
 

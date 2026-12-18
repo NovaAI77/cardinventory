@@ -81,7 +81,7 @@ h1:after{content:"";display:block;width:90px;height:5px;margin-top:8px;border-ra
   <a class="home" href="../?other">&larr; No Breakers</a>
   <img class="logo" src="/logo-full.png" alt="No Breakers">
   <h1>Rink Match</h1>
-  <p class="sub">Flip two cards. Find all 6 pairs in as few moves as you can.</p>
+  <p class="sub">Flip two cards. Find all 6 pairs in as few moves as you can. New pictures every game.</p>
 
   <div class="hud">
     <div class="stat"><small>Moves</small><b id="moves">0</b></div>
@@ -96,7 +96,7 @@ h1:after{content:"";display:block;width:90px;height:5px;margin-top:8px;border-ra
   <div class="board" id="board" aria-label="Rink Match cards, 3 rows of 4"></div>
 
   <div class="tools" id="tools" hidden>
-    <p><b>Test copy only:</b> try pictures before uploading (they stay on this device). For real, upload them to the <code>match/</code> folder in the repo as skates.png, sticks.png, jersey.png, trophy.png, pond.png, player.png.</p>
+    <p><b id="poolinfo"></b><br><b>Test copy only:</b> try pictures before uploading (they stay on this device). For real, upload them to <code>dev/match/</code> numbered 1.jpg, 2.jpg, 3.jpg… with no gaps. Each game picks 6 at random.</p>
     <label class="btn" for="pick">🖼 Try my pictures</label>
     <input id="pick" type="file" accept="image/*" multiple hidden>
   </div>
@@ -114,19 +114,20 @@ h1:after{content:"";display:block;width:90px;height:5px;margin-top:8px;border-ra
 <script>
 /* =====================================================================
    YOUR PICTURES GO HERE.
-   Six cards = six pairs. Upload the pictures to the match/ folder in the
-   cardinventory repo with these exact names. A picture that isn't there yet
-   shows the "IMAGE # goes here" placeholder. Any other link (or a Google
-   Drive share link) works too.
+   Upload as many as you like next to this page, numbered with no gaps:
+   1.jpg, 2.jpg, 3.jpg … (dev/match/ for the test copy, match/ for the live
+   game; promote copies them over). Each game picks 6 of them at random.
+   The game finds them by counting up from 1.jpg and stops at the first
+   missing number, so 1–24 with 13 missing only uses 1–12.
+   To swap one, upload a new picture with the same number.
+   LABELS adds a line under a picture, e.g. { 3: "Skates" }.
    ===================================================================== */
-const CARDS = [
-  { name: "Skates",       icon: "⛸️", img: "/match/skates.png" },
-  { name: "Sticks",       icon: "🏒", img: "/match/sticks.png" },
-  { name: "Jersey",       icon: "👕", img: "/match/jersey.png" },
-  { name: "Trophy",       icon: "🏆", img: "/match/trophy.png" },
-  { name: "Pond rink",    icon: "❄️", img: "/match/pond.png" },
-  { name: "The player",   icon: "🥅", img: "/match/player.png" },
-];
+const PAIRS = 6;          // pairs per game (12 cards = 3 rows of 4)
+const MAX_PICS = 200;     // the most pictures it looks for
+const LABELS = {};        // { 3: "Skates", 7: "Pond rink" }
+const ICONS = ["⛸️", "🏒", "👕", "🏆", "❄️", "🥅"];
+let POOL = [];            // picture numbers found
+let CARDS = [];           // this game's 6 pictures
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -159,11 +160,28 @@ function noise(dur, { vol = .12, at = 0, hp = 1800 } = {}){   // skate "scrape"
   s.buffer = buf; f.type = "highpass"; f.frequency.value = hp; g.gain.value = vol;
   s.connect(f).connect(g).connect(a.destination); s.start(t);
 }
+/* Your own sounds: sounds/flip.mp3, match.mp3, miss.mp3, win.mp3 next to this page.
+   Each one that's there replaces the built-in sound; a missing one keeps the built-in. */
+const SOUND_FILES = ["flip", "match", "miss", "win"], BUF = {};
+function loadSounds(){
+  let a; try { a = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+  ac = a;                                   // starts paused; the first tap wakes it (ctx())
+  SOUND_FILES.forEach(name => fetch("./sounds/" + name + ".mp3")
+    .then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+    .then(b => new Promise((ok, no) => a.decodeAudioData(b, ok, no)))
+    .then(buf => { BUF[name] = buf; })
+    .catch(() => {}));
+}
+function playFile(name){
+  const buf = BUF[name], a = buf && soundOn && ctx(); if (!a) return false;
+  const src = a.createBufferSource(), g = a.createGain(); src.buffer = buf; g.gain.value = .9;
+  src.connect(g).connect(a.destination); src.start(); return true;
+}
 const SFX = {
-  flip(){ noise(.09, { vol: .16, hp: 2600 }); tone(520, .06, { type: "triangle", vol: .06 }); },
-  match(){ tone(660, .14, { type: "triangle" }); tone(990, .22, { type: "triangle", at: .1 }); tone(1320, .3, { type: "sine", vol: .1, at: .2 }); },
-  miss(){ tone(180, .18, { type: "square", vol: .05, slide: -60 }); noise(.12, { vol: .07, at: .02, hp: 400 }); },   // puck off the post
-  win(){ // goal horn + little organ run
+  flip(){ if (playFile("flip")) return; noise(.09, { vol: .16, hp: 2600 }); tone(520, .06, { type: "triangle", vol: .06 }); },
+  match(){ if (playFile("match")) return; tone(660, .14, { type: "triangle" }); tone(990, .22, { type: "triangle", at: .1 }); tone(1320, .3, { type: "sine", vol: .1, at: .2 }); },
+  miss(){ if (playFile("miss")) return; tone(180, .18, { type: "square", vol: .05, slide: -60 }); noise(.12, { vol: .07, at: .02, hp: 400 }); },   // puck off the post
+  win(){ if (playFile("win")) return; // built-in: horn + little organ run
     tone(155, 1.1, { type: "sawtooth", vol: .09 }); tone(233, 1.1, { type: "sawtooth", vol: .07 });
     [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, { type: "square", vol: .06, at: 1.15 + i * .14 }));
     tone(1047, .6, { type: "triangle", vol: .1, at: 1.75 });
@@ -179,17 +197,38 @@ let deck = [], first = null, lock = false, moves = 0, pairs = 0, startAt = 0, ti
 const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
 function faceHTML(c, i){
-  const src = localPics[i] || (c.img ? imgUrl(c.img) : "");
+  const src = c.local || (c.img ? imgUrl(c.img) : "");
   return src
-    ? `<img src="${esc(src)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" onerror="this.outerHTML=phHTML(${i})"><span class="lbl">${esc(c.name)}</span>`
-    : phHTML(i) + `<span class="lbl">${esc(c.name)}</span>`;
+    ? `<img src="${esc(src)}" alt="${esc(c.name || "Picture " + c.n)}" referrerpolicy="no-referrer" onerror="this.outerHTML=phHTML(${i})">${lbl(c)}`
+    : phHTML(i) + lbl(c);
+}
+function lbl(c){ return c.name ? `<span class="lbl">${esc(c.name)}</span>` : "";
 }
 function phHTML(i){ const c = CARDS[i];
-  return `<div class="ph"><i aria-hidden="true">${c.icon}</i><em>IMAGE ${i + 1}<br>goes here</em></div>`;
+  return `<div class="ph"><i aria-hidden="true">${c.icon}</i><em>${c.local ? "Picture" : c.n + ".jpg"}<br>${c.local ? "didn't load" : "goes here"}</em></div>`;
 }
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+// Count the numbered pictures: 1.jpg, 2.jpg … until the first one that's missing.
+function hasPic(n){ return new Promise(ok => { const im = new Image(); im.onload = () => ok(true); im.onerror = () => ok(false); im.src = "./" + n + ".jpg"; }); }
+async function findPics(){
+  const found = [];
+  for (let n = 1; n <= MAX_PICS; n += 6) {
+    const batch = [...Array(6)].map((_, k) => n + k).filter(x => x <= MAX_PICS), got = await Promise.all(batch.map(hasPic));
+    for (let k = 0; k < batch.length; k++) { if (!got[k]) return found; found.push(batch[k]); }
+  }
+  return found;
+}
+function pickCards(){
+  if (localPics.length) return shuffle(localPics.slice()).slice(0, PAIRS).map((u, k) => ({ n: k + 1, name: "", icon: ICONS[k % ICONS.length], local: u }));
+  const nums = shuffle(POOL.slice()).slice(0, PAIRS);
+  for (let n = POOL.length + 1; nums.length < PAIRS; n++) nums.push(n);       // too few pictures: placeholders
+  return nums.map(n => ({ n, name: LABELS[n] || "", icon: ICONS[(n - 1) % ICONS.length], img: n <= POOL.length ? "./" + n + ".jpg" : "" }));
+}
+
 function newGame(){
+  CARDS = pickCards();
+  if ($("#poolinfo")) $("#poolinfo").textContent = localPics.length ? `Testing ${localPics.length} of your pictures` : `${POOL.length} picture${POOL.length === 1 ? "" : "s"} found (1.jpg to ${POOL.length}.jpg), 6 picked at random each game`;
   clearInterval(timer); timer = null; startAt = 0;
   first = null; lock = false; moves = 0; pairs = 0;
   $("#moves").textContent = "0"; $("#pairs").textContent = "0 / " + CARDS.length; $("#time").textContent = "0:00";
@@ -206,14 +245,14 @@ function flip(el){
   if (lock || el.classList.contains("up") || el.classList.contains("done")) return;
   if (!startAt) { startAt = Date.now(); timer = setInterval(tick, 500); }
   const k = deck[+el.dataset.n];
-  el.classList.add("up"); el.setAttribute("aria-label", CARDS[k].name); SFX.flip();
+  el.classList.add("up"); el.setAttribute("aria-label", CARDS[k].name || "Picture " + CARDS[k].n); SFX.flip();
   if (!first) { first = el; return; }
   moves++; $("#moves").textContent = moves;
   const a = first; first = null;
   if (deck[+a.dataset.n] === k) {
     lock = true;
     setTimeout(() => {
-      [a, el].forEach(c => { c.classList.remove("up"); c.classList.add("done", "pop"); c.setAttribute("aria-label", CARDS[k].name + ", matched"); });
+      [a, el].forEach(c => { c.classList.remove("up"); c.classList.add("done", "pop"); c.setAttribute("aria-label", (CARDS[k].name || "Picture " + CARDS[k].n) + ", matched"); });
       pairs++; $("#pairs").textContent = pairs + " / " + CARDS.length; SFX.match(); lock = false;
       if (pairs === CARDS.length) setTimeout(won, 450);
     }, 320);
@@ -253,7 +292,7 @@ $("#again").onclick = newGame; $("#again2").onclick = newGame;
 $("#sound").onclick = () => { setSound(!soundOn); if (soundOn) SFX.flip(); };
 $("#pick").onchange = e => {           // preview your own pictures without uploading anything
   localPics.forEach(u => u && URL.revokeObjectURL(u));
-  localPics = [...e.target.files].slice(0, CARDS.length).map(f => URL.createObjectURL(f));
+  localPics = [...e.target.files].map(f => URL.createObjectURL(f));
   newGame();
 };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#win").hidden) newGame(); });
@@ -263,7 +302,9 @@ if (/^\/dev\//.test(location.pathname)) {
   document.body.insertAdjacentHTML("beforeend", '<div style="position:fixed;left:10px;bottom:10px;z-index:9999;padding:6px 12px;border-radius:999px;background:#d64545;color:#fff;font:800 13px system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none">DEV · test copy</div>');
 }
 setSound(soundOn);
-newGame();
+loadSounds();
+$("#board").innerHTML = '<p style="grid-column:1/-1;text-align:center;font-weight:700;color:var(--mute)">Shuffling the deck…</p>';
+findPics().then(f => { POOL = f; newGame(); });
 </script>
 </body>
 </html>
